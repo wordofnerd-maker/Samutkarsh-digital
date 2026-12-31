@@ -8,10 +8,10 @@
   <link rel="icon" href="./assets/samutkarsh_app_icon.png" />
   <meta name="theme-color" content="#070b14" />
 
-  <!-- Sleek Modern AI Typography (Syne + Outfit + JetBrains Mono) -->
+  <!-- Plus Jakarta Sans + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- KaTeX for Math & Science Formulas -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -59,7 +59,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background:
         radial-gradient(circle at 14% 8%, var(--bg-glow-1), transparent 42%),
         radial-gradient(circle at 88% 16%, var(--bg-glow-2), transparent 45%),
@@ -71,8 +71,9 @@
       -webkit-font-smoothing: antialiased;
     }
     h1, h2, h3, .brand {
-      font-family: 'Syne', sans-serif;
-      letter-spacing: -0.02em;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      letter-spacing: -0.025em;
     }
     .badge, .q-header strong, #cwScore, #pdfPageInfo {
       font-family: 'JetBrains Mono', monospace;
@@ -98,7 +99,7 @@
       display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.05rem; }
+    .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.05rem; }
     .brand img {
       width: 32px; height: 32px; border-radius: 9px;
       border: 1px solid var(--border);
@@ -107,7 +108,7 @@
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .btn {
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       border: none; border-radius: 11px; padding: 10px 15px; font-weight: 700;
       cursor: pointer; font-size: 0.9rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -174,7 +175,7 @@
     input, select {
       width: 100%; padding: 11px 13px; border-radius: 11px;
       border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
-      font-family: 'Outfit', sans-serif; font-size: 0.95rem;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem;
       outline: none; transition: border-color 0.2s, box-shadow 0.2s;
     }
     input:focus, select:focus {
@@ -210,7 +211,7 @@
       width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px;
       border-radius: 11px; border: 1px solid var(--border);
       background: var(--input-bg); color: var(--text);
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       cursor: pointer; font-size: 0.94rem; line-height: 1.4;
       transition: border-color 0.15s, background 0.15s;
     }

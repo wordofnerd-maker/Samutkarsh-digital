@@ -476,7 +476,7 @@
         <h3>Plans & Add-Ons</h3>
         <button class="btn btn-outline btn-sm" onclick="closePlansModal()">✕</button>
       </div>
-      <p style="font-size:0.86rem; color:var(--muted);">Core plans are valid until the final Class 10 SSC Board Exam (<strong>15 Mar 2027</strong>). Select any plan or add-on below to activate instantly via HDFC UPI.</p>
+      <p style="font-size:0.86rem; color:var(--muted);">Core plans are valid until the final Class 10 SSC Board Exam (<strong>15 Mar 2027</strong>). Select any plan or add-on below to pay via UPI, GPay, PhonePe, Paytm, or Cards and activate instantly.</p>
 
       <div class="plan-grid">
         <div class="plan-tile selected" data-code="PLUS" data-price="229" onclick="selectPlanTile(this)">
@@ -520,14 +520,31 @@
         </div>
       </div>
 
-      <div style="text-align:center; background:var(--input-bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:12px 0;">
-        <img src="./assets/static_upi_qr.png" alt="UPI QR" style="width:170px; border-radius:10px;" onerror="this.style.display='none'" />
-        <p style="font-size:0.86rem; margin-top:6px;">Pay <strong id="payAmountText">₹229</strong> via UPI <span id="upiIdDisplay">(8177802196@hdfc)</span></p>
+      <div style="text-align:center; background:var(--input-bg); border:1px solid var(--border); padding:14px; border-radius:12px; margin:14px 0 10px;">
+        <p style="font-size:0.92rem; font-weight:700;">Option 1: Instant Auto-Activation (Recommended)</p>
+        <p style="font-size:0.78rem; color:var(--muted); margin:4px 0 10px;">Pay via GPay, PhonePe, Paytm, UPI or Cards — unlocks automatically without typing any code.</p>
+        <button id="verifyPayBtn" class="btn btn-primary" style="width:100%;" onclick="payWithCashfree()">⚡ Pay ₹229 via Cashfree (Auto-Activate)</button>
       </div>
 
-      <label>Enter 12-Digit UPI UTR / Reference Number</label>
-      <input id="utrInput" type="text" placeholder="e.g. 436512345678" />
-      <button id="verifyPayBtn" class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="submitUpiVerification()">Verify & Activate Instantly</button>
+      <div style="text-align:center; font-size:0.78rem; color:var(--muted); margin:10px 0;">— OR —</div>
+
+      <div style="background:var(--input-bg); border:1px solid var(--border); padding:14px; border-radius:12px;">
+        <p style="font-size:0.9rem; font-weight:700; text-align:center;">Option 2: Direct UPI QR (Manual UTR)</p>
+        <div style="text-align:center; margin:10px 0;">
+          <img src="./assets/static_upi_qr.png" alt="UPI QR" style="width:165px; border-radius:10px;" onerror="this.style.display='none'" />
+          <p style="font-size:0.86rem; margin-top:6px;">Pay <strong id="payAmountText">₹229</strong> via UPI <span id="upiIdDisplay">(8177802196@hdfc)</span></p>
+        </div>
+
+        <div style="font-size:0.76rem; color:var(--muted); line-height:1.45; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;">
+          <div><strong>EN:</strong> Scan QR &amp; pay exact amount → copy 12-digit UTR/Ref No. from your UPI app → paste below &amp; click Verify. You can close the app after submitting — you will be notified once activated.</div>
+          <div style="margin-top:4px;"><strong>हिंदी:</strong> QR स्कैन करके ठीक उतनी ही राशि पे करें → UPI ऐप से 12 अंकों का UTR/Ref नंबर कॉपी करें → नीचे पेस्ट करके Verify दबाएं। सबमिट करने के बाद आप ऐप बंद कर सकते हैं — एक्टिवेट होने पर आपको सूचित किया जाएगा।</div>
+          <div style="margin-top:4px;"><strong>मराठी:</strong> QR स्कॅन करून नेमकी रक्कम भरा → UPI अ‍ॅपमधून 12 अंकी UTR/Ref क्रमांक कॉपी करा → खाली पेस्ट करून Verify दाबा. सबमिट केल्यानंतर तुम्ही अ‍ॅप बंद करू शकता — अ‍ॅप अ‍ॅक्टिव्हेट झाल्यावर तुम्हाला कळवले जाईल.</div>
+        </div>
+
+        <label>Enter 12-Digit UPI UTR / Reference Number</label>
+        <input id="utrInput" type="text" placeholder="e.g. 436512345678" />
+        <button id="verifyUtrBtn" class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="submitUpiVerification()">Verify UTR & Activate</button>
+      </div>
     </div>
   </div>
 
@@ -641,8 +658,9 @@
       document.getElementById('usageSummary').textContent =
         `Plan: ${profile.planName} • Ch-Tests: ${mcqText} • Notes: ${notesText} • Comp AI Guru: ${aiText}`;
 
-      if (profile.upiId) {
-        document.getElementById('upiIdDisplay').textContent = '(' + profile.upiId + ')';
+      const upiEl = document.getElementById('upiIdDisplay');
+      if (upiEl && profile.upiId) {
+        upiEl.textContent = '(' + profile.upiId + ')';
       }
     }
 
@@ -965,20 +983,61 @@
       window.print();
     }
 
-    /* ---------------- PLANS & PAYMENT MODAL ---------------- */
+    /* ---------------- PLANS & CASHFREE PAYMENT MODAL ---------------- */
+    let selectedPlanPrice = 229;
     function openPlansModal() { document.getElementById('plansModal').classList.remove('hidden'); }
     function closePlansModal() { document.getElementById('plansModal').classList.add('hidden'); }
     function selectPlanTile(el) {
       document.querySelectorAll('.plan-tile').forEach(t => t.classList.remove('selected'));
       el.classList.add('selected');
       selectedPlanCode = el.dataset.code;
-      document.getElementById('payAmountText').textContent = '₹' + el.dataset.price;
+      selectedPlanPrice = el.dataset.price;
+      document.getElementById('payAmountText').textContent = '₹' + selectedPlanPrice;
+      document.getElementById('verifyPayBtn').textContent = '⚡ Pay ₹' + selectedPlanPrice + ' via Cashfree (Auto-Activate)';
+    }
+
+    async function payWithCashfree() {
+      if (typeof Cashfree === 'undefined') {
+        return showToast('Payment SDK is still loading. Please try again in a moment.');
+      }
+      const btn = document.getElementById('verifyPayBtn');
+      btn.disabled = true;
+      btn.textContent = 'Starting secure checkout...';
+      try {
+        const orderRes = await apiCall('createCashfreeOrder', {
+          itemCode: selectedPlanCode,
+          returnUrl: window.location.href.split('?')[0]
+        });
+
+        const cashfree = Cashfree({ mode: orderRes.env });
+        btn.textContent = 'Waiting for payment...';
+
+        const result = await cashfree.checkout({
+          paymentSessionId: orderRes.paymentSessionId,
+          redirectTarget: '_modal'
+        });
+
+        if (result && result.error) {
+          throw new Error(result.error.message || 'Payment cancelled or failed.');
+        }
+
+        btn.textContent = 'Confirming payment...';
+        await apiCall('verifyCashfreeOrder', { orderId: orderRes.orderId });
+        closePlansModal();
+        chaptersData = []; // Refresh chapter unlock badges
+        showToast('Payment verified & plan activated!');
+      } catch (e) {
+        showToast(e.message || 'Payment could not be completed.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Pay ₹' + selectedPlanPrice + ' via Cashfree (Auto-Activate)';
+      }
     }
 
     async function submitUpiVerification() {
       const utr = document.getElementById('utrInput').value.trim();
       if (!utr) return showToast('Enter your 12-digit UTR number.');
-      const btn = document.getElementById('verifyPayBtn');
+      const btn = document.getElementById('verifyUtrBtn');
       btn.disabled = true;
       btn.textContent = 'Verifying with HDFC...';
       try {
@@ -991,7 +1050,7 @@
         showToast(e.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Verify & Activate Instantly';
+        btn.textContent = 'Verify UTR & Activate';
       }
     }
 
@@ -1004,6 +1063,19 @@
           profile = res.profile;
           updateHeaderAndUsage();
           showView('homeView');
+
+          const params = new URLSearchParams(window.location.search);
+          const cfOrderId = params.get('cf_order_id');
+          if (cfOrderId) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+            try {
+              await apiCall('verifyCashfreeOrder', { orderId: cfOrderId });
+              chaptersData = [];
+              showToast('Payment verified & plan activated!');
+            } catch (payErr) {
+              showToast(payErr.message);
+            }
+          }
         } catch (e) {
           logout();
         }

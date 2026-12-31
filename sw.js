@@ -1,10 +1,13 @@
-const CACHE_NAME = 'samutkarsh-digital-v7';
+const CACHE_NAME = 'samutkarsh-digital-v8';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './owner.html',
   './manifest.json',
+  './owner-manifest.json',
   './assets/splash.png',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
   './assets/samutkarsh_app_icon.png',
   './assets/static_upi_qr.png'
 ];

@@ -21,6 +21,9 @@
   <!-- PDF.js for Watermarked Canvas E-Reader -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
+  <!-- Cashfree Checkout SDK v3 -->
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+
   <style>
     :root {
       --bg: #f1f5f9;
@@ -32,7 +35,6 @@
       --muted: #475569;
       --border: rgba(14, 165, 233, 0.22);
       --primary: #0284c7;
-      --primary-hover: #0369a1;
       --accent: #7c3aed;
       --danger: #dc2626;
       --success: #16a34a;
@@ -49,7 +51,6 @@
       --muted: #94a3b8;
       --border: rgba(56, 189, 248, 0.22);
       --primary: #38bdf8;
-      --primary-hover: #0ea5e9;
       --accent: #a855f7;
       --danger: #f87171;
       --success: #4ade80;
@@ -70,225 +71,106 @@
       transition: background 0.25s ease, color 0.25s ease;
       -webkit-font-smoothing: antialiased;
     }
-    h1, h2, h3, .brand {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-    }
-    .badge, .q-header strong, #cwScore, #pdfPageInfo {
-      font-family: 'JetBrains Mono', monospace;
-    }
+    h1, h2, h3, .brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.025em; }
+    .badge, .q-header strong, #cwScore, #pdfPageInfo { font-family: 'JetBrains Mono', monospace; }
     .hidden { display: none !important; }
 
-    /* Splash Screen */
-    #splash {
-      position: fixed; inset: 0; z-index: 9999;
-      background: var(--bg);
-      display: flex; align-items: center; justify-content: center;
-    }
+    #splash { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; align-items: center; justify-content: center; }
     #splash img { width: 100%; height: 100%; max-width: 480px; object-fit: contain; }
 
-    /* Top Header */
     header {
       position: sticky; top: 0; z-index: 50;
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 8px;
+      background: var(--card); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border); padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
     }
     .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 1.05rem; }
-    .brand img {
-      width: 32px; height: 32px; border-radius: 9px;
-      border: 1px solid var(--border);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
-    }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); }
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .btn {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      border: none; border-radius: 11px; padding: 10px 15px; font-weight: 700;
-      cursor: pointer; font-size: 0.9rem;
+      font-family: 'Plus Jakarta Sans', sans-serif; border: none; border-radius: 11px; padding: 10px 15px;
+      font-weight: 700; cursor: pointer; font-size: 0.9rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
     }
-    .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #38bdf8 58%, #818cf8);
-      color: #fff;
-      box-shadow: 0 6px 20px -4px rgba(56, 189, 248, 0.42);
-    }
-    .btn-primary:hover:not(:disabled) {
-      box-shadow: 0 8px 26px -4px rgba(56, 189, 248, 0.58);
-    }
-    .btn-accent {
-      background: linear-gradient(135deg, #7e22ce, #a855f7 60%, #c084fc);
-      color: #fff;
-      box-shadow: 0 6px 20px -4px rgba(168, 85, 247, 0.38);
-    }
-    .btn-accent:hover:not(:disabled) {
-      box-shadow: 0 8px 26px -4px rgba(168, 85, 247, 0.52);
-    }
-    .btn-outline {
-      background: rgba(56, 189, 248, 0.05);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: rgba(56, 189, 248, 0.12);
-    }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8 58%, #818cf8); color: #fff; }
+    .btn-accent { background: linear-gradient(135deg, #7e22ce, #a855f7 60%, #c084fc); color: #fff; }
+    .btn-outline { background: rgba(56, 189, 248, 0.05); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 9px; }
     .btn:disabled { opacity: 0.52; cursor: not-allowed; }
 
     .container { max-width: 960px; margin: 0 auto; padding: 20px 14px 68px; }
     .card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--glow);
+      background: var(--card); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 20px; margin-bottom: 16px; box-shadow: var(--glow);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
 
     .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.03em;
-      background: rgba(56, 189, 248, 0.14); color: var(--primary);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.25);
     }
-    .badge-pyq {
-      background: rgba(251, 191, 36, 0.14); color: var(--warn);
-      border-color: rgba(251, 191, 36, 0.28);
-    }
-    .badge-pro {
-      background: rgba(74, 222, 128, 0.14); color: var(--success);
-      border-color: rgba(74, 222, 128, 0.28);
-    }
+    .badge-pyq { background: rgba(251, 191, 36, 0.14); color: var(--warn); border-color: rgba(251, 191, 36, 0.28); }
+    .badge-pro { background: rgba(74, 222, 128, 0.14); color: var(--success); border-color: rgba(74, 222, 128, 0.28); }
 
     label { display: block; font-size: 0.84rem; font-weight: 600; margin: 11px 0 5px; color: var(--muted); }
     input, select {
-      width: 100%; padding: 11px 13px; border-radius: 11px;
-      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
-      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem;
-      outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.95rem; outline: none;
     }
-    input:focus, select:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
-    }
-
-    /* Plan Showcase Banner (Hidden once subscribed) */
-    .showcase-card {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.38);
-    }
-
-    /* Two-Box Main Cards */
+    .showcase-card { background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(168, 85, 247, 0.14)); border: 1px solid rgba(56, 189, 248, 0.38); }
     .mode-box { display: flex; flex-direction: column; justify-content: space-between; min-height: 220px; }
     .mode-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
     .mode-box p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 16px; }
 
-    /* MCQ Styles */
-    .q-card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--glow);
-    }
+    .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: var(--glow); }
     .q-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
     .q-text { font-size: 1.02rem; font-weight: 600; margin-bottom: 12px; line-height: 1.55; }
     .opt-btn {
-      width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px;
-      border-radius: 11px; border: 1px solid var(--border);
-      background: var(--input-bg); color: var(--text);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      cursor: pointer; font-size: 0.94rem; line-height: 1.4;
-      transition: border-color 0.15s, background 0.15s;
+      width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); cursor: pointer; font-size: 0.94rem;
     }
-    .opt-btn:hover { border-color: var(--primary); }
     .opt-btn.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.16); font-weight: 700; }
     .opt-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.16); }
     .ai-guru-box {
       margin-top: 12px; padding: 13px 14px; border-radius: 12px;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(168, 85, 247, 0.12));
-      border: 1px solid rgba(56, 189, 248, 0.24);
-      border-left: 3px solid var(--primary);
-      box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.08);
-      font-size: 0.92rem; line-height: 1.55;
+      border-left: 3px solid var(--primary); font-size: 0.92rem; line-height: 1.55;
     }
 
-    /* Watermarked PDF Canvas Reader */
     #pdfReaderWrap { user-select: none; -webkit-user-select: none; }
-    .pdf-canvas-box { position: relative; overflow-x: auto; text-align: center; background: #0b1120; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
+    .pdf-canvas-box { overflow-x: auto; text-align: center; background: #0b1120; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
     #pdfCanvas { max-width: 100%; height: auto; border-radius: 6px; }
     .pdf-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 
-    /* Modal */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.74);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(6px);
       z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal {
-      background: var(--card);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-radius: 18px; max-width: 560px; width: 100%;
-      max-height: 90vh; overflow-y: auto; padding: 20px;
-      border: 1px solid var(--border); box-shadow: var(--glow);
+      background: var(--card); border-radius: 18px; max-width: 560px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 20px; border: 1px solid var(--border); box-shadow: var(--glow);
     }
     .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-    .plan-tile {
-      border: 1.5px solid var(--border); border-radius: 13px; padding: 12px; cursor: pointer;
-      background: var(--input-bg); transition: border-color 0.2s, background 0.2s;
-    }
-    .plan-tile.selected {
-      border-color: var(--primary);
-      background: rgba(56, 189, 248, 0.12);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
-    }
+    .plan-tile { border: 1.5px solid var(--border); border-radius: 13px; padding: 12px; cursor: pointer; background: var(--input-bg); }
+    .plan-tile.selected { border-color: var(--primary); background: rgba(56, 189, 248, 0.12); }
     .plan-tile-full { grid-column: span 2; }
     .plan-tile ul { margin: 6px 0 0 16px; font-size: 0.8rem; color: var(--muted); line-height: 1.48; }
-    @media (max-width: 500px) {
-      .plan-grid { grid-template-columns: 1fr; }
-      .plan-tile-full { grid-column: span 1; }
-    }
+    @media (max-width: 500px) { .plan-grid { grid-template-columns: 1fr; } .plan-tile-full { grid-column: span 1; } }
 
+    .fallback-box { margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px dashed var(--border); background: var(--input-bg); }
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.96); color: #eef6ff;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 11px 18px; border-radius: 14px;
-      max-width: 92vw; text-align: center; line-height: 1.4;
-      font-size: 0.88rem; font-weight: 600; z-index: 999;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      background: rgba(15, 23, 42, 0.96); color: #eef6ff; border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 11px 18px; border-radius: 14px; max-width: 92vw; text-align: center; font-size: 0.88rem; font-weight: 600; z-index: 999;
     }
-
-    @media print {
-      header, .no-print { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
-      .card, .q-card { border: 1px solid #ccc; box-shadow: none; background: #fff; break-inside: avoid; }
-    }
+    @media print { header, .no-print { display: none !important; } body { background: #fff !important; color: #000 !important; } }
   </style>
 </head>
 <body>
 
-  <!-- Splash Screen -->
-  <div id="splash">
-    <img src="./assets/splash.png" alt="Samutkarsh Digital — Developed by Hari's Edutech" />
-  </div>
+  <div id="splash"><img src="./assets/splash.png" alt="Samutkarsh Digital — Hari's Edutech" /></div>
 
-  <!-- Header -->
   <header>
     <div class="brand" onclick="if(profile) showView('homeView');" style="cursor:pointer;">
       <img src="./assets/samutkarsh_app_icon.png" alt="Logo" onerror="this.style.display='none'" />
@@ -305,24 +187,20 @@
 
   <div class="container">
 
-    <!-- AUTH VIEW -->
     <div id="authView" class="card" style="max-width:440px; margin:30px auto;">
       <span class="badge" style="margin-bottom:8px;">AI-POWERED SSC 2027</span>
       <h2 id="authTitle" style="margin-bottom:4px;">Welcome to Samutkarsh Digital</h2>
       <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">Class 10 Maharashtra State Board SSC 2027</p>
-
       <div id="nameGroup" class="hidden">
         <label>Student Name</label>
         <input id="authName" type="text" placeholder="Enter your full name" />
         <label>Phone Number</label>
         <input id="authPhone" type="tel" placeholder="10-digit mobile number" />
       </div>
-
       <label>Email</label>
       <input id="authEmail" type="email" placeholder="student@example.com" />
       <label>Password</label>
       <input id="authPassword" type="password" placeholder="Min 4 characters" />
-
       <button id="authSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:16px;" onclick="submitAuth()">Log In</button>
       <p style="text-align:center; margin-top:14px; font-size:0.88rem; color:var(--muted);">
         <span id="authToggleText">New student?</span>
@@ -330,65 +208,50 @@
       </p>
     </div>
 
-    <!-- HOME VIEW (2-BOX ARCHITECTURE) -->
     <div id="homeView" class="hidden">
       <div class="card">
         <h3 id="welcomeUser">Hello!</h3>
         <p id="usageSummary" style="color:var(--muted); font-size:0.86rem; margin-top:4px;"></p>
       </div>
-
-      <!-- Plan Showcase Banner: Automatically HIDDEN once subscribed -->
       <div id="planShowcaseBanner" class="card showcase-card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
             <span class="badge badge-pro">SSC 2027 FULL-SEASON PASS</span>
             <h3 style="margin-top:6px;">Unlock All 56 Chapters — Plus (₹229) or Pro (₹349)</h3>
             <p style="color:var(--muted); font-size:0.88rem; margin-top:4px;">
-              You currently have <strong>1 free preview chapter per subject</strong> unlocked. Upgrade once for full access until the final board exam (15 Mar 2027).
+              You currently have <strong>1 free preview chapter per subject</strong> unlocked. Upgrade once for full access until 15 Mar 2027.
             </p>
           </div>
           <button class="btn btn-primary" onclick="openPlansModal()">Explore Plans →</button>
         </div>
       </div>
-
       <div class="grid-2">
-        <!-- BOX 1: CHAPTER-WISE STUDY -->
         <div class="card mode-box">
           <div>
             <span class="badge">BOX 01</span>
             <h2 style="margin-top:8px;">Chapter-Wise Study</h2>
-            <p>Select any SSC chapter to read Sagar Sir's Master Notes, take a fresh 35-question AI Guru test, or generate Today's Notes.</p>
+            <p>Read Sagar Sir's Master Notes, take fresh 35-question AI Guru tests, or generate Today's Notes.</p>
           </div>
           <button class="btn btn-primary" style="width:100%;" onclick="openChapterWise()">Open Chapter-Wise Study →</button>
         </div>
-
-        <!-- BOX 2: COMPREHENSIVE STUDY -->
         <div class="card mode-box">
           <div>
             <span class="badge badge-pyq">BOX 02</span>
             <h2 style="margin-top:8px;">Comprehensive Study</h2>
-            <p>Full-syllabus subject practice distributed into Round 1, Round 2, and Round 3 with PYQ tags, AI Guru explanations, and Mock PDF export.</p>
+            <p>Full-syllabus subject practice in Round 1, Round 2, and Round 3 with PYQ tags, AI Guru explanations, and Mock PDF export.</p>
           </div>
           <button class="btn btn-accent" style="width:100%;" onclick="openComprehensive()">Open Comprehensive Study →</button>
         </div>
       </div>
     </div>
 
-    <!-- CHAPTER-WISE VIEW -->
     <div id="chapterView" class="hidden">
       <button class="btn btn-outline btn-sm no-print" onclick="showView('homeView')" style="margin-bottom:12px;">← Back to Home</button>
-
       <div class="card no-print">
         <h2 style="margin-bottom:10px;">Chapter-Wise Study</h2>
         <div class="grid-2">
-          <div>
-            <label>Subject</label>
-            <select id="cwSubject" onchange="populateChapters()"></select>
-          </div>
-          <div>
-            <label>Chapter</label>
-            <select id="cwChapter"></select>
-          </div>
+          <div><label>Subject</label><select id="cwSubject" onchange="populateChapters()"></select></div>
+          <div><label>Chapter</label><select id="cwChapter"></select></div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
           <button class="btn btn-outline" onclick="openMasterNotes()">📖 Read Master Notes</button>
@@ -396,8 +259,6 @@
           <button class="btn btn-accent" onclick="generateNotes()">📝 Today's Notes</button>
         </div>
       </div>
-
-      <!-- Watermarked Canvas PDF E-Reader -->
       <div id="pdfReaderWrap" class="card hidden" oncontextmenu="return false;">
         <div class="pdf-controls">
           <strong id="pdfTitle">Master Notes</strong>
@@ -409,40 +270,28 @@
             <button class="btn btn-outline btn-sm" onclick="closePdfReader()">✕</button>
           </div>
         </div>
-        <div class="pdf-canvas-box">
-          <canvas id="pdfCanvas"></canvas>
-        </div>
+        <div class="pdf-canvas-box"><canvas id="pdfCanvas"></canvas></div>
       </div>
-
-      <!-- Today's Notes Box -->
       <div id="todaysNotesWrap" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <h3 id="notesTitle">Today's Revision Notes</h3>
-          <button id="notesPrintBtn" class="btn btn-primary btn-sm no-print" onclick="printNotesOrMock()">⬇ Save / Print PDF</button>
+          <button class="btn btn-primary btn-sm no-print" onclick="printNotesOrMock()">⬇ Save / Print PDF</button>
         </div>
         <div id="notesBody" style="line-height:1.6; font-size:0.95rem;"></div>
       </div>
-
-      <!-- Chapter 35-MCQ Container -->
       <div id="cwMcqWrap" class="hidden">
         <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div>
-            <strong id="cwTestHeading">Chapter Test</strong>
-            <span id="cwScore" class="badge" style="margin-left:8px;">Score: 0 / 35</span>
-          </div>
+          <div><strong id="cwTestHeading">Chapter Test</strong><span id="cwScore" class="badge" style="margin-left:8px;">Score: 0 / 35</span></div>
           <button class="btn btn-primary btn-sm" onclick="startChapterTest(true)">🔄 Generate 35 Fresh Questions</button>
         </div>
         <div id="cwQuestionsList"></div>
       </div>
     </div>
 
-    <!-- COMPREHENSIVE VIEW -->
     <div id="compView" class="hidden">
       <button class="btn btn-outline btn-sm no-print" onclick="showView('homeView')" style="margin-bottom:12px;">← Back to Home</button>
-
       <div class="card no-print">
         <h2 style="margin-bottom:6px;">Comprehensive Study</h2>
-        <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Pick a subject and choose Round 1, Round 2, or Round 3 (all subject questions distributed across 3 sets).</p>
         <label>Select Subject</label>
         <select id="compSubject">
           <option value="Science">Science</option>
@@ -457,7 +306,6 @@
           <button class="btn btn-primary" onclick="loadCompRound(3)">Round 3</button>
         </div>
       </div>
-
       <div id="compQuestionsWrap" class="hidden">
         <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong id="compHeading">Comprehensive Round</strong>
@@ -469,82 +317,52 @@
 
   </div>
 
-  <!-- VIEW PLAN & ADD-ONS MODAL -->
+  <!-- PLANS MODAL -->
   <div id="plansModal" class="modal-bg hidden">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3>Plans & Add-Ons</h3>
         <button class="btn btn-outline btn-sm" onclick="closePlansModal()">✕</button>
       </div>
-      <p style="font-size:0.86rem; color:var(--muted);">Core plans are valid until the final Class 10 SSC Board Exam (<strong>15 Mar 2027</strong>). Select any plan or add-on below to pay via UPI, GPay, PhonePe, Paytm, or Cards and activate instantly.</p>
+      <p style="font-size:0.86rem; color:var(--muted);">Core plans are valid until <strong>15 Mar 2027</strong>. Pay via Cashfree for automatic activation.</p>
 
       <div class="plan-grid">
         <div class="plan-tile selected" data-code="PLUS" data-price="229" onclick="selectPlanTile(this)">
           <strong>Plus — ₹229</strong>
-          <ul>
-            <li>All 56 chapters unlocked</li>
-            <li>5 Chapter-Wise 35-Q AI Guru tests/day</li>
-            <li>30 AI Guru explanations (Comprehensive)</li>
-            <li>5 Today's Notes/day</li>
-            <li>View-only Master Notes e-reader</li>
-          </ul>
+          <ul><li>All 56 chapters</li><li>5 Ch-Tests/day</li><li>30 Comp AI Guru</li><li>5 Notes/day</li></ul>
         </div>
         <div class="plan-tile" data-code="PRO" data-price="349" onclick="selectPlanTile(this)">
           <strong>Pro — ₹349 <span class="badge badge-pro">BEST</span></strong>
-          <ul>
-            <li>Everything in Plus</li>
-            <li><strong>Unlimited</strong> Today's Notes</li>
-            <li><strong>Unlocked PDF Downloads</strong> (Notes & Mocks)</li>
-            <li>Full AI Guru access in Comprehensive Study</li>
-          </ul>
+          <ul><li>Everything in Plus</li><li>Unlimited Notes</li><li>PDF Downloads</li><li>Full AI Guru</li></ul>
         </div>
         <div class="plan-tile" data-code="REFILL_WEEKLY" data-price="49" onclick="selectPlanTile(this)">
           <strong>Weekly Refuel — ₹49</strong>
-          <ul>
-            <li>Valid for 7 days</li>
-            <li>Extra Chapter-Wise 35-MCQ generations beyond daily limit</li>
-          </ul>
+          <ul><li>7 days extra 35-MCQ gens</li></ul>
         </div>
         <div class="plan-tile" data-code="REFILL_MONTHLY" data-price="79" onclick="selectPlanTile(this)">
           <strong>Monthly Refuel — ₹79</strong>
-          <ul>
-            <li>Valid for 30 days</li>
-            <li>Extra Chapter-Wise 35-MCQ generations beyond daily limit</li>
-          </ul>
+          <ul><li>30 days extra 35-MCQ gens</li></ul>
         </div>
         <div class="plan-tile plan-tile-full" data-code="AI_GURU_MONTHLY" data-price="49" onclick="selectPlanTile(this)">
           <strong>AI Guru Add-On — ₹49 / month</strong>
-          <ul>
-            <li>Valid for 30 days • Unlocks full Comprehensive Study AI Guru explanations</li>
-          </ul>
+          <ul><li>30 days full Comprehensive AI Guru explanations</li></ul>
         </div>
       </div>
 
-      <div style="text-align:center; background:var(--input-bg); border:1px solid var(--border); padding:14px; border-radius:12px; margin:14px 0 10px;">
-        <p style="font-size:0.92rem; font-weight:700;">Option 1: Instant Auto-Activation (Recommended)</p>
-        <p style="font-size:0.78rem; color:var(--muted); margin:4px 0 10px;">Pay via GPay, PhonePe, Paytm, UPI or Cards — unlocks automatically without typing any code.</p>
-        <button id="verifyPayBtn" class="btn btn-primary" style="width:100%;" onclick="payWithCashfree()">⚡ Pay ₹229 via Cashfree (Auto-Activate)</button>
-      </div>
+      <button id="cashfreePayBtn" class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="startCashfreeCheckout()">
+        Pay <span id="payAmountText">₹229</span> via Cashfree (Auto-Activate) →
+      </button>
 
-      <div style="text-align:center; font-size:0.78rem; color:var(--muted); margin:10px 0;">— OR —</div>
-
-      <div style="background:var(--input-bg); border:1px solid var(--border); padding:14px; border-radius:12px;">
-        <p style="font-size:0.9rem; font-weight:700; text-align:center;">Option 2: Direct UPI QR (Manual UTR)</p>
+      <details class="fallback-box">
+        <summary style="cursor:pointer; font-size:0.85rem; font-weight:700;">Fallback: Manual HDFC UPI UTR Verification</summary>
         <div style="text-align:center; margin:10px 0;">
-          <img src="./assets/static_upi_qr.png" alt="UPI QR" style="width:165px; border-radius:10px;" onerror="this.style.display='none'" />
-          <p style="font-size:0.86rem; margin-top:6px;">Pay <strong id="payAmountText">₹229</strong> via UPI <span id="upiIdDisplay">(8177802196@hdfc)</span></p>
+          <img src="./assets/static_upi_qr.png" alt="UPI QR" style="width:150px; border-radius:10px;" onerror="this.style.display='none'" />
+          <p style="font-size:0.82rem; margin-top:4px;">UPI ID: <span id="upiIdDisplay">8177802196@hdfc</span></p>
         </div>
-
-        <div style="font-size:0.76rem; color:var(--muted); line-height:1.45; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:10px;">
-          <div><strong>EN:</strong> Scan QR &amp; pay exact amount → copy 12-digit UTR/Ref No. from your UPI app → paste below &amp; click Verify. You can close the app after submitting — you will be notified once activated.</div>
-          <div style="margin-top:4px;"><strong>हिंदी:</strong> QR स्कैन करके ठीक उतनी ही राशि पे करें → UPI ऐप से 12 अंकों का UTR/Ref नंबर कॉपी करें → नीचे पेस्ट करके Verify दबाएं। सबमिट करने के बाद आप ऐप बंद कर सकते हैं — एक्टिवेट होने पर आपको सूचित किया जाएगा।</div>
-          <div style="margin-top:4px;"><strong>मराठी:</strong> QR स्कॅन करून नेमकी रक्कम भरा → UPI अ‍ॅपमधून 12 अंकी UTR/Ref क्रमांक कॉपी करा → खाली पेस्ट करून Verify दाबा. सबमिट केल्यानंतर तुम्ही अ‍ॅप बंद करू शकता — अ‍ॅप अ‍ॅक्टिव्हेट झाल्यावर तुम्हाला कळवले जाईल.</div>
-        </div>
-
-        <label>Enter 12-Digit UPI UTR / Reference Number</label>
+        <label>12-Digit UTR Number</label>
         <input id="utrInput" type="text" placeholder="e.g. 436512345678" />
-        <button id="verifyUtrBtn" class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="submitUpiVerification()">Verify UTR & Activate</button>
-      </div>
+        <button id="verifyPayBtn" class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="submitUpiVerification()">Verify UTR</button>
+      </details>
     </div>
   </div>
 
@@ -552,119 +370,42 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzf9Y6GxHwW_wlutBsqmSrhO5w2sImktfkRydfeMmtG5l5rwLcbq8ZIxsNLovspOWNpmQ/exec';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    let authMode = 'login', token = localStorage.getItem('sd_token') || '', profile = null;
+    let chaptersData = [], selectedPlanCode = 'PLUS', cwScore = 0, deferredInstallPrompt = null;
+    let pdfDoc = null, pdfPageNum = 1, pdfBase64Current = '', pdfFileNameCurrent = '', pdfWatermarkText = '', currentCompQuestions = [];
 
-    let authMode = 'login';
-    let token = localStorage.getItem('sd_token') || '';
-    let profile = null;
-    let chaptersData = [];
-    let selectedPlanCode = 'PLUS';
-    let cwScore = 0;
-    let deferredInstallPrompt = null;
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('installAppBtn').classList.remove('hidden'); });
+    async function installPwa() { if (!deferredInstallPrompt) return showToast('Use Chrome menu -> Install App.'); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 
-    // PDF state
-    let pdfDoc = null;
-    let pdfPageNum = 1;
-    let pdfBase64Current = '';
-    let pdfFileNameCurrent = '';
-    let pdfWatermarkText = '';
-
-    // Register Service Worker & PWA Install Prompt
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      document.getElementById('installAppBtn').classList.remove('hidden');
-    });
-    async function installPwa() {
-      if (!deferredInstallPrompt) return showToast('Use Chrome menu -> Install App / Add to Home Screen.');
-      deferredInstallPrompt.prompt();
-      const { outcome } = await deferredInstallPrompt.userChoice;
-      if (outcome === 'accepted') {
-        document.getElementById('installAppBtn').classList.add('hidden');
-      }
-      deferredInstallPrompt = null;
-    }
-
-    // Theme init (defaults to high-tech dark mode unless user explicitly chose light)
     if (localStorage.getItem('sd_theme') !== 'light') document.body.classList.add('dark');
-    function toggleTheme() {
-      document.body.classList.toggle('dark');
-      localStorage.setItem('sd_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3500);
-    }
-
-    function renderMath(el) {
-      if (window.renderMathInElement) {
-        renderMathInElement(el || document.body, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ],
-          throwOnError: false
-        });
-      }
-    }
+    function toggleTheme() { document.body.classList.toggle('dark'); localStorage.setItem('sd_theme', document.body.classList.contains('dark') ? 'dark' : 'light'); }
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3800); }
+    function renderMath(el) { if (window.renderMathInElement) renderMathInElement(el || document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); }
 
     async function apiCall(action, payload = {}) {
-      const res = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, token, payload })
-      });
+      const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, payload }) });
       const data = await res.json();
-      if (!data.ok) {
-        if (data.upgradeRequired) openPlansModal();
-        throw new Error(data.error || 'Request failed');
-      }
-      if (data.profile) {
-        profile = data.profile;
-        updateHeaderAndUsage();
-      }
+      if (!data.ok) { if (data.upgradeRequired) openPlansModal(); throw new Error(data.error || 'Request failed'); }
+      if (data.profile) { profile = data.profile; updateHeaderAndUsage(); }
       return data;
     }
 
-    function showView(id) {
-      ['authView', 'homeView', 'chapterView', 'compView'].forEach(v => {
-        document.getElementById(v).classList.toggle('hidden', v !== id);
-      });
-    }
+    function showView(id) { ['authView', 'homeView', 'chapterView', 'compView'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id)); }
 
     function updateHeaderAndUsage() {
       if (!profile) return;
       document.getElementById('planBadge').textContent = profile.plan;
-      document.getElementById('planBadge').classList.remove('hidden');
-      document.getElementById('viewPlanBtn').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
+      ['planBadge', 'viewPlanBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.remove('hidden'));
       document.getElementById('welcomeUser').textContent = 'Welcome, ' + profile.name;
-
-      // Hide plan showcase banner on main screen once subscribed
       document.getElementById('planShowcaseBanner').classList.toggle('hidden', !!profile.isSubscribed);
-
       const u = profile.usage;
-      const mcqText = u.dailyMcqLimit === -1 ? 'Active' : `${u.dailyMcqUsed}/${u.dailyMcqLimit} today`;
-      const notesText = u.dailyNotesLimit === -1 ? 'Unlimited' : `${u.dailyNotesUsed}/${u.dailyNotesLimit} today`;
-      const aiText = u.compAiLimit === -1 ? 'Full Access' : `${u.compAiUsed}/${u.compAiLimit} used`;
-      document.getElementById('usageSummary').textContent =
-        `Plan: ${profile.planName} • Ch-Tests: ${mcqText} • Notes: ${notesText} • Comp AI Guru: ${aiText}`;
-
-      const upiEl = document.getElementById('upiIdDisplay');
-      if (upiEl && profile.upiId) {
-        upiEl.textContent = '(' + profile.upiId + ')';
-      }
+      document.getElementById('usageSummary').textContent = `Plan: ${profile.planName} • Ch-Tests: ${u.dailyMcqLimit === -1 ? 'Active' : `${u.dailyMcqUsed}/${u.dailyMcqLimit} today`} • Notes: ${u.dailyNotesLimit === -1 ? 'Unlimited' : `${u.dailyNotesUsed}/${u.dailyNotesLimit} today`} • Comp AI Guru: ${u.compAiLimit === -1 ? 'Full Access' : `${u.compAiUsed}/${u.compAiLimit} used`}`;
+      if (profile.upiId) document.getElementById('upiIdDisplay').textContent = profile.upiId;
     }
 
-    /* ---------------- AUTH ---------------- */
     function toggleAuthMode() {
       authMode = authMode === 'login' ? 'register' : 'login';
       document.getElementById('nameGroup').classList.toggle('hidden', authMode === 'login');
@@ -675,413 +416,219 @@
     }
 
     async function submitAuth() {
-      const btn = document.getElementById('authSubmitBtn');
-      btn.disabled = true;
+      const btn = document.getElementById('authSubmitBtn'); btn.disabled = true;
       try {
-        const payload = {
+        const res = await apiCall(authMode === 'login' ? 'login' : 'register', {
           email: document.getElementById('authEmail').value.trim(),
           password: document.getElementById('authPassword').value,
           name: document.getElementById('authName').value.trim(),
           phone: document.getElementById('authPhone').value.trim()
-        };
-        const res = await apiCall(authMode === 'login' ? 'login' : 'register', payload);
-        token = res.token;
-        localStorage.setItem('sd_token', token);
-        profile = res.profile;
-        updateHeaderAndUsage();
-        showView('homeView');
-        showToast('Signed in successfully!');
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        btn.disabled = false;
-      }
+        });
+        token = res.token; localStorage.setItem('sd_token', token); profile = res.profile;
+        updateHeaderAndUsage(); showView('homeView'); showToast('Signed in successfully!');
+      } catch (e) { showToast(e.message); } finally { btn.disabled = false; }
     }
 
     function logout() {
-      localStorage.removeItem('sd_token');
-      token = '';
-      profile = null;
-      chaptersData = [];
+      localStorage.removeItem('sd_token'); token = ''; profile = null; chaptersData = [];
       ['planBadge', 'viewPlanBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
       showView('authView');
     }
 
-    /* ---------------- BOX 1: CHAPTER-WISE ---------------- */
     async function openChapterWise() {
       showView('chapterView');
       if (chaptersData.length === 0) {
-        showToast('Loading chapters...');
         try {
-          const res = await apiCall('getChapters');
-          chaptersData = res.chapters || [];
+          const res = await apiCall('getChapters'); chaptersData = res.chapters || [];
           const subjects = [...new Set(chaptersData.map(c => c.subject))];
-          const sel = document.getElementById('cwSubject');
-          sel.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+          document.getElementById('cwSubject').innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
           populateChapters();
-        } catch (e) {
-          showToast(e.message);
-        }
+        } catch (e) { showToast(e.message); }
       }
     }
 
     function populateChapters() {
       const subj = document.getElementById('cwSubject').value;
       const list = chaptersData.filter(c => c.subject === subj);
-      const sel = document.getElementById('cwChapter');
-      sel.innerHTML = list.map(c => {
-        const baseLabel = c.part ? `${c.part} — ${c.chapterName}` : c.chapterName;
-        let tag = '';
-        if (!profile.isSubscribed) {
-          tag = c.isUnlocked ? ' [Free Preview]' : ' 🔒';
-        }
-        return `<option value="${c.chapterKey}" data-name="${baseLabel}">${baseLabel}${tag}</option>`;
+      document.getElementById('cwChapter').innerHTML = list.map(c => {
+        const base = c.part ? `${c.part} — ${c.chapterName}` : c.chapterName;
+        const tag = !profile.isSubscribed ? (c.isUnlocked ? ' [Free Preview]' : ' 🔒') : '';
+        return `<option value="${c.chapterKey}" data-name="${base}">${base}${tag}</option>`;
       }).join('');
     }
 
     async function openMasterNotes() {
-      const sel = document.getElementById('cwChapter');
-      const chapterKey = sel.value;
+      const chapterKey = document.getElementById('cwChapter').value;
       if (!chapterKey) return showToast('Select a chapter first.');
-      showToast('Loading Master Notes PDF...');
       try {
         const res = await apiCall('getChapterPdf', { chapterKey });
-        pdfBase64Current = res.base64;
-        pdfFileNameCurrent = res.fileName;
-        pdfWatermarkText = res.watermark || '';
+        pdfBase64Current = res.base64; pdfFileNameCurrent = res.fileName; pdfWatermarkText = res.watermark || '';
         document.getElementById('pdfTitle').textContent = res.fileName;
         document.getElementById('pdfDownloadBtn').classList.toggle('hidden', !res.allowDownload);
         document.getElementById('pdfReaderWrap').classList.remove('hidden');
-
         const bytes = Uint8Array.from(atob(res.base64), c => c.charCodeAt(0));
-        pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
-        pdfPageNum = 1;
-        renderPdfPage(pdfPageNum);
-      } catch (e) {
-        showToast(e.message);
-      }
+        pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise; pdfPageNum = 1; renderPdfPage(1);
+      } catch (e) { showToast(e.message); }
     }
 
     async function renderPdfPage(num) {
-      const page = await pdfDoc.getPage(num);
-      const viewport = page.getViewport({ scale: 1.5 });
-      const canvas = document.getElementById('pdfCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.height = viewport.height;
-      canvas.width = viewport.width;
-
+      const page = await pdfDoc.getPage(num), viewport = page.getViewport({ scale: 1.5 });
+      const canvas = document.getElementById('pdfCanvas'), ctx = canvas.getContext('2d');
+      canvas.height = viewport.height; canvas.width = viewport.width;
       await page.render({ canvasContext: ctx, viewport }).promise;
-
-      ctx.save();
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate(-Math.PI / 5);
-      ctx.textAlign = 'center';
-      ctx.fillText('Samutkarsh Digital • ' + pdfWatermarkText, 0, 0);
-      ctx.restore();
-
+      ctx.save(); ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = 'rgba(148,163,184,0.28)';
+      ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate(-Math.PI / 5); ctx.textAlign = 'center';
+      ctx.fillText('Samutkarsh Digital • ' + pdfWatermarkText, 0, 0); ctx.restore();
       document.getElementById('pdfPageInfo').textContent = `${num} / ${pdfDoc.numPages}`;
     }
 
-    function changePdfPage(delta) {
-      if (!pdfDoc) return;
-      const next = pdfPageNum + delta;
-      if (next >= 1 && next <= pdfDoc.numPages) {
-        pdfPageNum = next;
-        renderPdfPage(pdfPageNum);
-      }
-    }
-
-    function closePdfReader() {
-      document.getElementById('pdfReaderWrap').classList.add('hidden');
-    }
-
+    function changePdfPage(d) { if (pdfDoc && pdfPageNum + d >= 1 && pdfPageNum + d <= pdfDoc.numPages) { pdfPageNum += d; renderPdfPage(pdfPageNum); } }
+    function closePdfReader() { document.getElementById('pdfReaderWrap').classList.add('hidden'); }
     function downloadCurrentPdf() {
-      if (!profile || !profile.allowPdfDownload) {
-        openPlansModal();
-        return showToast('PDF downloads unlock on the Pro (₹349) plan.');
-      }
-      const a = document.createElement('a');
-      a.href = 'data:application/pdf;base64,' + pdfBase64Current;
-      a.download = pdfFileNameCurrent || 'Master_Notes.pdf';
-      a.click();
+      if (!profile || !profile.allowPdfDownload) { openPlansModal(); return showToast('PDF downloads unlock on Pro (₹349).'); }
+      const a = document.createElement('a'); a.href = 'data:application/pdf;base64,' + pdfBase64Current; a.download = pdfFileNameCurrent || 'Master_Notes.pdf'; a.click();
     }
 
     async function startChapterTest(isRegenerate) {
-      const subj = document.getElementById('cwSubject').value;
-      const chSel = document.getElementById('cwChapter');
-      const chapterKey = chSel.value;
-      const chapterName = chSel.options[chSel.selectedIndex]?.dataset?.name || '';
+      const subj = document.getElementById('cwSubject').value, chSel = document.getElementById('cwChapter');
+      const chapterKey = chSel.value, chapterName = chSel.options[chSel.selectedIndex]?.dataset?.name || '';
       if (!chapterKey) return showToast('Select a chapter first.');
-
-      showToast(isRegenerate ? 'AI Guru is preparing 35 fresh questions...' : 'Loading 35-Q Chapter Test...');
+      showToast(isRegenerate ? 'AI Guru preparing 35 fresh MCQs...' : 'Loading 35-Q Test...');
       try {
         const res = await apiCall('getChapterMcqs', { subject: subj, chapterKey, chapterName, regenerate: isRegenerate });
         cwScore = 0;
         document.getElementById('cwTestHeading').textContent = `${chapterName} (Set #${res.batchNumber})`;
         document.getElementById('cwScore').textContent = `Score: 0 / ${res.questions.length}`;
         document.getElementById('cwMcqWrap').classList.remove('hidden');
-
         const listEl = document.getElementById('cwQuestionsList');
         listEl.innerHTML = res.questions.map((q, idx) => `
           <div class="q-card" id="cwq-${idx}">
-            <div class="q-header">
-              <strong>Q${idx + 1}</strong>
-              ${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}
-            </div>
+            <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
             <div class="q-text">${q.q}</div>
-            ${(q.options || []).map((opt, oi) => `
-              <button class="opt-btn" onclick="answerCw(${idx}, ${oi}, ${q.correctIndex}, this)">
-                ${String.fromCharCode(65 + oi)}. ${opt}
-              </button>
-            `).join('')}
-            <div class="ai-guru-box hidden" id="cwexp-${idx}">
-              <strong>AI Guru:</strong> ${q.aiGuruExplanation || ''}
-            </div>
-          </div>
-        `).join('');
+            ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerCw(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
+            <div class="ai-guru-box hidden" id="cwexp-${idx}"><strong>AI Guru:</strong> ${q.aiGuruExplanation || ''}</div>
+          </div>`).join('');
         renderMath(listEl);
-      } catch (e) {
-        showToast(e.message);
-      }
+      } catch (e) { showToast(e.message); }
     }
 
     function answerCw(qIdx, chosen, correct, btnEl) {
-      const card = document.getElementById('cwq-' + qIdx);
-      if (card.dataset.answered) return;
-      card.dataset.answered = '1';
-      const btns = card.querySelectorAll('.opt-btn');
-      btns[correct]?.classList.add('correct');
-      if (chosen === correct) cwScore++;
-      else btnEl.classList.add('wrong');
+      const card = document.getElementById('cwq-' + qIdx); if (card.dataset.answered) return; card.dataset.answered = '1';
+      card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
+      if (chosen === correct) cwScore++; else btnEl.classList.add('wrong');
       document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${document.querySelectorAll('#cwQuestionsList .q-card').length}`;
       document.getElementById('cwexp-' + qIdx).classList.remove('hidden');
     }
 
     async function generateNotes() {
-      const subj = document.getElementById('cwSubject').value;
-      const chSel = document.getElementById('cwChapter');
-      const chapterKey = chSel.value;
-      const chapterName = chSel.options[chSel.selectedIndex]?.dataset?.name || '';
+      const subj = document.getElementById('cwSubject').value, chSel = document.getElementById('cwChapter');
+      const chapterKey = chSel.value, chapterName = chSel.options[chSel.selectedIndex]?.dataset?.name || '';
       if (!chapterKey) return showToast('Select a chapter first.');
-
-      showToast("Generating Today's Notes...");
       try {
         const res = await apiCall('generateTodaysNotes', { subject: subj, chapterKey, chapterName });
         const n = res.notes;
         document.getElementById('notesTitle').textContent = n.title || chapterName;
         document.getElementById('notesBody').innerHTML = `
-          <p><strong>Key Concepts:</strong></p>
-          <ul style="margin:6px 0 12px 20px;">${(n.keyConcepts || []).map(x => `<li>${x}</li>`).join('')}</ul>
-          <p><strong>Important Formulas / Dates / Terms:</strong></p>
-          <ul style="margin:6px 0 12px 20px;">${(n.formulasOrDates || []).map(x => `<li>${x}</li>`).join('')}</ul>
-          <p><strong>Board Exam Traps to Avoid:</strong></p>
-          <ul style="margin:6px 0 12px 20px;">${(n.boardExamTraps || []).map(x => `<li>${x}</li>`).join('')}</ul>
-          <p><strong>Quick Summary:</strong> ${n.quickSummary || ''}</p>
-        `;
+          <p><strong>Key Concepts:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.keyConcepts || []).map(x => `<li>${x}</li>`).join('')}</ul>
+          <p><strong>Formulas / Dates:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.formulasOrDates || []).map(x => `<li>${x}</li>`).join('')}</ul>
+          <p><strong>Board Traps:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.boardExamTraps || []).map(x => `<li>${x}</li>`).join('')}</ul>
+          <p><strong>Quick Summary:</strong> ${n.quickSummary || ''}</p>`;
         document.getElementById('todaysNotesWrap').classList.remove('hidden');
         renderMath(document.getElementById('notesBody'));
-      } catch (e) {
-        showToast(e.message);
-      }
+      } catch (e) { showToast(e.message); }
     }
 
-    function printNotesOrMock() {
-      if (!profile || !profile.allowPdfDownload) {
-        openPlansModal();
-        return showToast('PDF download unlocks on the Pro (₹349) plan.');
-      }
-      window.print();
-    }
-
-    /* ---------------- BOX 2: COMPREHENSIVE STUDY ---------------- */
-    function openComprehensive() {
-      showView('compView');
-    }
-
-    let currentCompQuestions = [];
+    function printNotesOrMock() { if (!profile || !profile.allowPdfDownload) { openPlansModal(); return showToast('PDF download unlocks on Pro (₹349).'); } window.print(); }
+    function openComprehensive() { showView('compView'); }
 
     async function loadCompRound(roundNum) {
       const subject = document.getElementById('compSubject').value;
-      showToast(`Loading ${subject} — Round ${roundNum}...`);
       try {
         const res = await apiCall('getCompRound', { subject, roundNum });
         currentCompQuestions = res.questions || [];
-        document.getElementById('compHeading').textContent = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Questions)`;
+        document.getElementById('compHeading').textContent = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Qs)`;
         document.getElementById('compQuestionsWrap').classList.remove('hidden');
-
         const listEl = document.getElementById('compQuestionsList');
         listEl.innerHTML = currentCompQuestions.map((q, idx) => `
           <div class="q-card" id="compq-${idx}">
-            <div class="q-header">
-              <strong>Q${idx + 1}</strong>
-              ${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}
-            </div>
+            <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
             <div class="q-text">${q.q}</div>
-            ${(q.options || []).map((opt, oi) => `
-              <button class="opt-btn" onclick="answerComp(${idx}, ${oi}, ${q.correctIndex}, this)">
-                ${String.fromCharCode(65 + oi)}. ${opt}
-              </button>
-            `).join('')}
-            <button class="btn btn-outline btn-sm no-print" style="margin-top:6px;" onclick="askCompAiGuru(${idx}, this)">
-              ✨ Ask AI Guru Explanation
-            </button>
+            ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerComp(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
+            <button class="btn btn-outline btn-sm no-print" style="margin-top:6px;" onclick="askCompAiGuru(${idx},this)">✨ Ask AI Guru Explanation</button>
             <div class="ai-guru-box hidden" id="compexp-${idx}"></div>
-          </div>
-        `).join('');
+          </div>`).join('');
         renderMath(listEl);
-      } catch (e) {
-        showToast(e.message);
-      }
+      } catch (e) { showToast(e.message); }
     }
 
     function answerComp(qIdx, chosen, correct, btnEl) {
-      const card = document.getElementById('compq-' + qIdx);
-      if (card.dataset.answered) return;
-      card.dataset.answered = '1';
-      const btns = card.querySelectorAll('.opt-btn');
-      btns[correct]?.classList.add('correct');
+      const card = document.getElementById('compq-' + qIdx); if (card.dataset.answered) return; card.dataset.answered = '1';
+      card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
       if (chosen !== correct) btnEl.classList.add('wrong');
     }
 
     async function askCompAiGuru(idx, btn) {
-      const q = currentCompQuestions[idx];
-      if (!q) return;
-      btn.disabled = true;
-      btn.textContent = 'AI Guru thinking...';
+      const q = currentCompQuestions[idx]; if (!q) return; btn.disabled = true; btn.textContent = 'AI Guru thinking...';
       try {
-        const res = await apiCall('getCompAiGuru', {
-          subject: q.subject,
-          qId: q.qId,
-          q: q.q,
-          options: q.options,
-          correctIndex: q.correctIndex
-        });
-        const exp = res.explanation || {};
-        const box = document.getElementById('compexp-' + idx);
-        box.innerHTML = `
-          <strong>AI Guru:</strong> ${exp.summary || ''}<br/>
-          <div style="margin-top:6px;">${exp.optionBreakdown || ''}</div>
-          ${exp.examTip ? `<div style="margin-top:6px;"><em>Exam Tip:</em> ${exp.examTip}</div>` : ''}
-        `;
-        box.classList.remove('hidden');
-        renderMath(box);
-        btn.classList.add('hidden');
-      } catch (e) {
-        showToast(e.message);
-        btn.disabled = false;
-        btn.textContent = '✨ Ask AI Guru Explanation';
-      }
+        const res = await apiCall('getCompAiGuru', { subject: q.subject, qId: q.qId, q: q.q, options: q.options, correctIndex: q.correctIndex });
+        const exp = res.explanation || {}, box = document.getElementById('compexp-' + idx);
+        box.innerHTML = `<strong>AI Guru:</strong> ${exp.summary || ''}<br/><div style="margin-top:6px;">${exp.optionBreakdown || ''}</div>${exp.examTip ? `<div style="margin-top:6px;"><em>Exam Tip:</em> ${exp.examTip}</div>` : ''}`;
+        box.classList.remove('hidden'); renderMath(box); btn.classList.add('hidden');
+      } catch (e) { showToast(e.message); btn.disabled = false; btn.textContent = '✨ Ask AI Guru Explanation'; }
     }
 
-    function exportCompMockPdf() {
-      if (!profile || !profile.allowPdfDownload) {
-        openPlansModal();
-        return showToast('Mock Test PDF export unlocks on the Pro (₹349) plan.');
-      }
-      window.print();
-    }
+    function exportCompMockPdf() { if (!profile || !profile.allowPdfDownload) { openPlansModal(); return showToast('Mock PDF export unlocks on Pro (₹349).'); } window.print(); }
 
-    /* ---------------- PLANS & CASHFREE PAYMENT MODAL ---------------- */
-    let selectedPlanPrice = 229;
+    /* ---------------- PLANS & CASHFREE v3 ---------------- */
     function openPlansModal() { document.getElementById('plansModal').classList.remove('hidden'); }
     function closePlansModal() { document.getElementById('plansModal').classList.add('hidden'); }
     function selectPlanTile(el) {
       document.querySelectorAll('.plan-tile').forEach(t => t.classList.remove('selected'));
-      el.classList.add('selected');
-      selectedPlanCode = el.dataset.code;
-      selectedPlanPrice = el.dataset.price;
-      document.getElementById('payAmountText').textContent = '₹' + selectedPlanPrice;
-      document.getElementById('verifyPayBtn').textContent = '⚡ Pay ₹' + selectedPlanPrice + ' via Cashfree (Auto-Activate)';
+      el.classList.add('selected'); selectedPlanCode = el.dataset.code;
+      document.getElementById('payAmountText').textContent = '₹' + el.dataset.price;
     }
 
-    async function payWithCashfree() {
-      if (typeof Cashfree === 'undefined') {
-        return showToast('Payment SDK is still loading. Please try again in a moment.');
-      }
-      const btn = document.getElementById('verifyPayBtn');
-      btn.disabled = true;
-      btn.textContent = 'Starting secure checkout...';
+    async function startCashfreeCheckout() {
+      const btn = document.getElementById('cashfreePayBtn'); btn.disabled = true;
       try {
-        const orderRes = await apiCall('createCashfreeOrder', {
-          itemCode: selectedPlanCode,
-          returnUrl: window.location.href.split('?')[0]
+        const returnUrl = window.location.origin + window.location.pathname;
+        const order = await apiCall('createCashfreeOrder', { itemCode: selectedPlanCode, returnUrl });
+        if (!window.Cashfree) throw new Error('Cashfree SDK failed to load.');
+        const cf = window.Cashfree({ mode: order.env === 'production' ? 'production' : 'sandbox' });
+        await cf.checkout({
+          paymentSessionId: order.paymentSessionId,
+          redirectTarget: '_self'
         });
-
-        const cashfree = Cashfree({ mode: orderRes.env });
-        btn.textContent = 'Waiting for payment...';
-
-        const result = await cashfree.checkout({
-          paymentSessionId: orderRes.paymentSessionId,
-          redirectTarget: '_modal'
-        });
-
-        if (result && result.error) {
-          throw new Error(result.error.message || 'Payment cancelled or failed.');
-        }
-
-        btn.textContent = 'Confirming payment...';
-        await apiCall('verifyCashfreeOrder', { orderId: orderRes.orderId });
-        closePlansModal();
-        chaptersData = []; // Refresh chapter unlock badges
-        showToast('Payment verified & plan activated!');
-      } catch (e) {
-        showToast(e.message || 'Payment could not be completed.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = '⚡ Pay ₹' + selectedPlanPrice + ' via Cashfree (Auto-Activate)';
-      }
+      } catch (e) { showToast(e.message); btn.disabled = false; }
     }
 
     async function submitUpiVerification() {
       const utr = document.getElementById('utrInput').value.trim();
-      if (!utr) return showToast('Enter your 12-digit UTR number.');
-      const btn = document.getElementById('verifyUtrBtn');
-      btn.disabled = true;
-      btn.textContent = 'Verifying with HDFC...';
+      if (!utr) return showToast('Enter 12-digit UTR.');
+      const btn = document.getElementById('verifyPayBtn'); btn.disabled = true;
       try {
         await apiCall('verifyPayment', { itemCode: selectedPlanCode, utr });
-        closePlansModal();
-        document.getElementById('utrInput').value = '';
-        chaptersData = []; // Refresh chapter unlock badges
-        showToast('Payment verified & activated!');
-      } catch (e) {
-        showToast(e.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Verify UTR & Activate';
-      }
+        closePlansModal(); document.getElementById('utrInput').value = ''; chaptersData = [];
+        showToast('Activated!');
+      } catch (e) { showToast(e.message); } finally { btn.disabled = false; }
     }
 
-    /* ---------------- BOOTSTRAP ---------------- */
     window.addEventListener('load', async () => {
-      setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1400);
+      setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1200);
+      const params = new URLSearchParams(window.location.search);
+      const cfOrderId = params.get('cf_order_id');
       if (token) {
         try {
-          const res = await apiCall('getProfile');
-          profile = res.profile;
-          updateHeaderAndUsage();
-          showView('homeView');
-
-          const params = new URLSearchParams(window.location.search);
-          const cfOrderId = params.get('cf_order_id');
+          const res = await apiCall('getProfile'); profile = res.profile; updateHeaderAndUsage(); showView('homeView');
           if (cfOrderId) {
+            showToast('Verifying Cashfree payment...');
+            const vRes = await apiCall('verifyCashfreeOrder', { orderId: cfOrderId });
             window.history.replaceState({}, document.title, window.location.pathname);
-            try {
-              await apiCall('verifyCashfreeOrder', { orderId: cfOrderId });
-              chaptersData = [];
-              showToast('Payment verified & plan activated!');
-            } catch (payErr) {
-              showToast(payErr.message);
-            }
+            chaptersData = [];
+            showToast(vRes.activated ? `${vRes.activated} activated!` : 'Subscription active!');
           }
-        } catch (e) {
-          logout();
-        }
-      } else {
-        showView('authView');
-      }
+        } catch (e) { logout(); }
+      } else { showView('authView'); }
     });
   </script>
 </body>

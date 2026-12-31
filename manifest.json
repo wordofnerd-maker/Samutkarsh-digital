@@ -1,0 +1,17 @@
+{
+  "name": "Samutkarsh Digital — Class 10 SSC",
+  "short_name": "Samutkarsh",
+  "description": "Hari's Edutech Class 10 Maharashtra State Board SSC 2027 Study PWA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "./assets/samutkarsh_app_icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

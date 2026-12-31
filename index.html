@@ -8,10 +8,10 @@
   <link rel="icon" href="./assets/samutkarsh_app_icon.png" />
   <meta name="theme-color" content="#070b14" />
 
-  <!-- High-Tech Typography -->
+  <!-- Sleek Modern AI Typography (Syne + Outfit + JetBrains Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <!-- KaTeX for Math & Science Formulas -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
@@ -59,7 +59,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Outfit', system-ui, -apple-system, sans-serif;
       background:
         radial-gradient(circle at 14% 8%, var(--bg-glow-1), transparent 42%),
         radial-gradient(circle at 88% 16%, var(--bg-glow-2), transparent 45%),
@@ -71,8 +71,8 @@
       -webkit-font-smoothing: antialiased;
     }
     h1, h2, h3, .brand {
-      font-family: 'Space Grotesk', sans-serif;
-      letter-spacing: -0.025em;
+      font-family: 'Syne', sans-serif;
+      letter-spacing: -0.02em;
     }
     .badge, .q-header strong, #cwScore, #pdfPageInfo {
       font-family: 'JetBrains Mono', monospace;
@@ -107,9 +107,9 @@
     .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
     .btn {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Outfit', sans-serif;
       border: none; border-radius: 11px; padding: 10px 15px; font-weight: 700;
-      cursor: pointer; font-size: 0.88rem;
+      cursor: pointer; font-size: 0.9rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
     }
@@ -170,11 +170,11 @@
       border-color: rgba(74, 222, 128, 0.28);
     }
 
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin: 11px 0 5px; color: var(--muted); }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin: 11px 0 5px; color: var(--muted); }
     input, select {
       width: 100%; padding: 11px 13px; border-radius: 11px;
       border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
-      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.94rem;
+      font-family: 'Outfit', sans-serif; font-size: 0.95rem;
       outline: none; transition: border-color 0.2s, box-shadow 0.2s;
     }
     input:focus, select:focus {
@@ -191,7 +191,7 @@
     /* Two-Box Main Cards */
     .mode-box { display: flex; flex-direction: column; justify-content: space-between; min-height: 220px; }
     .mode-box h2 { font-size: 1.25rem; margin-bottom: 6px; }
-    .mode-box p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px; }
+    .mode-box p { color: var(--muted); font-size: 0.92rem; line-height: 1.5; margin-bottom: 16px; }
 
     /* MCQ Styles */
     .q-card {
@@ -205,13 +205,13 @@
       box-shadow: var(--glow);
     }
     .q-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .q-text { font-size: 1rem; font-weight: 600; margin-bottom: 12px; line-height: 1.55; }
+    .q-text { font-size: 1.02rem; font-weight: 600; margin-bottom: 12px; line-height: 1.55; }
     .opt-btn {
       width: 100%; text-align: left; padding: 11px 13px; margin-bottom: 8px;
       border-radius: 11px; border: 1px solid var(--border);
       background: var(--input-bg); color: var(--text);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      cursor: pointer; font-size: 0.92rem; line-height: 1.4;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer; font-size: 0.94rem; line-height: 1.4;
       transition: border-color 0.15s, background 0.15s;
     }
     .opt-btn:hover { border-color: var(--primary); }
@@ -223,7 +223,7 @@
       border: 1px solid rgba(56, 189, 248, 0.24);
       border-left: 3px solid var(--primary);
       box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.08);
-      font-size: 0.9rem; line-height: 1.55;
+      font-size: 0.92rem; line-height: 1.55;
     }
 
     /* Watermarked PDF Canvas Reader */
@@ -257,7 +257,7 @@
       box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
     .plan-tile-full { grid-column: span 2; }
-    .plan-tile ul { margin: 6px 0 0 16px; font-size: 0.78rem; color: var(--muted); line-height: 1.48; }
+    .plan-tile ul { margin: 6px 0 0 16px; font-size: 0.8rem; color: var(--muted); line-height: 1.48; }
     @media (max-width: 500px) {
       .plan-grid { grid-template-columns: 1fr; }
       .plan-tile-full { grid-column: span 1; }
@@ -269,7 +269,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 11px 18px; border-radius: 14px;
       max-width: 92vw; text-align: center; line-height: 1.4;
-      font-size: 0.86rem; font-weight: 600; z-index: 999;
+      font-size: 0.88rem; font-weight: 600; z-index: 999;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
@@ -333,7 +333,7 @@
     <div id="homeView" class="hidden">
       <div class="card">
         <h3 id="welcomeUser">Hello!</h3>
-        <p id="usageSummary" style="color:var(--muted); font-size:0.85rem; margin-top:4px;"></p>
+        <p id="usageSummary" style="color:var(--muted); font-size:0.86rem; margin-top:4px;"></p>
       </div>
 
       <!-- Plan Showcase Banner: Automatically HIDDEN once subscribed -->
@@ -342,7 +342,7 @@
           <div>
             <span class="badge badge-pro">SSC 2027 FULL-SEASON PASS</span>
             <h3 style="margin-top:6px;">Unlock All 56 Chapters — Plus (₹229) or Pro (₹349)</h3>
-            <p style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
+            <p style="color:var(--muted); font-size:0.88rem; margin-top:4px;">
               You currently have <strong>1 free preview chapter per subject</strong> unlocked. Upgrade once for full access until the final board exam (15 Mar 2027).
             </p>
           </div>
@@ -475,7 +475,7 @@
         <h3>Plans & Add-Ons</h3>
         <button class="btn btn-outline btn-sm" onclick="closePlansModal()">✕</button>
       </div>
-      <p style="font-size:0.84rem; color:var(--muted);">Core plans are valid until the final Class 10 SSC Board Exam (<strong>15 Mar 2027</strong>). Select any plan or add-on below to activate instantly via HDFC UPI.</p>
+      <p style="font-size:0.86rem; color:var(--muted);">Core plans are valid until the final Class 10 SSC Board Exam (<strong>15 Mar 2027</strong>). Select any plan or add-on below to activate instantly via HDFC UPI.</p>
 
       <div class="plan-grid">
         <div class="plan-tile selected" data-code="PLUS" data-price="229" onclick="selectPlanTile(this)">
@@ -521,7 +521,7 @@
 
       <div style="text-align:center; background:var(--input-bg); border:1px solid var(--border); padding:12px; border-radius:12px; margin:12px 0;">
         <img src="./assets/static_upi_qr.png" alt="UPI QR" style="width:170px; border-radius:10px;" onerror="this.style.display='none'" />
-        <p style="font-size:0.85rem; margin-top:6px;">Pay <strong id="payAmountText">₹229</strong> via UPI <span id="upiIdDisplay">(8177802196@hdfc)</span></p>
+        <p style="font-size:0.86rem; margin-top:6px;">Pay <strong id="payAmountText">₹229</strong> via UPI <span id="upiIdDisplay">(8177802196@hdfc)</span></p>
       </div>
 
       <label>Enter 12-Digit UPI UTR / Reference Number</label>

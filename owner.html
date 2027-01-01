@@ -168,6 +168,10 @@
     .badge-plus { color: var(--primary); }
     .badge-pro { color: var(--success); border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.12); }
     .badge-addon { color: var(--warn); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.12); }
+    .badge-danger { color: var(--danger); border-color: rgba(248,113,113,0.45); background: rgba(248,113,113,0.18); }
+    .student-card.is-suspended { border-color: rgba(248,113,113,0.55); background: rgba(45,12,18,0.55); }
+    .strike-note { margin-top: 6px; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; color: #fecaca; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.28); }
+    .strike-note.warn { color: #fde68a; background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.28); }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -246,6 +250,8 @@
         <div class="stat-card"><div class="stat-label">Pro Subscribers</div><div class="stat-num" id="stPro" style="color:#4ade80;">0</div></div>
         <div class="stat-card"><div class="stat-label">Free Preview</div><div class="stat-num" id="stFree" style="color:#94a3b8;">0</div></div>
         <div class="stat-card"><div class="stat-label">Pending Pre-Grants</div><div class="stat-num" id="stPending" style="color:#fbbf24;">0</div></div>
+        <div class="stat-card"><div class="stat-label">Suspended (5h)</div><div class="stat-num" id="stSuspended" style="color:#f87171;">0</div></div>
+        <div class="stat-card"><div class="stat-label">With Strikes</div><div class="stat-num" id="stStrikes" style="color:#fbbf24;">0</div></div>
         <div class="stat-card"><div class="stat-label">Verified Revenue</div><div class="stat-num" id="stRev" style="color:#a855f7;">₹0</div></div>
       </div>
 
@@ -299,6 +305,8 @@
               <option value="FREE">Free Only</option>
               <option value="PLUS">Plus Only</option>
               <option value="PRO">Pro Only</option>
+              <option value="SUSPENDED">Suspended Only</option>
+              <option value="STRIKED">With Strikes (1+)</option>
             </select>
           </div>
         </div>
@@ -517,6 +525,8 @@
       const pro = s.filter(x => x.effectivePlan === 'PRO').length;
       const free = s.filter(x => x.effectivePlan === 'FREE').length;
       const pend = state.pendingGrants.filter(x => x.status === 'PENDING').length;
+      const suspendedCount = s.filter(x => !!x.suspended).length;
+      const strikeCountTotal = s.filter(x => Number(x.strikeCount || 0) > 0 || !!x.suspended).length;
       const rev = state.payments
         .filter(p => p.status === 'VERIFIED')
         .reduce((sum, p) => sum + Number(p.amount || 0), 0);
@@ -526,6 +536,8 @@
       document.getElementById('stPro').textContent = pro;
       document.getElementById('stFree').textContent = free;
       document.getElementById('stPending').textContent = pend;
+      document.getElementById('stSuspended').textContent = suspendedCount;
+      document.getElementById('stStrikes').textContent = strikeCountTotal;
       document.getElementById('stRev').textContent = '₹' + rev.toLocaleString('en-IN');
 
       document.getElementById('tabCountStu').textContent = s.length;
@@ -533,11 +545,32 @@
       document.getElementById('tabCountPay').textContent = state.payments.length;
     }
 
+    function fmtRemaining_(ms) {
+      const n = Number(ms || 0);
+      if (n <= 0) return '';
+      const totalMins = Math.ceil(n / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return hrs > 0 ? `${hrs}h ${mins}m left` : `${mins}m left`;
+    }
+
+    function fmtTimeIst_(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function escHtml_(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
     function renderStudents() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const fp = document.getElementById('filterPlan').value;
       const list = state.students.filter(s => {
-        if (fp !== 'ALL' && s.effectivePlan !== fp) return false;
+        if (fp === 'SUSPENDED' && !s.suspended) return false;
+        else if (fp === 'STRIKED' && !(s.suspended || Number(s.strikeCount || 0) > 0)) return false;
+        else if (fp !== 'ALL' && fp !== 'SUSPENDED' && fp !== 'STRIKED' && s.effectivePlan !== fp) return false;
         if (!q) return true;
         return (s.email + ' ' + s.name + ' ' + s.phone).toLowerCase().includes(q);
       });
@@ -551,23 +584,30 @@
       el.innerHTML = list.map(s => {
         const planClass = s.effectivePlan === 'PRO' ? 'badge-pro' : (s.effectivePlan === 'PLUS' ? 'badge-plus' : 'badge-free');
         const safeEmail = s.email.replace(/'/g, "\\'");
+        const strikes = Number(s.strikeCount || 0);
+        const isSusp = !!s.suspended;
+        const remTxt = isSusp ? fmtRemaining_(s.suspensionRemainingMs || (s.suspendedUntil ? new Date(s.suspendedUntil).getTime() - Date.now() : 0)) : '';
         return `
-          <div class="student-card">
+          <div class="student-card ${isSusp ? 'is-suspended' : ''}">
             <div class="student-top">
               <div>
-                <strong>${s.name || 'Student'}</strong>
+                <strong>${escHtml_(s.name || 'Student')}</strong>
                 <span class="badge ${planClass}" style="margin-left:6px;">${s.effectivePlan}</span>
+                ${isSusp ? `<span class="badge badge-danger" style="margin-left:4px;">SUSPENDED ${remTxt ? '• ' + remTxt : ''}</span>` : (strikes > 0 ? `<span class="badge badge-addon" style="margin-left:4px;">STRIKE ${strikes}/2</span>` : '')}
                 ${s.hasRefuel ? `<span class="badge badge-addon" style="margin-left:4px;">REFUEL → ${fmtDate(s.refuelExpiry)}</span>` : ''}
                 ${s.hasAiGuruAddon ? `<span class="badge badge-addon" style="margin-left:4px;">AI GURU → ${fmtDate(s.aiGuruExpiry)}</span>` : ''}
                 <div class="student-meta">
-                  <span class="mono">${s.email}</span> • 📞 ${s.phone || '—'} • Plan Exp: <strong>${fmtDate(s.planExpiry)}</strong>
+                  <span class="mono">${escHtml_(s.email)}</span> • 📞 ${escHtml_(s.phone || '—')} • Plan Exp: <strong>${fmtDate(s.planExpiry)}</strong>
                 </div>
                 <div class="student-meta">
                   MCQs Today: ${s.dailyMcqCount} • Notes Today: ${s.dailyNotesCount} • Comp AI Used: ${s.compAiTotalUsed} • Last Login: ${fmtDate(s.lastLogin)}
                 </div>
+                ${isSusp ? `<div class="strike-note">🚫 Account suspended until <strong>${fmtTimeIst_(s.suspendedUntil)}</strong>${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>` : (strikes > 0 ? `<div class="strike-note warn">⚠ Warning Strike ${strikes}/2 recorded${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>` : '')}
               </div>
             </div>
             <div class="toggle-row">
+              ${isSusp ? `<button class="btn btn-success btn-sm" onclick="revokeSuspension('${safeEmail}',this)">✓ Revoke Suspension</button>` : (strikes > 0 ? `<button class="btn btn-success btn-sm" onclick="revokeSuspension('${safeEmail}',this)">✓ Clear Strike</button>` : '')}
+              ${!isSusp ? `<button class="btn btn-danger btn-sm" onclick="manualSuspend('${safeEmail}',this)">Suspend 5h</button>` : ''}
               <button class="btn btn-outline btn-sm" onclick="setPlan('${safeEmail}','FREE',this)">Set FREE</button>
               <button class="btn btn-primary btn-sm" onclick="setPlan('${safeEmail}','PLUS',this)">Set PLUS</button>
               <button class="btn btn-success btn-sm" onclick="setPlan('${safeEmail}','PRO',this)">Set PRO</button>
@@ -665,6 +705,28 @@
         try {
           await apiCall('ownerUpdateStudent', { email, op: 'EXTEND_PLAN', days });
           showToast(`Extended plan +${days}d for ${email}`);
+          await loadOwnerData();
+        } catch (e) { showToast(e.message); }
+      });
+    }
+
+    async function revokeSuspension(email, btn) {
+      if (!confirm(`Revoke suspension and clear all screenshot strikes for ${email}?`)) return;
+      await runOwnerAction_('stu_action', btn, 'Revoking...', `Revoking suspension for ${email}...`, async () => {
+        try {
+          await apiCall('ownerUpdateStudent', { email, op: 'REVOKE_SUSPENSION' });
+          showToast(`Suspension revoked & strikes cleared for ${email}!`);
+          await loadOwnerData();
+        } catch (e) { showToast(e.message); }
+      });
+    }
+
+    async function manualSuspend(email, btn) {
+      if (!confirm(`Suspend ${email} for 5 hours immediately?`)) return;
+      await runOwnerAction_('stu_action', btn, 'Suspending...', `Suspending ${email} for 5 hours...`, async () => {
+        try {
+          await apiCall('ownerUpdateStudent', { email, op: 'SUSPEND_5H', reason: 'Suspended manually by Admin' });
+          showToast(`Suspended ${email} for 5 hours.`);
           await loadOwnerData();
         } catch (e) { showToast(e.message); }
       });

@@ -344,8 +344,27 @@
     }
     input:focus, select:focus { border-color: var(--primary); }
 
-    .filter-bar { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; margin-bottom: 16px; }
-    @media (max-width: 600px) { .filter-bar { grid-template-columns: 1fr; } }
+    .filter-bar {
+      display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px;
+      position: sticky; top: 68px; z-index: 20;
+      background: var(--card); padding: 10px 0 12px; margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 600px) { .filter-bar { grid-template-columns: 1fr; top: 62px; } }
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-wrap svg.search-ico {
+      position: absolute; left: 12px; width: 16px; height: 16px;
+      color: var(--muted); pointer-events: none;
+    }
+    .search-wrap input { padding-left: 36px; padding-right: 34px; }
+    .search-clear-btn {
+      position: absolute; right: 8px; width: 24px; height: 24px; border-radius: 50%;
+      border: none; background: var(--bg-subtle); color: var(--muted);
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .search-clear-btn:hover { color: var(--text); background: var(--border); }
+    .search-count { font-size: 0.76rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
 
     .badge {
       display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
@@ -358,24 +377,51 @@
     .badge-addon { color: var(--warn); border-color: rgba(169, 99, 20, 0.35); background: var(--warn-soft); }
     .badge-danger { color: var(--danger); border-color: rgba(227, 116, 116, 0.45); background: var(--danger-soft); }
 
-    /* ---------------- ORGANIZED STUDENT CONTROL CARD ---------------- */
-    .student-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    @media (min-width: 1024px) { .student-grid { grid-template-columns: 1fr 1fr; } }
+    /* ---------------- COMPACT ACCORDION STUDENT ROWS ---------------- */
+    .student-grid { display: flex; flex-direction: column; gap: 9px; }
 
     .stu-card {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm);
-      display: flex; flex-direction: column; gap: 14px;
-      transition: border-color 0.16s var(--ease-out);
+      border-radius: 14px; padding: 0; box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      transition: border-color 0.16s var(--ease-out), box-shadow 0.16s var(--ease-out);
     }
     .stu-card:hover { border-color: var(--border-strong); }
+    .stu-card.is-open { border-color: var(--primary); box-shadow: var(--shadow-md); }
     .stu-card.is-suspended { border: 1.5px solid rgba(227, 116, 116, 0.6); }
     .stu-card.has-strike { border-color: rgba(229, 169, 82, 0.55); }
 
-    .stu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .stu-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .stu-name { font-size: 1rem; font-weight: 800; color: var(--text); }
-    .stu-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; line-height: 1.5; word-break: break-word; }
+    .stu-row-btn {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      padding: 13px 16px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; cursor: pointer; text-align: left; font-family: inherit;
+      transition: background 0.14s var(--ease-out);
+    }
+    .stu-row-btn:hover { background: var(--bg-subtle); }
+    .stu-card.is-open .stu-row-btn { background: var(--bg-subtle); border-bottom: 1px solid var(--border); }
+    .stu-row-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .stu-row-right { display: flex; align-items: center; gap: 8px; shrink: 0; flex-shrink: 0; }
+    .stu-name {
+      font-size: 0.96rem; font-weight: 700; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stu-chevron {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--muted); transition: transform 0.2s var(--ease-out), background 0.15s;
+    }
+    .stu-chevron svg { width: 15px; height: 15px; }
+    .stu-card.is-open .stu-chevron { transform: rotate(180deg); color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+
+    .stu-panel {
+      display: none; padding: 16px; flex-direction: column; gap: 14px;
+      animation: panelFade 0.18s var(--ease-out);
+    }
+    .stu-card.is-open .stu-panel { display: flex; }
+    @keyframes panelFade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .stu-meta { font-size: 0.78rem; color: var(--muted); line-height: 1.5; word-break: break-word; }
 
     .stu-usage-row {
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -528,7 +574,7 @@
         <img src="./assets/samutkarsh_app_icon.png" alt="Logo" onerror="this.style.display='none'" />
         <div class="brand-text">
           <div class="brand-title">Owner Console</div>
-          <div class="brand-sub"><span class="status-dot"></span><span>Samutkarsh Digital • v26</span></div>
+          <div class="brand-sub"><span class="status-dot"></span><span>Samutkarsh Digital • v30</span></div>
         </div>
       </div>
 
@@ -637,7 +683,11 @@
           <button type="button" class="btn btn-outline btn-sm" onclick="ownerLogout()">Logout</button>
         </div>
         <div class="filter-bar">
-          <input id="searchInput" type="text" placeholder="Search student by name, email, or phone..." oninput="renderStudents()" />
+          <div class="search-wrap">
+            <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="searchInput" type="text" placeholder="Search student by name, email, or phone..." oninput="onStudentSearchInput()" />
+            <button type="button" id="searchClearBtn" class="search-clear-btn hidden" onclick="clearStudentSearch()" aria-label="Clear search">×</button>
+          </div>
           <select id="filterPlan" onchange="renderStudents()">
             <option value="ALL">All Students</option>
             <option value="FREE">Free Only</option>
@@ -647,15 +697,22 @@
             <option value="STRIKED">With Strikes (1+)</option>
           </select>
         </div>
+        <div id="stuMatchCount" class="search-count"></div>
         <div id="studentsList" class="student-grid"></div>
       </div>
 
       <!-- SUSPENDED & STRIKES QUICK PANEL -->
       <div id="panelFlagged" class="card hidden">
-        <div style="margin-bottom:14px;">
+        <div style="margin-bottom:12px;">
           <h3 style="font-size:1.1rem;">Suspended &amp; Flagged Students</h3>
-          <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Flip the <strong>Account Suspended</strong> toggle OFF or click <strong>Revoke Suspension</strong> to instantly unlock a student.</p>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Tap a student row to expand, then flip <strong>5-Hour Suspension Lock</strong> OFF or click <strong>Revoke Suspension</strong>.</p>
         </div>
+        <div class="search-wrap" style="margin-bottom:10px;">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="flaggedSearchInput" type="text" placeholder="Search suspended or flagged student..." oninput="onFlaggedSearchInput()" />
+          <button type="button" id="flaggedSearchClearBtn" class="search-clear-btn hidden" onclick="clearFlaggedSearch()" aria-label="Clear search">×</button>
+        </div>
+        <div id="flaggedMatchCount" class="search-count"></div>
         <div id="flaggedList" class="student-grid"></div>
       </div>
 
@@ -1043,99 +1100,145 @@
       const isSusp = !!s.suspended;
       const hasFlag = isSusp || strikes > 0;
       const remTxt = isSusp ? fmtRemaining_(s.suspensionRemainingMs || (s.suspendedUntil ? new Date(s.suspendedUntil).getTime() - Date.now() : 0)) : '';
+      const isOpen = expandedStudentEmail && expandedStudentEmail === String(s.email || '').toLowerCase().trim();
+      const pillHtml = isSusp
+        ? `<span class="badge badge-danger">SUSPENDED${remTxt ? ' • ' + remTxt : ''}</span>`
+        : `<span class="badge ${planClass}">${s.effectivePlan}</span>`;
 
       return `
-        <div class="stu-card ${isSusp ? 'is-suspended' : (strikes > 0 ? 'has-strike' : '')}">
-          <div class="stu-head">
+        <div class="stu-card ${isOpen ? 'is-open' : ''} ${isSusp ? 'is-suspended' : (strikes > 0 ? 'has-strike' : '')}">
+          <button type="button" class="stu-row-btn" aria-expanded="${isOpen ? 'true' : 'false'}" onclick="toggleStudentAccordion('${safeEmail}')">
+            <span class="stu-row-left">
+              <span class="stu-name">${escHtml_(s.name || 'Student')}</span>
+            </span>
+            <span class="stu-row-right">
+              ${pillHtml}
+              <span class="stu-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </span>
+          </button>
+
+          <div class="stu-panel">
+            <div class="stu-meta">
+              <span class="mono">${escHtml_(s.email)}</span> • ${escHtml_(s.phone || 'No phone')} • Exp: <strong>${fmtDate(s.planExpiry)}</strong>
+              ${strikes > 0 && !isSusp ? ` • <span style="color:var(--warn); font-weight:700;">Strike ${strikes}/2</span>` : ''}
+            </div>
+
+            ${isSusp
+              ? `<div class="strike-banner">🔒 Suspended until <strong>${fmtTimeIst_(s.suspendedUntil)}</strong>${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>`
+              : (strikes > 0 ? `<div class="strike-banner warn">⚠ Screenshot Strike ${strikes}/2${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>` : '')}
+
+            <div class="stu-usage-row">
+              <div class="stu-usage-item"><div class="stu-usage-val">${s.dailyMcqCount}</div><div class="stu-usage-lbl">MCQs Today</div></div>
+              <div class="stu-usage-item"><div class="stu-usage-val">${s.dailyNotesCount}</div><div class="stu-usage-lbl">Notes Today</div></div>
+              <div class="stu-usage-item"><div class="stu-usage-val">${s.compAiTotalUsed}</div><div class="stu-usage-lbl">AI Guru Used</div></div>
+              <div class="stu-usage-item"><div class="stu-usage-val" style="font-size:0.74rem;">${fmtDate(s.lastLogin)}</div><div class="stu-usage-lbl">Last Login</div></div>
+            </div>
+
             <div>
-              <div class="stu-name-row">
-                <span class="stu-name">${escHtml_(s.name || 'Student')}</span>
-                <span class="badge ${planClass}">${s.effectivePlan}</span>
-                ${isSusp ? `<span class="badge badge-danger">SUSPENDED${remTxt ? ' • ' + remTxt : ''}</span>` : (strikes > 0 ? `<span class="badge badge-addon">STRIKE ${strikes}/2</span>` : '')}
-              </div>
-              <div class="stu-meta">
-                <span class="mono">${escHtml_(s.email)}</span> • ${escHtml_(s.phone || 'No phone')} • Exp: <strong>${fmtDate(s.planExpiry)}</strong>
+              <div class="control-section-lbl">Pass Plan</div>
+              <div class="plan-seg" role="group" aria-label="Student plan">
+                <button type="button" class="plan-seg-btn ${s.effectivePlan === 'FREE' ? 'active' : ''}" ${s.effectivePlan === 'FREE' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','FREE',this)">${s.effectivePlan === 'FREE' ? '✓ FREE' : 'FREE'}</button>
+                <button type="button" class="plan-seg-btn ${s.effectivePlan === 'PLUS' ? 'active' : ''}" ${s.effectivePlan === 'PLUS' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','PLUS',this)">${s.effectivePlan === 'PLUS' ? '✓ PLUS' : 'PLUS'}</button>
+                <button type="button" class="plan-seg-btn ${s.effectivePlan === 'PRO' ? 'active' : ''}" ${s.effectivePlan === 'PRO' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','PRO',this)">${s.effectivePlan === 'PRO' ? '✓ PRO' : 'PRO'}</button>
               </div>
             </div>
-          </div>
 
-          ${isSusp
-            ? `<div class="strike-banner">🔒 Suspended until <strong>${fmtTimeIst_(s.suspendedUntil)}</strong>${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>`
-            : (strikes > 0 ? `<div class="strike-banner warn">⚠ Screenshot Strike ${strikes}/2${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>` : '')}
-
-          <div class="stu-usage-row">
-            <div class="stu-usage-item"><div class="stu-usage-val">${s.dailyMcqCount}</div><div class="stu-usage-lbl">MCQs Today</div></div>
-            <div class="stu-usage-item"><div class="stu-usage-val">${s.dailyNotesCount}</div><div class="stu-usage-lbl">Notes Today</div></div>
-            <div class="stu-usage-item"><div class="stu-usage-val">${s.compAiTotalUsed}</div><div class="stu-usage-lbl">AI Guru Used</div></div>
-            <div class="stu-usage-item"><div class="stu-usage-val" style="font-size:0.74rem;">${fmtDate(s.lastLogin)}</div><div class="stu-usage-lbl">Last Login</div></div>
-          </div>
-
-          <div>
-            <div class="control-section-lbl">Pass Plan</div>
-            <div class="plan-seg" role="group" aria-label="Student plan">
-              <button type="button" class="plan-seg-btn ${s.effectivePlan === 'FREE' ? 'active' : ''}" ${s.effectivePlan === 'FREE' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','FREE',this)">${s.effectivePlan === 'FREE' ? '✓ FREE' : 'FREE'}</button>
-              <button type="button" class="plan-seg-btn ${s.effectivePlan === 'PLUS' ? 'active' : ''}" ${s.effectivePlan === 'PLUS' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','PLUS',this)">${s.effectivePlan === 'PLUS' ? '✓ PLUS' : 'PLUS'}</button>
-              <button type="button" class="plan-seg-btn ${s.effectivePlan === 'PRO' ? 'active' : ''}" ${s.effectivePlan === 'PRO' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','PRO',this)">${s.effectivePlan === 'PRO' ? '✓ PRO' : 'PRO'}</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="control-section-lbl">Controls &amp; Add-Ons</div>
-            <div class="toggle-list">
-              <div class="toggle-item ${s.hasRefuel ? 'is-on-accent' : ''}">
-                <div class="toggle-info">
-                  <div class="toggle-title">Extra 35-Q Refuel</div>
-                  <div class="toggle-desc">${s.hasRefuel ? 'Active until ' + fmtDate(s.refuelExpiry) : 'Off • Turn ON for +30 days'}</div>
+            <div>
+              <div class="control-section-lbl">Controls &amp; Add-Ons</div>
+              <div class="toggle-list">
+                <div class="toggle-item ${s.hasRefuel ? 'is-on-accent' : ''}">
+                  <div class="toggle-info">
+                    <div class="toggle-title">Extra 35-Q Refuel</div>
+                    <div class="toggle-desc">${s.hasRefuel ? 'Active until ' + fmtDate(s.refuelExpiry) : 'Off • Turn ON for +30 days'}</div>
+                  </div>
+                  <label class="sd-switch switch-success" title="Toggle Extra 35-Q Refuel">
+                    <input type="checkbox" ${s.hasRefuel ? 'checked' : ''} onchange="toggleAddon('${safeEmail}','REFUEL',this.checked,this)" />
+                    <span class="sd-slider"></span>
+                  </label>
                 </div>
-                <label class="sd-switch switch-success" title="Toggle Extra 35-Q Refuel">
-                  <input type="checkbox" ${s.hasRefuel ? 'checked' : ''} onchange="toggleAddon('${safeEmail}','REFUEL',this.checked,this)" />
-                  <span class="sd-slider"></span>
-                </label>
-              </div>
 
-              <div class="toggle-item ${s.hasAiGuruAddon ? 'is-on-accent' : ''}">
-                <div class="toggle-info">
-                  <div class="toggle-title">AI Guru Helper Add-On</div>
-                  <div class="toggle-desc">${s.hasAiGuruAddon ? 'Active until ' + fmtDate(s.aiGuruExpiry) : 'Off • Turn ON for +30 days'}</div>
+                <div class="toggle-item ${s.hasAiGuruAddon ? 'is-on-accent' : ''}">
+                  <div class="toggle-info">
+                    <div class="toggle-title">AI Guru Helper Add-On</div>
+                    <div class="toggle-desc">${s.hasAiGuruAddon ? 'Active until ' + fmtDate(s.aiGuruExpiry) : 'Off • Turn ON for +30 days'}</div>
+                  </div>
+                  <label class="sd-switch switch-success" title="Toggle AI Guru Add-On">
+                    <input type="checkbox" ${s.hasAiGuruAddon ? 'checked' : ''} onchange="toggleAddon('${safeEmail}','AI_GURU',this.checked,this)" />
+                    <span class="sd-slider"></span>
+                  </label>
                 </div>
-                <label class="sd-switch switch-success" title="Toggle AI Guru Add-On">
-                  <input type="checkbox" ${s.hasAiGuruAddon ? 'checked' : ''} onchange="toggleAddon('${safeEmail}','AI_GURU',this.checked,this)" />
-                  <span class="sd-slider"></span>
-                </label>
-              </div>
 
-              <div class="toggle-item ${isSusp ? 'is-on-danger' : ''}">
-                <div class="toggle-info">
-                  <div class="toggle-title">5-Hour Suspension Lock</div>
-                  <div class="toggle-desc">${isSusp ? 'ON — Turn OFF to revoke suspension immediately' : (strikes > 0 ? 'Off • ' + strikes + '/2 strikes active' : 'Off • Account active')}</div>
+                <div class="toggle-item ${isSusp ? 'is-on-danger' : ''}">
+                  <div class="toggle-info">
+                    <div class="toggle-title">5-Hour Suspension Lock</div>
+                    <div class="toggle-desc">${isSusp ? 'ON — Turn OFF to revoke suspension immediately' : (strikes > 0 ? 'Off • ' + strikes + '/2 strikes active' : 'Off • Account active')}</div>
+                  </div>
+                  <label class="sd-switch switch-danger" title="Turn ON to suspend 5h, OFF to revoke suspension">
+                    <input type="checkbox" ${isSusp ? 'checked' : ''} onchange="toggleSuspensionSwitch('${safeEmail}',this.checked,this)" />
+                    <span class="sd-slider"></span>
+                  </label>
                 </div>
-                <label class="sd-switch switch-danger" title="Turn ON to suspend 5h, OFF to revoke suspension">
-                  <input type="checkbox" ${isSusp ? 'checked' : ''} onchange="toggleSuspensionSwitch('${safeEmail}',this.checked,this)" />
-                  <span class="sd-slider"></span>
-                </label>
               </div>
             </div>
-          </div>
 
-          <div class="stu-footer">
-            <div class="stu-footer-left">
-              <button type="button" class="btn ${hasFlag ? 'btn-success-solid' : 'btn-muted'} btn-sm" onclick="revokeSuspension('${safeEmail}',this)">
-                ${isSusp ? '✓ Revoke Suspension' : (strikes > 0 ? '✓ Clear Strikes' : 'Revoke / Reset Strikes')}
-              </button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="extendDays('${safeEmail}',30,this)">+30d Plan</button>
-            </div>
-            <div class="stu-footer-right">
-              <button type="button" class="btn btn-danger btn-sm" onclick="terminateSub('${safeEmail}',this)">Terminate</button>
-              <button type="button" class="btn btn-danger btn-sm" onclick="deleteStu('${safeEmail}',this)">Delete</button>
+            <div class="stu-footer">
+              <div class="stu-footer-left">
+                <button type="button" class="btn ${hasFlag ? 'btn-success-solid' : 'btn-muted'} btn-sm" onclick="revokeSuspension('${safeEmail}',this)">
+                  ${isSusp ? '✓ Revoke Suspension' : (strikes > 0 ? '✓ Clear Strikes' : 'Revoke / Reset Strikes')}
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="extendDays('${safeEmail}',30,this)">+30d Plan</button>
+              </div>
+              <div class="stu-footer-right">
+                <button type="button" class="btn btn-danger btn-sm" onclick="terminateSub('${safeEmail}',this)">Terminate</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteStu('${safeEmail}',this)">Delete</button>
+              </div>
             </div>
           </div>
         </div>
       `;
     }
 
+    let expandedStudentEmail = '';
+
+    function toggleStudentAccordion(email) {
+      const clean = String(email || '').toLowerCase().trim();
+      expandedStudentEmail = (expandedStudentEmail === clean) ? '' : clean;
+      renderStudents();
+    }
+
+    function onStudentSearchInput() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('searchClearBtn')?.classList.toggle('hidden', !val);
+      renderStudents();
+    }
+
+    function clearStudentSearch() {
+      const inp = document.getElementById('searchInput');
+      if (inp) inp.value = '';
+      document.getElementById('searchClearBtn')?.classList.add('hidden');
+      renderStudents();
+      inp?.focus();
+    }
+
+    function onFlaggedSearchInput() {
+      const inp = document.getElementById('flaggedSearchInput');
+      document.getElementById('flaggedSearchClearBtn')?.classList.toggle('hidden', !(inp && inp.value));
+      renderStudents();
+    }
+
+    function clearFlaggedSearch() {
+      const inp = document.getElementById('flaggedSearchInput');
+      if (inp) inp.value = '';
+      document.getElementById('flaggedSearchClearBtn')?.classList.add('hidden');
+      renderStudents();
+      inp?.focus();
+    }
+
     function renderStudents() {
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      const fp = document.getElementById('filterPlan').value;
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const fp = document.getElementById('filterPlan')?.value || 'ALL';
       const list = state.students.filter(s => {
         if (fp === 'SUSPENDED' && !s.suspended) return false;
         else if (fp === 'STRIKED' && !(s.suspended || Number(s.strikeCount || 0) > 0)) return false;
@@ -1144,15 +1247,28 @@
         return (s.email + ' ' + s.name + ' ' + s.phone).toLowerCase().includes(q);
       });
 
+      const countEl = document.getElementById('stuMatchCount');
+      if (countEl) {
+        countEl.textContent = (q || fp !== 'ALL')
+          ? `Showing ${list.length} of ${state.students.length} students — tap any row to open controls`
+          : `${state.students.length} students — tap any name to open controls`;
+      }
+
       const el = document.getElementById('studentsList');
       el.innerHTML = list.length === 0
         ? '<p style="color:var(--muted); padding:10px 0;">No matching students found.</p>'
         : list.map(buildStudentCardHtml_).join('');
 
-      const flagged = state.students.filter(s => !!s.suspended || Number(s.strikeCount || 0) > 0);
+      const allFlagged = state.students.filter(s => !!s.suspended || Number(s.strikeCount || 0) > 0);
+      const fq = (document.getElementById('flaggedSearchInput')?.value || '').trim().toLowerCase();
+      const flagged = fq ? allFlagged.filter(s => (s.email + ' ' + s.name + ' ' + s.phone).toLowerCase().includes(fq)) : allFlagged;
+      const fCountEl = document.getElementById('flaggedMatchCount');
+      if (fCountEl) {
+        fCountEl.textContent = allFlagged.length === 0 ? '' : (fq ? `Showing ${flagged.length} of ${allFlagged.length} flagged students` : `${allFlagged.length} flagged students`);
+      }
       const fel = document.getElementById('flaggedList');
       fel.innerHTML = flagged.length === 0
-        ? '<p style="color:var(--muted); padding:10px 0;">All clear — no students are currently suspended or flagged with screenshot strikes.</p>'
+        ? `<p style="color:var(--muted); padding:10px 0;">${allFlagged.length === 0 ? 'All clear — no students are currently suspended or flagged with screenshot strikes.' : 'No matching flagged students found.'}</p>`
         : flagged.map(buildStudentCardHtml_).join('');
     }
 
@@ -1292,6 +1408,7 @@
       await runOwnerAction_('stu_action', btn, 'Deleting...', 'Deleting student...', async () => {
         try {
           await apiCall('ownerDeleteStudent', { email });
+          if (expandedStudentEmail === String(email || '').toLowerCase().trim()) expandedStudentEmail = '';
           showToast(`Deleted ${email}`);
           await loadOwnerData();
         } catch (e) { showToast(e.message); }

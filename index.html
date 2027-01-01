@@ -6,7 +6,7 @@
   <title>Samutkarsh Digital — Class 10 SSC 2027</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/samutkarsh_app_icon.png" />
-  <meta name="theme-color" id="metaThemeColor" content="#111521" />
+  <meta name="theme-color" id="metaThemeColor" content="#151120" />
 
   <!-- Plus Jakarta Sans + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,24 +26,11 @@
 
   <style>
     :root {
-      /* Crisp Academic Porcelain + Deep Indigo Ink + Subtle Coral */
-      --bg: #f6f7fb;
-      --bg-subtle: #eef0f6;
-      --card: #ffffff;
-      --card-elev: #ffffff;
-      --input-bg: #f3f5fa;
-      --text: #1a2033;
-      --text-soft: #3d465c;
-      --muted: #5d667b;
-      --border: #e2e6f0;
-      --border-strong: #cdd3e3;
-      --primary: #27305a;
-      --primary-hover: #1d2445;
-      --primary-soft: rgba(39, 48, 90, 0.08);
-      --primary-ink: #ffffff;
-      --accent: #d96b52;
-      --accent-hover: #c55941;
-      --accent-soft: rgba(217, 107, 82, 0.11);
+      /* Shared Structural Tokens */
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
       --danger: #b83b3b;
       --danger-soft: rgba(184, 59, 59, 0.10);
       --success: #1f7a52;
@@ -53,18 +40,179 @@
       --busy-bg: #e5e8ef;
       --busy-text: #737d92;
       --busy-border: #d5dae5;
-      --shadow-sm: 0 1px 2px rgba(26, 32, 51, 0.05), 0 4px 12px -4px rgba(26, 32, 51, 0.06);
-      --shadow-md: 0 10px 28px -12px rgba(26, 32, 51, 0.16), 0 2px 6px rgba(26, 32, 51, 0.05);
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
-      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-      --header-bg: rgba(246, 247, 251, 0.88);
-      --bottom-nav-bg: rgba(255, 255, 255, 0.92);
+      --primary-ink: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(26, 20, 42, 0.05), 0 4px 12px -4px rgba(26, 20, 42, 0.06);
+      --shadow-md: 0 12px 30px -12px rgba(26, 20, 42, 0.18), 0 2px 6px rgba(26, 20, 42, 0.06);
+
+      /* Default Theme 1: Royal Plum (Purple) — Light */
+      --bg: #f6f4fa;
+      --bg-subtle: #ede9f5;
+      --card: #ffffff;
+      --card-elev: #ffffff;
+      --input-bg: #f4f1f9;
+      --text: #221b33;
+      --text-soft: #433a5c;
+      --muted: #655c7d;
+      --border: #e3ddef;
+      --border-strong: #cfc5e2;
+      --primary: #593c94;
+      --primary-hover: #472e7a;
+      --primary-soft: rgba(89, 60, 148, 0.10);
+      --badge-ink: #472e7a;
+      --accent: #b84f73;
+      --accent-hover: #a03e60;
+      --accent-soft: rgba(184, 79, 115, 0.11);
+      --header-bg: rgba(246, 244, 250, 0.88);
+      --bottom-nav-bg: rgba(255, 255, 255, 0.94);
     }
 
     body.dark {
-      /* Deep Navy-Charcoal + Soft Warm Ivory Text + Indigo & Muted Coral */
+      --danger: #e37474;
+      --danger-soft: rgba(227, 116, 116, 0.14);
+      --success: #58be8d;
+      --success-soft: rgba(88, 190, 141, 0.13);
+      --warn: #e5a952;
+      --warn-soft: rgba(229, 169, 82, 0.13);
+      --busy-bg: #2b2638;
+      --busy-text: #908aa1;
+      --busy-border: #3a344a;
+      --primary-ink: #f8f6fc;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 18px -8px rgba(0, 0, 0, 0.42);
+      --shadow-md: 0 16px 38px -14px rgba(0, 0, 0, 0.60);
+
+      /* Default Theme 1: Royal Plum (Purple) — Dark */
+      --bg: #151120;
+      --bg-subtle: #1c162b;
+      --card: #1f1930;
+      --card-elev: #251e39;
+      --input-bg: #181326;
+      --text: #f0ecf5;
+      --text-soft: #d7d1e2;
+      --muted: #a49cb5;
+      --border: #2f2744;
+      --border-strong: #3f3559;
+      --primary: #8662d1;
+      --primary-hover: #7450bf;
+      --primary-soft: rgba(134, 98, 209, 0.18);
+      --badge-ink: #cbb8f5;
+      --accent: #de7d9e;
+      --accent-hover: #d16a8e;
+      --accent-soft: rgba(222, 125, 158, 0.15);
+      --header-bg: rgba(21, 17, 32, 0.88);
+      --bottom-nav-bg: rgba(31, 25, 48, 0.94);
+    }
+
+    /* Theme 2: Royal Sapphire (Ocean Blue) */
+    body[data-palette="sapphire"] {
+      --bg: #f4f7fb;
+      --bg-subtle: #e9eff7;
+      --input-bg: #f1f5fa;
+      --text: #152236;
+      --text-soft: #364861;
+      --muted: #586980;
+      --border: #dde5f0;
+      --border-strong: #c5d1e3;
+      --primary: #1f4d8c;
+      --primary-hover: #173d70;
+      --primary-soft: rgba(31, 77, 140, 0.10);
+      --badge-ink: #173d70;
+      --accent: #1f8488;
+      --accent-hover: #176c70;
+      --accent-soft: rgba(31, 132, 136, 0.11);
+      --header-bg: rgba(244, 247, 251, 0.88);
+      --bottom-nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark[data-palette="sapphire"] {
+      --bg: #0f1522;
+      --bg-subtle: #151e30;
+      --card: #182135;
+      --card-elev: #1e2942;
+      --input-bg: #121a2b;
+      --text: #ebf0f7;
+      --text-soft: #cfd8e6;
+      --muted: #96a4ba;
+      --border: #25324c;
+      --border-strong: #334363;
+      --busy-bg: #232c40;
+      --busy-text: #8592aa;
+      --busy-border: #313d57;
+      --primary: #4b7fd1;
+      --primary-hover: #3d6fbe;
+      --primary-soft: rgba(75, 127, 209, 0.18);
+      --badge-ink: #adc9f5;
+      --accent: #4db6b9;
+      --accent-hover: #3ca2a5;
+      --accent-soft: rgba(77, 182, 185, 0.15);
+      --header-bg: rgba(15, 21, 34, 0.88);
+      --bottom-nav-bg: rgba(24, 33, 53, 0.94);
+    }
+
+    /* Theme 3: Scholar Forest (Academic Green) */
+    body[data-palette="forest"] {
+      --bg: #f4f8f6;
+      --bg-subtle: #e8f1ec;
+      --input-bg: #f1f6f3;
+      --text: #162620;
+      --text-soft: #354a42;
+      --muted: #566b63;
+      --border: #dce7e1;
+      --border-strong: #c3d5cb;
+      --primary: #1f5c46;
+      --primary-hover: #174937;
+      --primary-soft: rgba(31, 92, 70, 0.10);
+      --badge-ink: #174937;
+      --accent: #b57a29;
+      --accent-hover: #9b661f;
+      --accent-soft: rgba(181, 122, 41, 0.11);
+      --header-bg: rgba(244, 248, 246, 0.88);
+      --bottom-nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark[data-palette="forest"] {
+      --bg: #101916;
+      --bg-subtle: #15221e;
+      --card: #182621;
+      --card-elev: #1f302a;
+      --input-bg: #121d19;
+      --text: #ecf2ef;
+      --text-soft: #cedad4;
+      --muted: #93a89f;
+      --border: #243831;
+      --border-strong: #324b42;
+      --busy-bg: #22302b;
+      --busy-text: #839990;
+      --busy-border: #30423b;
+      --primary: #429976;
+      --primary-hover: #358464;
+      --primary-soft: rgba(66, 153, 118, 0.18);
+      --badge-ink: #a2e0c5;
+      --accent: #dfa553;
+      --accent-hover: #ce9341;
+      --accent-soft: rgba(223, 165, 83, 0.15);
+      --header-bg: rgba(16, 25, 22, 0.88);
+      --bottom-nav-bg: rgba(24, 38, 33, 0.94);
+    }
+
+    /* Theme 4: Indigo & Coral (Warm Editorial) */
+    body[data-palette="indigo"] {
+      --bg: #f6f7fb;
+      --bg-subtle: #eef0f6;
+      --input-bg: #f3f5fa;
+      --text: #1a2033;
+      --text-soft: #3d465c;
+      --muted: #5d667b;
+      --border: #e2e6f0;
+      --border-strong: #cdd3e3;
+      --primary: #27305a;
+      --primary-hover: #1d2445;
+      --primary-soft: rgba(39, 48, 90, 0.08);
+      --badge-ink: #27305a;
+      --accent: #d96b52;
+      --accent-hover: #c55941;
+      --accent-soft: rgba(217, 107, 82, 0.11);
+      --header-bg: rgba(246, 247, 251, 0.88);
+      --bottom-nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark[data-palette="indigo"] {
       --bg: #111521;
       --bg-subtle: #161b2a;
       --card: #191f30;
@@ -75,26 +223,55 @@
       --muted: #9da3b5;
       --border: #273047;
       --border-strong: #35405d;
-      --primary: #5463cc;
-      --primary-hover: #4654ba;
-      --primary-soft: rgba(84, 99, 204, 0.16);
-      --primary-ink: #f8f7f4;
-      --accent: #e4836b;
-      --accent-hover: #d87158;
-      --accent-soft: rgba(228, 131, 107, 0.14);
-      --danger: #e37474;
-      --danger-soft: rgba(227, 116, 116, 0.14);
-      --success: #58be8d;
-      --success-soft: rgba(88, 190, 141, 0.13);
-      --warn: #e5a952;
-      --warn-soft: rgba(229, 169, 82, 0.13);
       --busy-bg: #262d3f;
       --busy-text: #858da3;
       --busy-border: #333b52;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 6px 18px -8px rgba(0, 0, 0, 0.38);
-      --shadow-md: 0 16px 38px -14px rgba(0, 0, 0, 0.56);
+      --primary: #5463cc;
+      --primary-hover: #4654ba;
+      --primary-soft: rgba(84, 99, 204, 0.16);
+      --badge-ink: #b7c0f7;
+      --accent: #e4836b;
+      --accent-hover: #d87158;
+      --accent-soft: rgba(228, 131, 107, 0.14);
       --header-bg: rgba(17, 21, 33, 0.86);
       --bottom-nav-bg: rgba(25, 31, 48, 0.94);
+    }
+
+    /* ---------------- THEME PALETTE PICKER POPOVER ---------------- */
+    .palette-wrap { position: relative; }
+    .palette-menu {
+      position: absolute; top: calc(100% + 8px); right: 0; z-index: 120;
+      width: 224px; background: var(--card-elev);
+      border: 1px solid var(--border-strong); border-radius: 14px;
+      padding: 8px; box-shadow: var(--shadow-md);
+      animation: sdModalPop 0.18s var(--ease-out);
+    }
+    .palette-menu-title {
+      font-size: 0.72rem; font-weight: 700; color: var(--muted);
+      padding: 4px 8px 6px;
+    }
+    .palette-opt {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 9px 10px; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; color: var(--text); cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.84rem; font-weight: 600;
+      text-align: left;
+      transition: background-color 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
+    }
+    .palette-opt:hover { background: var(--bg-subtle); }
+    .palette-opt.active {
+      background: var(--busy-bg); border-color: var(--busy-border); color: var(--busy-text);
+      cursor: default;
+    }
+    .palette-opt-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .palette-swatch {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid rgba(128, 128, 128, 0.28);
+    }
+    .palette-dot-mini {
+      position: absolute; bottom: 5px; right: 5px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--primary); border: 1.5px solid var(--card);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -453,7 +630,7 @@
       font-size: 0.69rem; font-weight: 700; letter-spacing: 0.03em;
       background: var(--primary-soft); color: var(--primary);
     }
-    body.dark .badge { color: #b7c0f7; }
+    body.dark .badge { color: var(--badge-ink); }
     .badge-pyq { background: var(--warn-soft); color: var(--warn); }
     .badge-pro { background: var(--success-soft); color: var(--success); }
 
@@ -1004,7 +1181,32 @@
         <span id="planBadge" class="badge hidden">FREE</span>
         <button id="viewPlanBtn" class="btn btn-primary btn-sm hidden" onclick="openPlansModal()">View Plan</button>
         <button id="installAppBtn" class="btn btn-accent btn-sm hidden" onclick="installPwa()">Install App</button>
-        <button type="button" id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode" aria-label="Toggle theme">
+        <div class="palette-wrap" id="paletteWrap">
+          <button type="button" id="paletteToggleBtn" class="icon-btn" style="position:relative;" onclick="togglePaletteMenu(event)" title="Change Color Theme" aria-label="Change color theme" aria-expanded="false" aria-controls="paletteMenu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="palette-dot-mini" aria-hidden="true"></span>
+          </button>
+          <div id="paletteMenu" class="palette-menu hidden" role="menu" aria-label="Choose color theme">
+            <div class="palette-menu-title">App Color Theme</div>
+            <button type="button" class="palette-opt" data-pal="plum" role="menuitem" onclick="setPalette('plum')">
+              <span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#593c94 50%,#b84f73 50%);"></span><span>Royal Purple</span></span>
+              <span class="pal-check" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="palette-opt" data-pal="sapphire" role="menuitem" onclick="setPalette('sapphire')">
+              <span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#1f4d8c 50%,#1f8488 50%);"></span><span>Royal Sapphire</span></span>
+              <span class="pal-check" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="palette-opt" data-pal="forest" role="menuitem" onclick="setPalette('forest')">
+              <span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#1f5c46 50%,#b57a29 50%);"></span><span>Scholar Forest</span></span>
+              <span class="pal-check" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="palette-opt" data-pal="indigo" role="menuitem" onclick="setPalette('indigo')">
+              <span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#27305a 50%,#d96b52 50%);"></span><span>Indigo &amp; Coral</span></span>
+              <span class="pal-check" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <button type="button" id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode" aria-label="Toggle light or dark mode">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
         <button id="logoutBtn" class="btn btn-outline btn-sm desktop-logout hidden" onclick="logout()">Logout</button>
@@ -1591,10 +1793,58 @@
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('installAppBtn').classList.remove('hidden'); });
     async function installPwa() { if (!deferredInstallPrompt) return showToast('Use Chrome menu -> Install App.'); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 
+    const PALETTE_META_ = {
+      plum: { name: 'Royal Purple', light: '#f6f4fa', dark: '#151120' },
+      sapphire: { name: 'Royal Sapphire', light: '#f4f7fb', dark: '#0f1522' },
+      forest: { name: 'Scholar Forest', light: '#f4f8f6', dark: '#101916' },
+      indigo: { name: 'Indigo & Coral', light: '#f6f7fb', dark: '#111521' }
+    };
+    let currentPalette = localStorage.getItem('sd_palette') || 'plum';
+    if (!PALETTE_META_[currentPalette]) currentPalette = 'plum';
+
+    function applyPalette_() {
+      document.body.setAttribute('data-palette', currentPalette);
+      document.querySelectorAll('#paletteMenu .palette-opt').forEach(el => {
+        const active = el.dataset.pal === currentPalette;
+        el.classList.toggle('active', active);
+        const chk = el.querySelector('.pal-check');
+        if (chk) chk.textContent = active ? '✓' : '';
+      });
+      applyThemeIcon_();
+    }
+    function setPalette(pal) {
+      if (!PALETTE_META_[pal]) return;
+      currentPalette = pal;
+      localStorage.setItem('sd_palette', pal);
+      applyPalette_();
+      closePaletteMenu_();
+      showToast(`${PALETTE_META_[pal].name} theme applied`);
+    }
+    function togglePaletteMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('paletteMenu');
+      const btn = document.getElementById('paletteToggleBtn');
+      if (!menu) return;
+      const open = menu.classList.toggle('hidden') === false;
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function closePaletteMenu_() {
+      const menu = document.getElementById('paletteMenu');
+      const btn = document.getElementById('paletteToggleBtn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('paletteWrap');
+      if (wrap && !wrap.contains(e.target)) closePaletteMenu_();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePaletteMenu_(); });
+
     function applyThemeIcon_() {
       const isDark = document.body.classList.contains('dark');
       const meta = document.getElementById('metaThemeColor');
-      if (meta) meta.setAttribute('content', isDark ? '#111521' : '#f6f7fb');
+      const palMeta = PALETTE_META_[currentPalette] || PALETTE_META_.plum;
+      if (meta) meta.setAttribute('content', isDark ? palMeta.dark : palMeta.light);
       const btn = document.getElementById('themeToggleBtn');
       if (btn) {
         btn.innerHTML = isDark
@@ -1603,7 +1853,7 @@
       }
     }
     if (localStorage.getItem('sd_theme') !== 'light') document.body.classList.add('dark');
-    applyThemeIcon_();
+    applyPalette_();
     function toggleTheme() {
       document.body.classList.toggle('dark');
       localStorage.setItem('sd_theme', document.body.classList.contains('dark') ? 'dark' : 'light');

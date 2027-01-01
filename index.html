@@ -200,11 +200,100 @@
     @keyframes sdSpin {
       to { transform: rotate(360deg); }
     }
+    @keyframes sdRevealUp {
+      0% { opacity: 0; transform: translateY(10px); filter: blur(2px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes sdShimmer {
+      0% { background-position: -220% 0; }
+      100% { background-position: 220% 0; }
+    }
+    @keyframes sdDotPulse {
+      0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.15); }
+    }
+    .ai-reveal {
+      animation: sdRevealUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .ai-section-reveal {
+      opacity: 0;
+      animation: sdRevealUp 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .ai-thinking-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ai-thinking-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .ai-dots {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .ai-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: sdDotPulse 1.15s infinite ease-in-out;
+    }
+    .ai-dots span:nth-child(2) { animation-delay: 0.16s; background: var(--accent); }
+    .ai-dots span:nth-child(3) { animation-delay: 0.32s; }
+    .ai-shimmer-line {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(148,163,184,0.14) 20%, rgba(56,189,248,0.28) 50%, rgba(148,163,184,0.14) 80%);
+      background-size: 220% 100%;
+      animation: sdShimmer 1.35s linear infinite;
+    }
+    .ai-prepared-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .loader-step-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 999px;
+      padding: 3px 10px;
+      margin-bottom: 10px;
+    }
     @media (prefers-reduced-motion: reduce) {
       #topProgressBar .bar-fill,
       .loader-ring,
-      .btn-spinner {
+      .btn-spinner,
+      .ai-shimmer-line,
+      .ai-dots span {
         animation-duration: 2.2s;
+      }
+      .ai-reveal, .ai-section-reveal {
+        animation: none;
+        opacity: 1;
+        transform: none;
+        filter: none;
       }
     }
 
@@ -516,11 +605,59 @@
       background: var(--card); border-radius: 18px; max-width: 560px; width: 100%;
       max-height: 90vh; overflow-y: auto; padding: 20px; border: 1px solid var(--border); box-shadow: var(--glow);
     }
-    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-    .plan-tile { border: 1.5px solid var(--border); border-radius: 13px; padding: 12px; cursor: pointer; background: var(--input-bg); }
-    .plan-tile.selected { border-color: var(--primary); background: rgba(56, 189, 248, 0.12); }
+    .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin: 12px 0; }
+    .plan-tile {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 13px; cursor: pointer;
+      background: var(--input-bg); transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .plan-tile:hover { border-color: rgba(56, 189, 248, 0.55); }
+    .plan-tile.selected { border-color: var(--primary); background: rgba(56, 189, 248, 0.12); box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25); }
+    .plan-tile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+    .plan-price { font-family: 'JetBrains Mono', monospace; font-size: 0.98rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+    .plan-tagline { font-size: 0.78rem; color: var(--primary); font-weight: 600; margin-bottom: 7px; }
     .plan-tile-full { grid-column: span 2; }
-    .plan-tile ul { margin: 6px 0 0 16px; font-size: 0.8rem; color: var(--muted); line-height: 1.48; }
+    .plan-tile ul { margin: 6px 0 0 16px; font-size: 0.81rem; color: var(--muted); line-height: 1.52; }
+    .plan-free-note {
+      background: rgba(74, 222, 128, 0.08);
+      border: 1px solid rgba(74, 222, 128, 0.24);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--text);
+      margin: 10px 0 12px;
+    }
+    .plan-section-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 6px 0 4px;
+    }
+    .plan-addons-box {
+      margin-top: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(148, 163, 184, 0.05);
+    }
+    .plan-addons-box summary {
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text);
+      list-style: none;
+    }
+    .plan-addons-box summary::-webkit-details-marker { display: none; }
+    .plan-addons-hint { font-size: 0.76rem; color: var(--muted); margin: 6px 0 2px; line-height: 1.45; }
+    .plan-reassure {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
     @media (max-width: 500px) { .plan-grid { grid-template-columns: 1fr; } .plan-tile-full { grid-column: span 1; } }
 
     .fallback-box { margin-top: 14px; padding: 12px; border-radius: 12px; border: 1px dashed var(--border); background: var(--input-bg); }
@@ -555,7 +692,8 @@
   <!-- GLOBAL ACTION LOADER OVERLAY -->
   <div id="globalLoader" class="hidden" role="status" aria-live="polite" aria-busy="true">
     <div class="loader-card">
-      <div class="loader-ring"></div>
+      <div class="loader-ring" aria-hidden="true"></div>
+      <div class="loader-step-pill hidden" id="globalLoaderStep">AI Guru working</div>
       <div class="loader-title" id="globalLoaderTitle">Loading...</div>
       <div class="loader-sub" id="globalLoaderSub">Please wait — don't tap again.</div>
       <div class="loader-track"><div class="loader-track-fill" id="globalLoaderFill"></div></div>
@@ -610,13 +748,13 @@
       <div id="planShowcaseBanner" class="card showcase-card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
-            <span class="badge badge-pro">SSC 2027 FULL-SEASON PASS</span>
-            <h3 style="margin-top:6px;">Unlock All 56 Chapters — Plus (₹229) or Pro (₹349)</h3>
+            <span class="badge badge-pro">FREE PREVIEW ACTIVE</span>
+            <h3 style="margin-top:6px;">Study freely first — unlock all 56 chapters when ready</h3>
             <p style="color:var(--muted); font-size:0.88rem; margin-top:4px;">
-              You currently have <strong>1 free preview chapter per subject</strong> unlocked. Upgrade once for full access until 15 Mar 2027.
+              You have <strong>1 chapter per subject free</strong> to try everything. If it helps your board prep, one simple pass unlocks the full season until 15 Mar 2027 — no auto-renewal.
             </p>
           </div>
-          <button class="btn btn-primary" onclick="openPlansModal()">Explore Plans →</button>
+          <button class="btn btn-primary" onclick="openPlansModal()">See Simple Plans →</button>
         </div>
       </div>
       <div class="grid-2">
@@ -757,41 +895,70 @@
   <!-- PLANS MODAL -->
   <div id="plansModal" class="modal-bg hidden">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3>Plans & Add-Ons</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3>Simple, Student-Friendly Plans</h3>
         <button class="btn btn-outline btn-sm" onclick="closePlansModal()">✕</button>
       </div>
-      <p style="font-size:0.86rem; color:var(--muted);">Core plans are valid until <strong>15 Mar 2027</strong>. Pay via Cashfree for automatic activation.</p>
+      <p style="font-size:0.85rem; color:var(--muted); line-height:1.5;">
+        Pay <strong>only once</strong> for the full SSC 2027 exam season (valid until <strong>15 Mar 2027</strong>). No monthly subscription trap, no auto-debit.
+      </p>
 
+      <div class="plan-free-note">
+        <strong>Already free for everyone:</strong> Try 1 chapter per subject with 2 practice tests/day, 1 revision note/day &amp; 5 AI Guru explanations. Upgrade only if you feel it truly helps you.
+      </div>
+
+      <div class="plan-section-label">1. Pick your full-season pass</div>
       <div class="plan-grid">
-        <div class="plan-tile selected" data-code="PLUS" data-price="229" onclick="selectPlanTile(this)">
-          <strong>Plus — ₹229</strong>
-          <ul><li>All 56 chapters</li><li>5 Ch-Tests/day</li><li>30 Comp AI Guru</li><li>5 Notes/day</li></ul>
+        <div class="plan-tile selected" data-code="PLUS" data-label="Plus Pass" data-price="229" onclick="selectPlanTile(this)">
+          <div class="plan-tile-head"><strong>Plus Pass</strong><span class="plan-price">₹229</span></div>
+          <div class="plan-tagline">Best for steady daily revision</div>
+          <ul>
+            <li>All <strong>56 chapters</strong> unlocked</li>
+            <li>Up to <strong>5 practice tests</strong> (35 Qs) every day</li>
+            <li>Up to <strong>5 Today's Notes</strong> sheets every day</li>
+            <li><strong>30 AI Guru</strong> doubt explanations included</li>
+          </ul>
         </div>
-        <div class="plan-tile" data-code="PRO" data-price="349" onclick="selectPlanTile(this)">
-          <strong>Pro — ₹349 <span class="badge badge-pro">BEST</span></strong>
-          <ul><li>Everything in Plus</li><li>Unlimited Notes</li><li>PDF Downloads</li><li>Full AI Guru</li></ul>
-        </div>
-        <div class="plan-tile" data-code="REFILL_WEEKLY" data-price="49" onclick="selectPlanTile(this)">
-          <strong>Weekly Refuel — ₹49</strong>
-          <ul><li>7 days extra 35-MCQ gens</li></ul>
-        </div>
-        <div class="plan-tile" data-code="REFILL_MONTHLY" data-price="79" onclick="selectPlanTile(this)">
-          <strong>Monthly Refuel — ₹79</strong>
-          <ul><li>30 days extra 35-MCQ gens</li></ul>
-        </div>
-        <div class="plan-tile plan-tile-full" data-code="AI_GURU_MONTHLY" data-price="49" onclick="selectPlanTile(this)">
-          <strong>AI Guru Add-On — ₹49 / month</strong>
-          <ul><li>30 days full Comprehensive AI Guru explanations</li></ul>
+        <div class="plan-tile" data-code="PRO" data-label="Pro Pass" data-price="349" onclick="selectPlanTile(this)">
+          <div class="plan-tile-head"><strong>Pro Pass <span class="badge badge-pro">ALL-IN</span></strong><span class="plan-price">₹349</span></div>
+          <div class="plan-tagline">Stress-free prep till board exams</div>
+          <ul>
+            <li>Everything in Plus, all <strong>56 chapters</strong></li>
+            <li>Practice tests <strong>without small daily caps</strong></li>
+            <li><strong>Unlimited</strong> revision notes anytime</li>
+            <li><strong>Full AI Guru</strong> help + <strong>PDF downloads</strong></li>
+          </ul>
         </div>
       </div>
 
-      <button id="cashfreePayBtn" class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="startCashfreeCheckout()">
-        Pay <span id="payAmountText">₹229</span> via Cashfree (Auto-Activate) →
+      <details class="plan-addons-box">
+        <summary>▸ Already have a plan? Optional small add-ons (only if needed)</summary>
+        <p class="plan-addons-hint">Most students don't need these — they're just here if you want extra practice right before unit tests or prelims.</p>
+        <div class="plan-grid" style="margin-bottom:4px;">
+          <div class="plan-tile" data-code="REFILL_WEEKLY" data-label="7-Day Extra Practice" data-price="49" onclick="selectPlanTile(this)">
+            <div class="plan-tile-head"><strong>7-Day Extra Practice</strong><span class="plan-price">₹49</span></div>
+            <ul><li>Extra 35-Q chapter tests for 7 days</li><li>Great for unit test week</li></ul>
+          </div>
+          <div class="plan-tile" data-code="REFILL_MONTHLY" data-label="30-Day Extra Practice" data-price="79" onclick="selectPlanTile(this)">
+            <div class="plan-tile-head"><strong>30-Day Extra Practice</strong><span class="plan-price">₹79</span></div>
+            <ul><li>Extra 35-Q chapter tests for 30 days</li><li>Best during prelims month</li></ul>
+          </div>
+          <div class="plan-tile plan-tile-full" data-code="AI_GURU_MONTHLY" data-label="AI Guru Helper (30 days)" data-price="49" onclick="selectPlanTile(this)">
+            <div class="plan-tile-head"><strong>AI Guru Helper — 30 Days</strong><span class="plan-price">₹49</span></div>
+            <ul><li>Unlock step-by-step AI Guru doubt explanations on Comprehensive rounds for 30 days</li></ul>
+          </div>
+        </div>
+      </details>
+
+      <button id="cashfreePayBtn" class="btn btn-primary" style="width:100%; margin-top:12px;" onclick="startCashfreeCheckout()">
+        Continue with <span id="payPlanLabel">Plus Pass</span> (<span id="payAmountText">₹229</span>) →
       </button>
+      <div class="plan-reassure">
+        Secure payment via Cashfree • Activates automatically • Fair-use limits apply only to brand-new AI generations so cached study help stays fast &amp; available for everyone.
+      </div>
 
       <details class="fallback-box">
-        <summary style="cursor:pointer; font-size:0.85rem; font-weight:700;">Fallback: Manual HDFC UPI UTR Verification</summary>
+        <summary style="cursor:pointer; font-size:0.83rem; font-weight:700;">Having trouble? Manual HDFC UPI UTR Verification</summary>
         <div style="text-align:center; margin:10px 0;">
           <img src="./assets/static_upi_qr.png" alt="UPI QR" style="width:150px; border-radius:10px;" onerror="this.style.display='none'" />
           <p style="font-size:0.82rem; margin-top:4px;">UPI ID: <span id="upiIdDisplay">8177802196@hdfc</span></p>
@@ -833,17 +1000,26 @@
       }
     }
 
-    function showGlobalLoader_(title, sub) {
+    function showGlobalLoader_(title, sub, stepLabel) {
       loaderOverlayCount++;
       const el = document.getElementById('globalLoader');
       const titleEl = document.getElementById('globalLoaderTitle');
       const subEl = document.getElementById('globalLoaderSub');
+      const stepEl = document.getElementById('globalLoaderStep');
       const fillEl = document.getElementById('globalLoaderFill');
       const timerEl = document.getElementById('globalLoaderTimer');
 
       titleEl.textContent = title || 'Loading...';
       loaderBaseSub = sub || "Please wait — don't tap again.";
       subEl.textContent = loaderBaseSub;
+      if (stepEl) {
+        if (stepLabel) {
+          stepEl.textContent = stepLabel;
+          stepEl.classList.remove('hidden');
+        } else {
+          stepEl.classList.add('hidden');
+        }
+      }
 
       if (loaderOverlayCount === 1) {
         loaderStartMs = Date.now();
@@ -864,6 +1040,50 @@
       }
     }
 
+    function updateLoaderStage_(title, sub, pct, stepLabel) {
+      const titleEl = document.getElementById('globalLoaderTitle');
+      const subEl = document.getElementById('globalLoaderSub');
+      const stepEl = document.getElementById('globalLoaderStep');
+      const fillEl = document.getElementById('globalLoaderFill');
+      if (title && titleEl) titleEl.textContent = title;
+      if (sub && subEl) { loaderBaseSub = sub; subEl.textContent = sub; }
+      if (stepLabel && stepEl) { stepEl.textContent = stepLabel; stepEl.classList.remove('hidden'); }
+      if (typeof pct === 'number' && fillEl) fillEl.style.width = `${pct}%`;
+    }
+
+    function prefersReducedMotion_() {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    // Gives fast/cached responses a natural, polished AI preparation feel without adding delay to slow requests.
+    async function paceWithStages_(startMs, minMs, stages, onStage) {
+      const timers = [];
+      const count = stages.length;
+      if (count > 0 && !prefersReducedMotion_()) {
+        const stepGap = Math.max(420, Math.floor(minMs / count));
+        stages.forEach((st, idx) => {
+          if (idx === 0) {
+            onStage(st, idx);
+          } else {
+            timers.push(setTimeout(() => onStage(st, idx), idx * stepGap));
+          }
+        });
+      } else if (count > 0) {
+        onStage(stages[0], 0);
+      }
+      return {
+        finish: async () => {
+          const waitLeft = prefersReducedMotion_() ? 0 : Math.max(0, minMs - (Date.now() - startMs));
+          if (waitLeft > 0) {
+            await new Promise(r => setTimeout(r, waitLeft));
+          }
+          timers.forEach(clearTimeout);
+          if (count > 0) onStage(stages[count - 1], count - 1);
+        },
+        cancel: () => timers.forEach(clearTimeout)
+      };
+    }
+
     function hideGlobalLoader_() {
       loaderOverlayCount = Math.max(0, loaderOverlayCount - 1);
       if (loaderOverlayCount === 0) {
@@ -874,6 +1094,7 @@
         setTimeout(() => {
           if (loaderOverlayCount === 0) {
             document.getElementById('globalLoader')?.classList.add('hidden');
+            document.getElementById('globalLoaderStep')?.classList.add('hidden');
             fillEl.style.width = '12%';
           }
         }, 120);
@@ -1016,7 +1237,10 @@
       document.getElementById('welcomeUser').textContent = 'Welcome, ' + profile.name;
       document.getElementById('planShowcaseBanner').classList.toggle('hidden', !!profile.isSubscribed);
       const u = profile.usage;
-      document.getElementById('usageSummary').textContent = `Plan: ${profile.planName} • Ch-Tests: ${u.dailyMcqLimit === -1 ? 'Active' : `${u.dailyMcqUsed}/${u.dailyMcqLimit} today`} • Notes: ${u.dailyNotesLimit === -1 ? 'Unlimited' : `${u.dailyNotesUsed}/${u.dailyNotesLimit} today`} • Comp AI Guru: ${u.compAiLimit === -1 ? 'Full Access' : `${u.compAiUsed}/${u.compAiLimit} used`}`;
+      const testsTxt = u.dailyMcqLimit === -1 ? 'Unlimited tests' : `${u.dailyMcqUsed}/${u.dailyMcqLimit} tests today`;
+      const notesTxt = u.dailyNotesLimit === -1 ? 'Unlimited notes' : `${u.dailyNotesUsed}/${u.dailyNotesLimit} notes today`;
+      const aiTxt = u.compAiLimit === -1 ? 'Full AI Guru' : `${u.compAiUsed}/${u.compAiLimit} AI Guru used`;
+      document.getElementById('usageSummary').textContent = `${profile.planName}  •  ${testsTxt}  •  ${notesTxt}  •  ${aiTxt}`;
       if (profile.upiId) document.getElementById('upiIdDisplay').textContent = profile.upiId;
     }
 
@@ -1646,25 +1870,41 @@
       await runLockedAction_(
         'chapter_action',
         btn || (isRegenerate ? document.getElementById('btnRegenTest') : document.getElementById('btnStartTest')),
-        isRegenerate ? 'Generating...' : 'Loading Test...',
+        isRegenerate ? 'Crafting Set...' : 'Preparing Test...',
         {
           overlay: true,
-          overlayTitle: isRegenerate ? 'AI Guru is generating 35 fresh MCQs...' : 'Loading 35-Question Test...',
-          overlaySub: 'Please wait — do not tap again or refresh.',
+          overlayTitle: 'AI Guru is reviewing this chapter...',
+          overlaySub: 'Checking syllabus weightage & board-style questions.',
           inlineBoxId: 'cwInlineStatus',
           inlineTextId: 'cwInlineStatusText',
           disableControls: ['cwSubject', 'cwChapter', 'btnMasterNotes', 'btnStartTest', 'btnTodaysNotes', 'btnRegenTest']
         },
         async () => {
+          const startedAt = Date.now();
+          const pacer = await paceWithStages_(
+            startedAt,
+            2100,
+            [
+              { step: 'AI Guru • Step 1/3', title: 'Reviewing chapter syllabus...', sub: 'Checking key concepts & board PYQ patterns.', pct: 24 },
+              { step: 'AI Guru • Step 2/3', title: 'Crafting 35 practice MCQs...', sub: 'Balancing easy, medium & board-trap questions.', pct: 62 },
+              { step: 'AI Guru • Step 3/3', title: 'Adding quick explanations...', sub: 'Polishing your personalised test set.', pct: 90 }
+            ],
+            (st) => {
+              updateLoaderStage_(st.title, st.sub, st.pct, st.step);
+              const inlineText = document.getElementById('cwInlineStatusText');
+              if (inlineText) inlineText.textContent = st.title;
+            }
+          );
           try {
             const res = await apiCall('getChapterMcqs', { subject: subj, chapterKey, chapterName, regenerate: isRegenerate });
+            await pacer.finish();
             cwScore = 0;
-            document.getElementById('cwTestHeading').textContent = `${chapterName} (Set #${res.batchNumber})`;
+            document.getElementById('cwTestHeading').innerHTML = `${chapterName} (Set #${res.batchNumber}) <span class="ai-prepared-tag">✨ AI Guru Set</span>`;
             document.getElementById('cwScore').textContent = `Score: 0 / ${res.questions.length}`;
             document.getElementById('cwMcqWrap').classList.remove('hidden');
             const listEl = document.getElementById('cwQuestionsList');
             listEl.innerHTML = res.questions.map((q, idx) => `
-              <div class="q-card" id="cwq-${idx}">
+              <div class="q-card ai-reveal" style="animation-delay:${Math.min(idx * 45, 420)}ms;" id="cwq-${idx}">
                 <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
                 <div class="q-text">${q.q}</div>
                 ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerCw(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
@@ -1672,7 +1912,7 @@
               </div>`).join('');
             renderMath(listEl);
             document.getElementById('cwMcqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } catch (e) { showToast(e.message); }
+          } catch (e) { pacer.cancel(); showToast(e.message); }
         }
       );
     }
@@ -1684,6 +1924,7 @@
       document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${document.querySelectorAll('#cwQuestionsList .q-card').length}`;
       const expEl = document.getElementById('cwexp-' + qIdx);
       expEl.classList.remove('hidden');
+      expEl.classList.add('ai-reveal');
       renderMath(expEl);
     }
 
@@ -1695,29 +1936,45 @@
       await runLockedAction_(
         'chapter_action',
         btn || document.getElementById('btnTodaysNotes'),
-        'Loading Notes...',
+        'Preparing Notes...',
         {
           overlay: true,
-          overlayTitle: "Preparing Today's Notes...",
-          overlaySub: 'AI Guru is building your revision sheet — please wait.',
+          overlayTitle: 'AI Guru is reading this chapter...',
+          overlaySub: 'Pulling out the most important exam points.',
           inlineBoxId: 'cwInlineStatus',
           inlineTextId: 'cwInlineStatusText',
           disableControls: ['cwSubject', 'cwChapter', 'btnMasterNotes', 'btnStartTest', 'btnTodaysNotes', 'btnRegenTest']
         },
         async () => {
+          const startedAt = Date.now();
+          const pacer = await paceWithStages_(
+            startedAt,
+            1950,
+            [
+              { step: 'AI Guru • Step 1/3', title: 'Scanning key chapter concepts...', sub: 'Picking high-weightage SSC topics.', pct: 26 },
+              { step: 'AI Guru • Step 2/3', title: 'Structuring formulas & board traps...', sub: 'Organizing easy-to-revise bullet points.', pct: 64 },
+              { step: 'AI Guru • Step 3/3', title: 'Writing your revision summary...', sub: 'Almost ready to study!', pct: 90 }
+            ],
+            (st) => {
+              updateLoaderStage_(st.title, st.sub, st.pct, st.step);
+              const inlineText = document.getElementById('cwInlineStatusText');
+              if (inlineText) inlineText.textContent = st.title;
+            }
+          );
           try {
             const res = await apiCall('generateTodaysNotes', { subject: subj, chapterKey, chapterName });
+            await pacer.finish();
             const n = res.notes;
-            document.getElementById('notesTitle').textContent = n.title || chapterName;
+            document.getElementById('notesTitle').innerHTML = `${n.title || chapterName} <span class="ai-prepared-tag">✨ Fresh Notes</span>`;
             document.getElementById('notesBody').innerHTML = `
-              <p><strong>Key Concepts:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.keyConcepts || []).map(x => `<li>${x}</li>`).join('')}</ul>
-              <p><strong>Formulas / Dates:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.formulasOrDates || []).map(x => `<li>${x}</li>`).join('')}</ul>
-              <p><strong>Board Traps:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.boardExamTraps || []).map(x => `<li>${x}</li>`).join('')}</ul>
-              <p><strong>Quick Summary:</strong> ${n.quickSummary || ''}</p>`;
+              <div class="ai-section-reveal" style="animation-delay:0ms;"><p><strong>Key Concepts:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.keyConcepts || []).map(x => `<li>${x}</li>`).join('')}</ul></div>
+              <div class="ai-section-reveal" style="animation-delay:140ms;"><p><strong>Formulas / Dates:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.formulasOrDates || []).map(x => `<li>${x}</li>`).join('')}</ul></div>
+              <div class="ai-section-reveal" style="animation-delay:280ms;"><p><strong>Board Traps:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.boardExamTraps || []).map(x => `<li>${x}</li>`).join('')}</ul></div>
+              <div class="ai-section-reveal" style="animation-delay:420ms;"><p><strong>Quick Summary:</strong> ${n.quickSummary || ''}</p></div>`;
             document.getElementById('todaysNotesWrap').classList.remove('hidden');
             renderMath(document.getElementById('notesBody'));
             document.getElementById('todaysNotesWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } catch (e) { showToast(e.message); }
+          } catch (e) { pacer.cancel(); showToast(e.message); }
         }
       );
     }
@@ -1732,11 +1989,11 @@
       await runLockedAction_(
         'comp_round',
         btn,
-        `Loading R${roundNum}...`,
+        `Preparing R${roundNum}...`,
         {
           overlay: true,
-          overlayTitle: `Loading ${subject} — Round ${roundNum}...`,
-          overlaySub: 'Fetching questions — please wait.',
+          overlayTitle: `Preparing ${subject} — Round ${roundNum}...`,
+          overlaySub: 'Assembling full-syllabus board-level questions.',
           inlineBoxId: 'compInlineStatus',
           inlineTextId: 'compInlineStatusText',
           disableControls: [document.getElementById('compSubject'), ...roundButtons].map(el => el.id).filter(Boolean).length
@@ -1745,14 +2002,29 @@
         },
         async () => {
           setGroupDisabled_('#compRoundBar button, #compSubject', true);
+          const startedAt = Date.now();
+          const pacer = await paceWithStages_(
+            startedAt,
+            1450,
+            [
+              { step: 'AI Practice • Step 1/2', title: `Assembling ${subject} Round ${roundNum}...`, sub: 'Pulling mixed chapter MCQs & PYQ tags.', pct: 35 },
+              { step: 'AI Practice • Step 2/2', title: 'Preparing question set...', sub: 'Formatting math equations cleanly.', pct: 86 }
+            ],
+            (st) => {
+              updateLoaderStage_(st.title, st.sub, st.pct, st.step);
+              const inlineText = document.getElementById('compInlineStatusText');
+              if (inlineText) inlineText.textContent = st.title;
+            }
+          );
           try {
             const res = await apiCall('getCompRound', { subject, roundNum });
+            await pacer.finish();
             currentCompQuestions = res.questions || [];
-            document.getElementById('compHeading').textContent = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Qs)`;
+            document.getElementById('compHeading').innerHTML = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Qs) <span class="ai-prepared-tag">✨ Ready</span>`;
             document.getElementById('compQuestionsWrap').classList.remove('hidden');
             const listEl = document.getElementById('compQuestionsList');
             listEl.innerHTML = currentCompQuestions.map((q, idx) => `
-              <div class="q-card" id="compq-${idx}">
+              <div class="q-card ai-reveal" style="animation-delay:${Math.min(idx * 40, 380)}ms;" id="compq-${idx}">
                 <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
                 <div class="q-text">${q.q}</div>
                 ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerComp(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
@@ -1761,7 +2033,7 @@
               </div>`).join('');
             renderMath(listEl);
             document.getElementById('compQuestionsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-          } catch (e) { showToast(e.message); }
+          } catch (e) { pacer.cancel(); showToast(e.message); }
           finally { setGroupDisabled_('#compRoundBar button, #compSubject', false); }
         }
       );
@@ -1778,13 +2050,45 @@
       const lockKey = `comp_ai_${q.qId || idx}`;
       if (inFlightActions.has(lockKey)) return;
       inFlightActions.add(lockKey);
+      const box = document.getElementById('compexp-' + idx);
       const restoreBtn = setBtnBusy_(btn, 'AI Guru thinking...');
+      const startedAt = Date.now();
+      box.innerHTML = `
+        <div class="ai-thinking-card">
+          <div class="ai-thinking-head">
+            <span class="ai-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span id="compthink-${idx}">AI Guru is analyzing this question...</span>
+          </div>
+          <div class="ai-shimmer-line" style="width:94%;"></div>
+          <div class="ai-shimmer-line" style="width:76%;"></div>
+          <div class="ai-shimmer-line" style="width:52%;"></div>
+        </div>`;
+      box.classList.remove('hidden');
+      const pacer = await paceWithStages_(
+        startedAt,
+        1450,
+        [
+          'AI Guru is analyzing this question...',
+          'Writing a clear step-by-step explanation...'
+        ],
+        (msg) => {
+          const tEl = document.getElementById('compthink-' + idx);
+          if (tEl) tEl.textContent = msg;
+        }
+      );
       try {
         const res = await apiCall('getCompAiGuru', { subject: q.subject, qId: q.qId, q: q.q, options: q.options, correctIndex: q.correctIndex });
-        const exp = res.explanation || {}, box = document.getElementById('compexp-' + idx);
-        box.innerHTML = `<strong>AI Guru:</strong> ${exp.summary || ''}<br/><div style="margin-top:6px;">${exp.optionBreakdown || ''}</div>${exp.examTip ? `<div style="margin-top:6px;"><em>Exam Tip:</em> ${exp.examTip}</div>` : ''}`;
-        box.classList.remove('hidden'); renderMath(box); btn.classList.add('hidden');
+        await pacer.finish();
+        const exp = res.explanation || {};
+        box.innerHTML = `
+          <div class="ai-section-reveal" style="animation-delay:0ms;"><strong>✨ AI Guru:</strong> ${exp.summary || ''}</div>
+          ${exp.optionBreakdown ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:160ms;">${exp.optionBreakdown}</div>` : ''}
+          ${exp.examTip ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:320ms;"><em>Exam Tip:</em> ${exp.examTip}</div>` : ''}`;
+        renderMath(box); btn.classList.add('hidden');
       } catch (e) {
+        pacer.cancel();
+        box.classList.add('hidden');
+        box.innerHTML = '';
         showToast(e.message);
         restoreBtn();
       } finally {
@@ -1800,7 +2104,10 @@
     function selectPlanTile(el) {
       document.querySelectorAll('.plan-tile').forEach(t => t.classList.remove('selected'));
       el.classList.add('selected'); selectedPlanCode = el.dataset.code;
-      document.getElementById('payAmountText').textContent = '₹' + el.dataset.price;
+      const amtEl = document.getElementById('payAmountText');
+      const lblEl = document.getElementById('payPlanLabel');
+      if (amtEl) amtEl.textContent = '₹' + el.dataset.price;
+      if (lblEl) lblEl.textContent = el.dataset.label || el.dataset.code;
     }
 
     async function startCashfreeCheckout() {

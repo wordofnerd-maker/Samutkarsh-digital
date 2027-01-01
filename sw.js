@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samutkarsh-digital-v15';
+const CACHE_NAME = 'samutkarsh-digital-v17';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -31,6 +31,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request, { cache: 'no-cache' }).catch(() => caches.match(event.request))
   );
 });

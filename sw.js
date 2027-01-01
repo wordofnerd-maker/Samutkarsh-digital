@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samutkarsh-digital-v26';
+const CACHE_NAME = 'samutkarsh-digital-v27';
 const SHELL_ASSETS = [
   './',
   './index.html',

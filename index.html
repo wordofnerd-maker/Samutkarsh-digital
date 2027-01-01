@@ -667,9 +667,255 @@
       padding: 11px 18px; border-radius: 14px; max-width: 92vw; text-align: center; font-size: 0.88rem; font-weight: 600; z-index: 999;
     }
 
+    /* ---------------- ZERO-TOKEN SOLVED MCQ REPORT & PRINT PDF ---------------- */
+    .report-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin: 8px 0 14px;
+    }
+    .report-pill {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .report-pill.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .report-hero {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(168, 85, 247, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .report-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .report-brand {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .report-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .report-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    @media (max-width: 560px) { .report-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .report-stat {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .report-stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .report-stat-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .coach-box {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      border-left: 4px solid var(--warn);
+      border-radius: 13px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .coach-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .coach-list {
+      margin: 6px 0 0 18px;
+      font-size: 0.85rem;
+      line-height: 1.52;
+      color: var(--text);
+    }
+    .ch-breakdown {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .ch-row {
+      display: grid;
+      grid-template-columns: minmax(110px, 1.4fr) 2fr auto;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+    .ch-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .ch-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+    }
+    .ch-bar-fill.good { background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .ch-bar-fill.mid { background: linear-gradient(90deg, #eab308, #fbbf24); }
+    .report-sec-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin: 16px 0 9px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rpt-q-card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--input-bg);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .rpt-q-card.wrong { border-left: 4px solid var(--danger); }
+    .rpt-q-card.right { border-left: 4px solid var(--success); }
+    .rpt-q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .rpt-q-text {
+      font-size: 0.93rem;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .rpt-ans-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 520px) { .rpt-ans-grid { grid-template-columns: 1fr; } }
+    .rpt-ans-box {
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      line-height: 1.42;
+      border: 1px solid var(--border);
+    }
+    .rpt-ans-box.picked-wrong {
+      background: rgba(239, 68, 68, 0.11);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .rpt-ans-box.actual-right {
+      background: rgba(34, 197, 94, 0.11);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .rpt-why-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .rpt-empty {
+      text-align: center;
+      padding: 20px 14px;
+      border: 1px dashed var(--border);
+      border-radius: 13px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    .report-print-footer {
+      display: none;
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11px;
+      color: #475569;
+      text-align: center;
+    }
+
+    @page { margin: 12mm; }
     @media print {
       header, .no-print, #topProgressBar, #globalLoader { display: none !important; }
-      body { background: #fff !important; color: #000 !important; }
+      body { background: #fff !important; color: #0f172a !important; }
+      .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      body.printing-notes #cwMcqWrap,
+      body.printing-notes #compView,
+      body.printing-notes #homeView,
+      body.printing-notes #authView { display: none !important; }
+      body.printing-notes #chapterView { display: block !important; }
+      body.printing-notes #todaysNotesWrap {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .report-hero, .coach-box, .rpt-q-card, .report-stat, .rpt-ans-box, .rpt-why-box {
+        background: #fff !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+      }
+      .report-hero { background: #f8fafc !important; border: 1.5px solid #94a3b8 !important; }
+      .coach-box { background: #fffbeb !important; border: 1px solid #f59e0b !important; border-left: 4px solid #d97706 !important; }
+      .rpt-q-card.wrong { border-left: 4px solid #dc2626 !important; }
+      .rpt-q-card.right { border-left: 4px solid #16a34a !important; }
+      .rpt-ans-box.picked-wrong { background: #fef2f2 !important; border-color: #fca5a5 !important; }
+      .rpt-ans-box.actual-right { background: #f0fdf4 !important; border-color: #86efac !important; }
+      .rpt-why-box { background: #f0f9ff !important; border-color: #bae6fd !important; }
+      .report-brand, .coach-title, .report-stat-val, .rpt-q-text { color: #0f172a !important; }
+      .report-meta, .report-stat-lbl, .rpt-q-head { color: #475569 !important; }
+      .ai-section-reveal, .ai-reveal { opacity: 1 !important; transform: none !important; animation: none !important; filter: none !important; }
+      .report-print-footer { display: block !important; }
       body.pdf-reader-open > *:not(#printBlockedBanner) { display: none !important; }
       dialog#pdfReaderDialog { display: none !important; }
       body.pdf-reader-open::after {
@@ -796,11 +1042,21 @@
         </div>
       </div>
       <div id="todaysNotesWrap" class="card hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 id="notesTitle">Today's Revision Notes</h3>
-          <button class="btn btn-primary btn-sm no-print" onclick="printNotesOrMock()">⬇ Save / Print PDF</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+          <h3 id="notesTitle">Today's Solved MCQ Report</h3>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-outline btn-xs" onclick="clearSolvedHistory()" title="Reset saved MCQ history">Reset History</button>
+            <button class="btn btn-primary btn-sm" onclick="printNotesOrMock()">⬇ Save / Print PDF</button>
+          </div>
         </div>
-        <div id="notesBody" style="line-height:1.6; font-size:0.95rem;"></div>
+        <div id="reportFilterBar" class="report-filter-bar no-print">
+          <button type="button" class="report-pill active" data-scope="chapter" onclick="switchReportScope('chapter', this)">This Chapter</button>
+          <button type="button" class="report-pill" data-scope="today" onclick="switchReportScope('today', this)">Today (All)</button>
+          <button type="button" class="report-pill" data-scope="wrong" onclick="switchReportScope('wrong', this)">Mistakes Only</button>
+          <button type="button" class="report-pill" data-scope="all" onclick="switchReportScope('all', this)">All Recent</button>
+        </div>
+        <div id="notesBody" style="line-height:1.58; font-size:0.94rem;"></div>
+        <div class="report-print-footer">Samutkarsh Digital (Hari's Edutech) • Personal Solved MCQ Revision Report • SSC 2027</div>
       </div>
       <div id="cwMcqWrap" class="hidden">
         <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
@@ -836,7 +1092,10 @@
       <div id="compQuestionsWrap" class="hidden">
         <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <strong id="compHeading">Comprehensive Round</strong>
-          <button class="btn btn-accent btn-sm" onclick="exportCompMockPdf()">📄 Generate Mock PDF (with PYQ Tags)</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="openSolvedReportFromComp(this)">📝 My Mistakes Report</button>
+            <button class="btn btn-accent btn-sm" onclick="exportCompMockPdf()">📄 Generate Mock PDF (with PYQ Tags)</button>
+          </div>
         </div>
         <div id="compQuestionsList"></div>
       </div>
@@ -904,12 +1163,12 @@
       </p>
 
       <div class="plan-free-note">
-        <strong>Already free for everyone:</strong> Try 1 chapter per subject with 2 practice tests/day, 1 revision note/day &amp; 5 AI Guru explanations. Upgrade only if you feel it truly helps you.
+        <strong>Already free for everyone:</strong> Try 1 chapter per subject with 2 practice tests/day, smart solved-MCQ reports &amp; 5 AI Guru explanations. Upgrade only if you feel it truly helps you.
       </div>
 
       <div class="plan-section-label">1. Pick your full-season pass</div>
       <div id="proActiveNotice" class="plan-free-note hidden">
-        <strong>You already have Pro Pass!</strong> All 56 chapter Master Notes PDF downloads, unlimited revision notes, practice tests, and full AI Guru help are unlocked until <strong>15 Mar 2027</strong>.
+        <strong>You already have Pro Pass!</strong> All 56 chapter Master Notes PDF downloads, unlimited revision reports, practice tests, and full AI Guru help are unlocked until <strong>15 Mar 2027</strong>.
       </div>
       <div class="plan-grid">
         <div class="plan-tile selected" data-code="PLUS" data-label="Plus Pass" data-price="229" onclick="selectPlanTile(this)">
@@ -918,7 +1177,7 @@
           <ul>
             <li>Read all <strong>56 chapters</strong> in-app (view-only)</li>
             <li>Up to <strong>5 practice tests</strong> (35 Qs) every day</li>
-            <li>Up to <strong>5 Today's Notes</strong> sheets every day</li>
+            <li><strong>Unlimited</strong> Today's Solved MCQ Reports (in-app)</li>
             <li><strong>30 AI Guru</strong> doubt explanations included</li>
           </ul>
         </div>
@@ -928,8 +1187,8 @@
           <ul>
             <li><strong>Download &amp; print Master Notes PDFs</strong> for all <strong>56 chapters</strong></li>
             <li>Save them to your phone/laptop &amp; open anytime offline</li>
-            <li>Practice tests &amp; revision notes <strong>without small daily caps</strong></li>
-            <li><strong>Full AI Guru</strong> help + export Mock &amp; Notes PDFs</li>
+            <li>Practice tests <strong>without small daily caps</strong></li>
+            <li><strong>Full AI Guru</strong> help + <strong>print/save Mistake Report &amp; Mock PDFs</strong></li>
           </ul>
         </div>
       </div>
@@ -981,7 +1240,9 @@
 
     let authMode = 'login', token = localStorage.getItem('sd_token') || '', profile = null;
     let chaptersData = [], selectedPlanCode = 'PLUS', cwScore = 0, deferredInstallPrompt = null;
-    let currentCompQuestions = [];
+    let currentCwQuestions = [], currentCwMeta = { subject: '', chapterKey: '', chapterName: '', batchNumber: 0 };
+    let currentCompQuestions = [], currentCompMeta = { subject: '', roundNum: 0 };
+    let activeReportScope = 'chapter';
 
     // ---------------- LOADING & DOUBLE-TAP PROTECTION STATE ----------------
     let activeApiRequests = 0;
@@ -1241,7 +1502,8 @@
       document.getElementById('planShowcaseBanner').classList.toggle('hidden', !!profile.isSubscribed);
       const u = profile.usage;
       const testsTxt = u.dailyMcqLimit === -1 ? 'Unlimited tests' : `${u.dailyMcqUsed}/${u.dailyMcqLimit} tests today`;
-      const notesTxt = u.dailyNotesLimit === -1 ? 'Unlimited notes' : `${u.dailyNotesUsed}/${u.dailyNotesLimit} notes today`;
+      const solvedCount = getSolvedHistory_().length;
+      const notesTxt = solvedCount > 0 ? `${solvedCount} solved MCQs tracked` : 'Today\'s Notes free';
       const aiTxt = u.compAiLimit === -1 ? 'Full AI Guru' : `${u.compAiUsed}/${u.compAiLimit} AI Guru used`;
       document.getElementById('usageSummary').textContent = `${profile.planName}  •  ${testsTxt}  •  ${notesTxt}  •  ${aiTxt}`;
       if (profile.upiId) document.getElementById('upiIdDisplay').textContent = profile.upiId;
@@ -1902,11 +2164,13 @@
             const res = await apiCall('getChapterMcqs', { subject: subj, chapterKey, chapterName, regenerate: isRegenerate });
             await pacer.finish();
             cwScore = 0;
+            currentCwQuestions = res.questions || [];
+            currentCwMeta = { subject: subj, chapterKey, chapterName, batchNumber: res.batchNumber || 1 };
             document.getElementById('cwTestHeading').innerHTML = `${chapterName} (Set #${res.batchNumber}) <span class="ai-prepared-tag">✨ AI Guru Set</span>`;
-            document.getElementById('cwScore').textContent = `Score: 0 / ${res.questions.length}`;
+            document.getElementById('cwScore').textContent = `Score: 0 / ${currentCwQuestions.length}`;
             document.getElementById('cwMcqWrap').classList.remove('hidden');
             const listEl = document.getElementById('cwQuestionsList');
-            listEl.innerHTML = res.questions.map((q, idx) => `
+            listEl.innerHTML = currentCwQuestions.map((q, idx) => `
               <div class="q-card ai-reveal" style="animation-delay:${Math.min(idx * 45, 420)}ms;" id="cwq-${idx}">
                 <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
                 <div class="q-text">${q.q}</div>
@@ -1920,30 +2184,309 @@
       );
     }
 
+    // ---------------- ZERO-TOKEN LOCAL SOLVED MCQ HISTORY & REPORT ----------------
+    function getHistoryStorageKey_() {
+      const id = (profile && profile.email ? String(profile.email).toLowerCase().trim() : 'guest').replace(/[^a-z0-9@._-]/g, '_');
+      return `sd_mcq_history_${id}`;
+    }
+
+    function getSolvedHistory_() {
+      try {
+        const raw = localStorage.getItem(getHistoryStorageKey_());
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function setSolvedHistory_(items) {
+      try {
+        localStorage.setItem(getHistoryStorageKey_(), JSON.stringify(items.slice(0, 300)));
+      } catch (e) {}
+    }
+
+    function saveMcqAttempt_(entry) {
+      const items = getSolvedHistory_();
+      const fingerprint = `${entry.mode}|${entry.chapterKey || entry.subject}|${entry.setLabel || ''}|${String(entry.q || '').slice(0, 120)}`;
+      const existingIdx = items.findIndex(x => x.fp === fingerprint);
+      const record = { ...entry, fp: fingerprint, solvedAt: entry.solvedAt || new Date().toISOString() };
+      if (existingIdx !== -1) {
+        if (!record.explanation && items[existingIdx].explanation) record.explanation = items[existingIdx].explanation;
+        if (!record.examTip && items[existingIdx].examTip) record.examTip = items[existingIdx].examTip;
+        items.splice(existingIdx, 1);
+      }
+      items.unshift(record);
+      setSolvedHistory_(items);
+      updateHeaderAndUsage();
+    }
+
+    function updateCompAttemptExplanation_(q, exp) {
+      const items = getSolvedHistory_();
+      const fpPrefix = `COMP|${q.subject || currentCompMeta.subject}|Round ${currentCompMeta.roundNum}|${String(q.q || '').slice(0, 120)}`;
+      const idx = items.findIndex(x => x.fp === fpPrefix || (x.mode === 'COMP' && x.q === q.q));
+      if (idx === -1) return;
+      const parts = [];
+      if (exp.summary) parts.push(exp.summary);
+      if (exp.optionBreakdown) parts.push(exp.optionBreakdown);
+      items[idx].explanation = parts.join(' ');
+      if (exp.examTip) items[idx].examTip = exp.examTip;
+      setSolvedHistory_(items);
+    }
+
+    function clearSolvedHistory() {
+      const items = getSolvedHistory_();
+      if (!items.length) return showToast('No saved MCQ history yet.');
+      setSolvedHistory_([]);
+      updateHeaderAndUsage();
+      renderSolvedNotesReport_(activeReportScope);
+      showToast('Solved MCQ history cleared.');
+    }
+
     function answerCw(qIdx, chosen, correct, btnEl) {
       const card = document.getElementById('cwq-' + qIdx); if (card.dataset.answered) return; card.dataset.answered = '1';
       card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
-      if (chosen === correct) cwScore++; else btnEl.classList.add('wrong');
+      const isCorrect = chosen === correct;
+      if (isCorrect) cwScore++; else btnEl.classList.add('wrong');
       document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${document.querySelectorAll('#cwQuestionsList .q-card').length}`;
       const expEl = document.getElementById('cwexp-' + qIdx);
       expEl.classList.remove('hidden');
       expEl.classList.add('ai-reveal');
       renderMath(expEl);
+
+      const q = currentCwQuestions[qIdx];
+      if (q) {
+        saveMcqAttempt_({
+          mode: 'CHAPTER',
+          subject: currentCwMeta.subject,
+          chapterKey: currentCwMeta.chapterKey,
+          chapterName: currentCwMeta.chapterName,
+          setLabel: `Set #${currentCwMeta.batchNumber}`,
+          q: q.q,
+          options: q.options || [],
+          selectedIndex: chosen,
+          correctIndex: correct,
+          isCorrect,
+          pyqTag: q.pyqTag || '',
+          explanation: q.aiGuruExplanation || '',
+          examTip: ''
+        });
+      }
     }
 
-    async function generateNotes(btn) {
-      const subj = document.getElementById('cwSubject').value, chSel = document.getElementById('cwChapter');
-      const chapterKey = chSel.value, chapterName = chSel.options[chSel.selectedIndex]?.dataset?.name || '';
-      if (!chapterKey) return showToast('Select a chapter first.');
+    function filterReportItems_(allItems, scope, chapterKey) {
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (scope === 'chapter' && chapterKey) {
+        return allItems.filter(x => x.chapterKey === chapterKey);
+      }
+      if (scope === 'today') {
+        return allItems.filter(x => String(x.solvedAt || '').slice(0, 10) === todayStr);
+      }
+      if (scope === 'wrong') {
+        return allItems.filter(x => !x.isCorrect);
+      }
+      return allItems;
+    }
+
+    function buildImprovementInsights_(items) {
+      const total = items.length;
+      const wrong = items.filter(x => !x.isCorrect);
+      const correct = total - wrong.length;
+      const acc = total ? Math.round((correct / total) * 100) : 0;
+      const pyqs = items.filter(x => x.pyqTag);
+      const pyqWrong = pyqs.filter(x => !x.isCorrect);
+
+      // Per-chapter/subject breakdown
+      const groups = {};
+      items.forEach(item => {
+        const key = item.chapterName || `${item.subject || 'General'} (${item.setLabel || 'Practice'})`;
+        if (!groups[key]) groups[key] = { label: key, subject: item.subject || '', total: 0, right: 0, wrong: 0 };
+        groups[key].total++;
+        if (item.isCorrect) groups[key].right++;
+        else groups[key].wrong++;
+      });
+      const breakdown = Object.values(groups)
+        .map(g => ({ ...g, pct: Math.round((g.right / g.total) * 100) }))
+        .sort((a, b) => a.pct - b.pct || b.wrong - a.wrong);
+
+      const tips = [];
+      const weakest = breakdown[0];
+      if (wrong.length === 0) {
+        tips.push('<strong>Excellent accuracy (100%)!</strong> Every question in this view was answered right — try a fresh 35-Q set or the next Comprehensive Round to build speed.');
+      } else {
+        if (weakest && weakest.wrong > 0 && breakdown.length > 1) {
+          tips.push(`<strong>Top focus area:</strong> <em>${weakest.label}</em> (${weakest.pct}% accuracy, ${weakest.wrong} wrong). Re-read its Master Notes before your next test.`);
+        } else if (acc < 60) {
+          tips.push(`<strong>Foundation check (${acc}%):</strong> Slow down and revise Sagar Sir's Master Notes for this chapter first, then re-attempt the missed questions below.`);
+        } else if (acc < 85) {
+          tips.push(`<strong>Good base (${acc}%):</strong> You're close to board-ready! Read the <em>Why it was wrong</em> notes below carefully so you stop losing easy marks.`);
+        } else {
+          tips.push(`<strong>Strong command (${acc}%):</strong> Only ${wrong.length} tiny slip(s) left. Note those tricky points once and move ahead confidently.`);
+        }
+
+        if (pyqWrong.length > 0) {
+          tips.push(`<strong>Board PYQ alert:</strong> You missed <strong>${pyqWrong.length} past board question${pyqWrong.length > 1 ? 's' : ''}</strong>. Mark these high-priority — SSC often repeats the same concept!`);
+        }
+
+        const formulaRegex = /\$|\\frac|\\sqrt|\^|_|[=×÷%]/;
+        const formulaWrong = wrong.filter(x => formulaRegex.test(String(x.q || '') + ' ' + String((x.options || [])[x.correctIndex] || ''))).length;
+        if (formulaWrong >= 2 && formulaWrong / wrong.length >= 0.4) {
+          tips.push(`<strong>Formula / calculation pattern:</strong> ${formulaWrong} of your ${wrong.length} mistakes involve formulas, symbols, or numbers. Write the formula on rough paper first and double-check signs/units before tapping.`);
+        }
+
+        const yearRegex = /\b(18|19|20)\d{2}\b/;
+        const dateWrong = wrong.filter(x => yearRegex.test(String(x.q || '') + ' ' + String((x.options || [])[x.correctIndex] || ''))).length;
+        if (dateWrong >= 2) {
+          tips.push(`<strong>Dates &amp; timeline recall:</strong> You missed ${dateWrong} year/date-based questions. Group key years into a quick 5-line timeline sheet to lock them in.`);
+        }
+
+        tips.push(`<strong>3-step revision plan:</strong> (1) Cover the wrong answers below and try recalling the right option aloud. (2) Note each missed trap in your rough book. (3) Re-open <em>Mistakes Only</em> tomorrow before starting a new test.`);
+      }
+
+      return { total, correct, wrong: wrong.length, acc, pyqTotal: pyqs.length, pyqRight: pyqs.length - pyqWrong.length, breakdown, tips };
+    }
+
+    function renderReportQCard_(item, idx, isWrong) {
+      const opts = item.options || [];
+      const pickedTxt = opts[item.selectedIndex] !== undefined ? `${String.fromCharCode(65 + item.selectedIndex)}. ${opts[item.selectedIndex]}` : '—';
+      const rightTxt = opts[item.correctIndex] !== undefined ? `${String.fromCharCode(65 + item.correctIndex)}. ${opts[item.correctIndex]}` : '—';
+      const label = [item.subject, item.chapterName || item.setLabel].filter(Boolean).join(' • ');
+      let whyHtml = '';
+      if (item.explanation) {
+        whyHtml = `<strong>${isWrong ? 'Why you missed it:' : 'Quick concept:'}</strong> ${item.explanation}`;
+      } else if (isWrong) {
+        whyHtml = `<strong>Review note:</strong> You picked <em>${String.fromCharCode(65 + item.selectedIndex)}</em>, while the correct answer is <em>${String.fromCharCode(65 + item.correctIndex)}</em>. Compare both options in your textbook or tap <em>Ask AI Guru Explanation</em> during the round to save a full breakdown here automatically.`;
+      } else {
+        whyHtml = `<strong>Great recall!</strong> Keep revising this concept to stay sharp for board exams.`;
+      }
+      if (item.examTip) {
+        whyHtml += `<div style="margin-top:4px;"><em>Exam Tip:</em> ${item.examTip}</div>`;
+      }
+      return `
+        <div class="rpt-q-card ${isWrong ? 'wrong' : 'right'}">
+          <div class="rpt-q-head">
+            <span><strong>#${idx + 1}</strong> ${label ? `• ${label}` : ''}</span>
+            <span>${item.pyqTag ? `<span class="badge badge-pyq">${item.pyqTag}</span>` : ''} ${isWrong ? '<strong style="color:#ef4444;">✗ Incorrect</strong>' : '<strong style="color:#22c55e;">✓ Correct</strong>'}</span>
+          </div>
+          <div class="rpt-q-text">${item.q || ''}</div>
+          <div class="rpt-ans-grid">
+            <div class="rpt-ans-box ${isWrong ? 'picked-wrong' : 'actual-right'}"><strong>Your Answer:</strong><br/>${pickedTxt}</div>
+            <div class="rpt-ans-box actual-right"><strong>Actual Answer:</strong><br/>${rightTxt}</div>
+          </div>
+          <div class="rpt-why-box">${whyHtml}</div>
+        </div>`;
+    }
+
+    function switchReportScope(scope, btn) {
+      activeReportScope = scope;
+      document.querySelectorAll('#reportFilterBar .report-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.scope === scope);
+      });
+      renderSolvedNotesReport_(scope);
+    }
+
+    function renderSolvedNotesReport_(scope) {
+      const chSel = document.getElementById('cwChapter');
+      const chapterKey = chSel?.value || '';
+      const chapterName = chSel?.options[chSel.selectedIndex]?.dataset?.name || '';
+      const allItems = getSolvedHistory_();
+      const filtered = filterReportItems_(allItems, scope, chapterKey);
+
+      const scopeTitleMap = {
+        chapter: chapterName ? `${chapterName} — Solved MCQ Report` : 'Chapter Solved MCQ Report',
+        today: "Today's Solved MCQs (All Subjects)",
+        wrong: 'Priority Mistakes Report (All Wrong MCQs)',
+        all: 'All Recently Solved MCQs'
+      };
+      document.getElementById('notesTitle').innerHTML = `${scopeTitleMap[scope] || "Today's Solved MCQ Report"} <span class="ai-prepared-tag">0-Token Report</span>`;
+
+      document.querySelectorAll('#reportFilterBar .report-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.scope === scope);
+      });
+
+      const bodyEl = document.getElementById('notesBody');
+      if (!filtered.length) {
+        const hint = allItems.length > 0
+          ? 'No MCQs match this filter yet — try switching to <strong>Today (All)</strong>, <strong>Mistakes Only</strong>, or <strong>All Recent</strong> above!'
+          : 'Solve a few questions in a <strong>35-Q Chapter Test</strong> or <strong>Comprehensive Round</strong> first — every question you answer is saved here automatically (using <strong>0 AI tokens</strong>) to build your personal mistake &amp; improvement PDF.';
+        bodyEl.innerHTML = `<div class="rpt-empty">${hint}</div>`;
+        return;
+      }
+
+      const stats = buildImprovementInsights_(filtered);
+      const wrongItems = filtered.filter(x => !x.isCorrect);
+      const rightItems = filtered.filter(x => x.isCorrect);
+      const todayDisplay = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const stuName = profile?.name || 'Student';
+
+      const breakdownHtml = stats.breakdown.length > 0
+        ? `<div class="ch-breakdown">${stats.breakdown.slice(0, 6).map(g => {
+            const cls = g.pct >= 80 ? 'good' : (g.pct >= 55 ? 'mid' : '');
+            return `<div class="ch-row">
+              <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${g.label}">${g.label}</span>
+              <div class="ch-bar-track"><div class="ch-bar-fill ${cls}" style="width:${Math.max(4, g.pct)}%;"></div></div>
+              <span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${g.right}/${g.total} (${g.pct}%)</span>
+            </div>`;
+          }).join('')}</div>`
+        : '';
+
+      bodyEl.innerHTML = `
+        <div class="report-hero ai-section-reveal" style="animation-delay:0ms;">
+          <div class="report-hero-top">
+            <div>
+              <div class="report-brand">Samutkarsh Digital • Personal Revision PDF</div>
+              <div style="font-size:1.05rem; font-weight:800; margin-top:2px;">${scopeTitleMap[scope] || 'Revision Report'}</div>
+              <div class="report-meta">Prepared for <strong>${stuName}</strong> • ${todayDisplay} • Generated offline with 0 AI tokens</div>
+            </div>
+            <span class="badge ${stats.acc >= 80 ? 'badge-pro' : 'badge-pyq'}">${stats.acc >= 80 ? 'BOARD-READY PACE' : (stats.acc >= 55 ? 'KEEP REVISING' : 'FOCUS NEEDED')}</span>
+          </div>
+          <div class="report-stats-grid">
+            <div class="report-stat"><div class="report-stat-val">${stats.total}</div><div class="report-stat-lbl">Solved</div></div>
+            <div class="report-stat"><div class="report-stat-val" style="color:${stats.acc >= 75 ? 'var(--success)' : (stats.acc >= 50 ? 'var(--warn)' : 'var(--danger)')};">${stats.acc}%</div><div class="report-stat-lbl">Accuracy</div></div>
+            <div class="report-stat"><div class="report-stat-val" style="color:var(--danger);">${stats.wrong}</div><div class="report-stat-lbl">To Revise</div></div>
+            <div class="report-stat"><div class="report-stat-val">${stats.pyqTotal ? `${stats.pyqRight}/${stats.pyqTotal}` : stats.correct}</div><div class="report-stat-lbl">${stats.pyqTotal ? 'PYQ Score' : 'Correct'}</div></div>
+          </div>
+        </div>
+
+        <div class="coach-box ai-section-reveal" style="animation-delay:110ms;">
+          <div class="coach-title">🎯 Where You Can Improve</div>
+          <ul class="coach-list">${stats.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+          ${breakdownHtml}
+        </div>
+
+        ${wrongItems.length ? `
+          <div class="ai-section-reveal" style="animation-delay:210ms;">
+            <div class="report-sec-title"><span>✗ Priority Revision — Questions You Got Wrong</span><span class="badge badge-pyq">${wrongItems.length}</span></div>
+            ${wrongItems.map((it, i) => renderReportQCard_(it, i, true)).join('')}
+          </div>` : ''}
+
+        ${rightItems.length ? `
+          <div class="ai-section-reveal" style="animation-delay:310ms;">
+            <div class="report-sec-title"><span>✓ Quick Recap — Questions You Got Right</span><span class="badge badge-pro">${rightItems.length}</span></div>
+            ${rightItems.map((it, i) => renderReportQCard_(it, i, false)).join('')}
+          </div>` : ''}`;
+
+      renderMath(bodyEl);
+    }
+
+    async function generateNotes(btn, forcedScope) {
+      const chSel = document.getElementById('cwChapter');
+      const chapterKey = chSel?.value || '';
+      const allItems = getSolvedHistory_();
+
+      let scope = forcedScope || (chapterKey ? 'chapter' : 'today');
+      if (!forcedScope && scope === 'chapter' && filterReportItems_(allItems, 'chapter', chapterKey).length === 0) {
+        if (filterReportItems_(allItems, 'today', chapterKey).length > 0) scope = 'today';
+        else if (allItems.length > 0) scope = 'all';
+      }
+      activeReportScope = scope;
 
       await runLockedAction_(
-        'chapter_action',
+        'notes_report',
         btn || document.getElementById('btnTodaysNotes'),
-        'Preparing Notes...',
+        'Building Report...',
         {
           overlay: true,
-          overlayTitle: 'AI Guru is reading this chapter...',
-          overlaySub: 'Pulling out the most important exam points.',
+          overlayTitle: 'Collecting your solved MCQs...',
+          overlaySub: 'Creating your organized mistake & improvement sheet.',
           inlineBoxId: 'cwInlineStatus',
           inlineTextId: 'cwInlineStatusText',
           disableControls: ['cwSubject', 'cwChapter', 'btnMasterNotes', 'btnStartTest', 'btnTodaysNotes', 'btnRegenTest']
@@ -1952,11 +2495,11 @@
           const startedAt = Date.now();
           const pacer = await paceWithStages_(
             startedAt,
-            1950,
+            1350,
             [
-              { step: 'AI Guru • Step 1/3', title: 'Scanning key chapter concepts...', sub: 'Picking high-weightage SSC topics.', pct: 26 },
-              { step: 'AI Guru • Step 2/3', title: 'Structuring formulas & board traps...', sub: 'Organizing easy-to-revise bullet points.', pct: 64 },
-              { step: 'AI Guru • Step 3/3', title: 'Writing your revision summary...', sub: 'Almost ready to study!', pct: 90 }
+              { step: 'Smart Report • Step 1/3', title: 'Collecting your solved MCQs...', sub: 'Matching your answers with correct keys.', pct: 30 },
+              { step: 'Smart Report • Step 2/3', title: 'Finding where you can improve...', sub: 'Checking weak topics, PYQs & patterns.', pct: 68 },
+              { step: 'Smart Report • Step 3/3', title: 'Formatting your printable sheet...', sub: 'Ready to revise & save as PDF!', pct: 92 }
             ],
             (st) => {
               updateLoaderStage_(st.title, st.sub, st.pct, st.step);
@@ -1965,24 +2508,35 @@
             }
           );
           try {
-            const res = await apiCall('generateTodaysNotes', { subject: subj, chapterKey, chapterName });
             await pacer.finish();
-            const n = res.notes;
-            document.getElementById('notesTitle').innerHTML = `${n.title || chapterName} <span class="ai-prepared-tag">✨ Fresh Notes</span>`;
-            document.getElementById('notesBody').innerHTML = `
-              <div class="ai-section-reveal" style="animation-delay:0ms;"><p><strong>Key Concepts:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.keyConcepts || []).map(x => `<li>${x}</li>`).join('')}</ul></div>
-              <div class="ai-section-reveal" style="animation-delay:140ms;"><p><strong>Formulas / Dates:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.formulasOrDates || []).map(x => `<li>${x}</li>`).join('')}</ul></div>
-              <div class="ai-section-reveal" style="animation-delay:280ms;"><p><strong>Board Traps:</strong></p><ul style="margin:6px 0 12px 20px;">${(n.boardExamTraps || []).map(x => `<li>${x}</li>`).join('')}</ul></div>
-              <div class="ai-section-reveal" style="animation-delay:420ms;"><p><strong>Quick Summary:</strong> ${n.quickSummary || ''}</p></div>`;
+            renderSolvedNotesReport_(scope);
             document.getElementById('todaysNotesWrap').classList.remove('hidden');
-            renderMath(document.getElementById('notesBody'));
             document.getElementById('todaysNotesWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (e) { pacer.cancel(); showToast(e.message); }
         }
       );
     }
 
-    function printNotesOrMock() { if (!profile || !profile.allowPdfDownload) { openPlansModal(); return showToast('PDF download unlocks on Pro (₹349).'); } window.print(); }
+    async function openSolvedReportFromComp(btn) {
+      showView('chapterView');
+      const allItems = getSolvedHistory_();
+      const scope = allItems.some(x => !x.isCorrect) ? 'wrong' : 'today';
+      await generateNotes(btn, scope);
+    }
+
+    function printNotesOrMock() {
+      if (!profile || !profile.allowPdfDownload) {
+        openPlansModal();
+        return showToast('Saving & printing PDFs unlocks on Pro Pass (₹349). Viewing here is free!');
+      }
+      document.body.classList.add('printing-notes');
+      const cleanup = () => document.body.classList.remove('printing-notes');
+      window.addEventListener('afterprint', cleanup, { once: true });
+      setTimeout(() => {
+        window.print();
+        setTimeout(cleanup, 1200);
+      }, 60);
+    }
     function openComprehensive() { showView('compView'); }
 
     async function loadCompRound(roundNum, btn) {
@@ -2023,6 +2577,7 @@
             const res = await apiCall('getCompRound', { subject, roundNum });
             await pacer.finish();
             currentCompQuestions = res.questions || [];
+            currentCompMeta = { subject, roundNum };
             document.getElementById('compHeading').innerHTML = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Qs) <span class="ai-prepared-tag">✨ Ready</span>`;
             document.getElementById('compQuestionsWrap').classList.remove('hidden');
             const listEl = document.getElementById('compQuestionsList');
@@ -2045,7 +2600,27 @@
     function answerComp(qIdx, chosen, correct, btnEl) {
       const card = document.getElementById('compq-' + qIdx); if (card.dataset.answered) return; card.dataset.answered = '1';
       card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
-      if (chosen !== correct) btnEl.classList.add('wrong');
+      const isCorrect = chosen === correct;
+      if (!isCorrect) btnEl.classList.add('wrong');
+
+      const q = currentCompQuestions[qIdx];
+      if (q) {
+        saveMcqAttempt_({
+          mode: 'COMP',
+          subject: q.subject || currentCompMeta.subject,
+          chapterKey: '',
+          chapterName: '',
+          setLabel: `Round ${currentCompMeta.roundNum}`,
+          q: q.q,
+          options: q.options || [],
+          selectedIndex: chosen,
+          correctIndex: correct,
+          isCorrect,
+          pyqTag: q.pyqTag || '',
+          explanation: '',
+          examTip: ''
+        });
+      }
     }
 
     async function askCompAiGuru(idx, btn) {
@@ -2087,6 +2662,7 @@
           <div class="ai-section-reveal" style="animation-delay:0ms;"><strong>✨ AI Guru:</strong> ${exp.summary || ''}</div>
           ${exp.optionBreakdown ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:160ms;">${exp.optionBreakdown}</div>` : ''}
           ${exp.examTip ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:320ms;"><em>Exam Tip:</em> ${exp.examTip}</div>` : ''}`;
+        updateCompAttemptExplanation_(q, exp);
         renderMath(box); btn.classList.add('hidden');
       } catch (e) {
         pacer.cancel();

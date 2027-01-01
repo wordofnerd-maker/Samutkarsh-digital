@@ -72,7 +72,7 @@
       -webkit-font-smoothing: antialiased;
     }
     h1, h2, h3, .brand { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; letter-spacing: -0.025em; }
-    .badge, .q-header strong, #cwScore, #pdfPageInfo { font-family: 'JetBrains Mono', monospace; }
+    .badge, .q-header strong, #cwScore, #pdfPageInfo, #pdfZoomLabel { font-family: 'JetBrains Mono', monospace; }
     .hidden { display: none !important; }
 
     #splash { position: fixed; inset: 0; z-index: 9999; background: var(--bg); display: flex; align-items: center; justify-content: center; }
@@ -97,7 +97,13 @@
     .btn-accent { background: linear-gradient(135deg, #7e22ce, #a855f7 60%, #c084fc); color: #fff; }
     .btn-outline { background: rgba(56, 189, 248, 0.05); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-xs { padding: 5px 9px; font-size: 0.74rem; border-radius: 8px; line-height: 1.1; white-space: nowrap; }
     .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-locked {
+      background: rgba(148, 163, 184, 0.14); color: #94a3b8;
+      border: 1px dashed rgba(148, 163, 184, 0.42); opacity: 0.82;
+    }
+    .btn-locked:hover { border-color: rgba(251, 191, 36, 0.55); color: #fbbf24; }
 
     .container { max-width: 960px; margin: 0 auto; padding: 20px 14px 68px; }
     .card {
@@ -138,10 +144,220 @@
       border-left: 3px solid var(--primary); font-size: 0.92rem; line-height: 1.55;
     }
 
-    #pdfReaderWrap { user-select: none; -webkit-user-select: none; }
-    .pdf-canvas-box { overflow-x: auto; text-align: center; background: #0b1120; padding: 12px; border-radius: 12px; border: 1px solid var(--border); }
-    #pdfCanvas { max-width: 100%; height: auto; border-radius: 6px; }
-    .pdf-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    /* ---------------- FULL-SCREEN PROTECTED E-BOOK READER ---------------- */
+    dialog#pdfReaderDialog {
+      border: none;
+      padding: 0;
+      margin: 0;
+      max-width: none;
+      max-height: none;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background: #060a13;
+      color: #eef6ff;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overflow: hidden;
+    }
+    dialog#pdfReaderDialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog#pdfReaderDialog:modal {
+      overscroll-behavior: contain;
+    }
+    dialog#pdfReaderDialog::backdrop {
+      background: #020617;
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .pdf-topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      z-index: 20;
+    }
+    .pdf-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    #pdfTitle {
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #eef6ff;
+    }
+    .pdf-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pdf-top-actions .btn-outline {
+      color: #eef6ff;
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.65);
+    }
+
+    .pdf-viewport-shell {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: #0b1120;
+    }
+    .pdf-viewport {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 10px 10px 18px;
+      text-align: center;
+      touch-action: pan-x pan-y;
+    }
+    @media (max-width: 640px) {
+      .pdf-viewport { padding: 4px 3px 14px; }
+    }
+    .pdf-canvas-stage {
+      display: inline-block;
+      position: relative;
+      margin: 0 auto;
+      transform-origin: center top;
+      will-change: transform;
+    }
+    #pdfCanvas {
+      display: block;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 4px;
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      -webkit-user-drag: none;
+      user-select: none;
+    }
+    .pdf-viewport.is-shielded #pdfCanvas {
+      filter: blur(28px) brightness(0.18);
+      visibility: hidden;
+    }
+
+    .pdf-live-watermark {
+      position: absolute;
+      z-index: 12;
+      pointer-events: none;
+      user-select: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: rgba(148, 163, 184, 0.36);
+      background: rgba(15, 23, 42, 0.24);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: top 1.1s ease, left 1.1s ease;
+    }
+
+    .pdf-security-curtain {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.96);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 10px;
+    }
+    .pdf-security-curtain h3 {
+      font-size: 1.15rem;
+      color: #f8fafc;
+    }
+    .pdf-security-curtain p {
+      font-size: 0.86rem;
+      color: #94a3b8;
+      max-width: 380px;
+      line-height: 1.5;
+    }
+
+    .pdf-loading {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 10, 19, 0.68);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #38bdf8;
+      pointer-events: none;
+    }
+
+    .pdf-bottombar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+      background: rgba(15, 23, 42, 0.96);
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+      z-index: 20;
+    }
+    .pdf-nav-group, .pdf-zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pdf-bottombar .btn-outline {
+      color: #eef6ff;
+      border-color: rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.65);
+    }
+    #pdfPageInfo, #pdfZoomLabel {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .pdf-reader-toast {
+      position: absolute;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.96);
+      color: #eef6ff;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      max-width: 90%;
+      text-align: center;
+      pointer-events: none;
+    }
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(6px);
@@ -164,7 +380,22 @@
       background: rgba(15, 23, 42, 0.96); color: #eef6ff; border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 11px 18px; border-radius: 14px; max-width: 92vw; text-align: center; font-size: 0.88rem; font-weight: 600; z-index: 999;
     }
-    @media print { header, .no-print { display: none !important; } body { background: #fff !important; color: #000 !important; } }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      body.pdf-reader-open > *:not(#printBlockedBanner) { display: none !important; }
+      dialog#pdfReaderDialog { display: none !important; }
+      body.pdf-reader-open::after {
+        content: "Printing Master Notes is disabled on Samutkarsh Digital. Pro members can use the Download PDF button inside the reader.";
+        display: block;
+        padding: 40px;
+        text-align: center;
+        font-size: 16px;
+        font-weight: 700;
+        color: #111;
+      }
+    }
   </style>
 </head>
 <body>
@@ -259,19 +490,6 @@
           <button class="btn btn-accent" onclick="generateNotes()">📝 Today's Notes</button>
         </div>
       </div>
-      <div id="pdfReaderWrap" class="card hidden" oncontextmenu="return false;">
-        <div class="pdf-controls">
-          <strong id="pdfTitle">Master Notes</strong>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button class="btn btn-outline btn-sm" onclick="changePdfPage(-1)">◀ Prev</button>
-            <span id="pdfPageInfo" style="font-size:0.85rem;">1 / 1</span>
-            <button class="btn btn-outline btn-sm" onclick="changePdfPage(1)">Next ▶</button>
-            <button id="pdfDownloadBtn" class="btn btn-primary btn-sm hidden" onclick="downloadCurrentPdf()">⬇ Download PDF</button>
-            <button class="btn btn-outline btn-sm" onclick="closePdfReader()">✕</button>
-          </div>
-        </div>
-        <div class="pdf-canvas-box"><canvas id="pdfCanvas"></canvas></div>
-      </div>
       <div id="todaysNotesWrap" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <h3 id="notesTitle">Today's Revision Notes</h3>
@@ -316,6 +534,51 @@
     </div>
 
   </div>
+
+  <!-- FULL-SCREEN PROTECTED E-BOOK READER (Native top-layer <dialog>) -->
+  <dialog id="pdfReaderDialog" aria-labelledby="pdfTitle" oncontextmenu="return false;" ondragstart="return false;" oncopy="return false;" oncut="return false;">
+    <div class="pdf-topbar">
+      <div class="pdf-title-wrap">
+        <span class="badge" style="font-size:0.62rem; padding:2px 6px;">🔒</span>
+        <span id="pdfTitle">Master Notes</span>
+      </div>
+      <div class="pdf-top-actions">
+        <button type="button" id="pdfDownloadBtn" class="btn btn-xs btn-locked" onclick="downloadCurrentPdf()" aria-disabled="true" title="Pro Plan (₹349) required">🔒 PDF</button>
+        <button type="button" id="pdfNativeFsBtn" class="btn btn-outline btn-xs" onclick="toggleNativeFullscreen()" title="Toggle Browser Fullscreen" aria-label="Toggle Fullscreen">⛶</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="closePdfReader()" title="Close Reader" aria-label="Close Reader">✕</button>
+      </div>
+    </div>
+
+    <div class="pdf-viewport-shell">
+      <div id="pdfViewport" class="pdf-viewport">
+        <div id="pdfCanvasStage" class="pdf-canvas-stage">
+          <canvas id="pdfCanvas"></canvas>
+        </div>
+      </div>
+      <div id="pdfLiveWatermark" class="pdf-live-watermark" style="top:14%; left:10%;"></div>
+      <div id="pdfLoading" class="pdf-loading hidden">Loading page...</div>
+      <div id="pdfSecurityCurtain" class="pdf-security-curtain hidden">
+        <div style="font-size:2rem;">🛡️</div>
+        <h3 id="pdfCurtainTitle">Protected Content Hidden</h3>
+        <p id="pdfCurtainMsg">Screenshots, screen recording, and printing are disabled for Master Notes. Content is watermarked to your account.</p>
+        <button type="button" class="btn btn-primary btn-sm" onclick="dismissSecurityCurtain()">Resume Reading</button>
+      </div>
+      <div id="pdfReaderToast" class="pdf-reader-toast hidden"></div>
+    </div>
+
+    <div class="pdf-bottombar">
+      <div class="pdf-nav-group">
+        <button type="button" id="pdfPrevBtn" class="btn btn-outline btn-xs" onclick="changePdfPage(-1)" aria-label="Previous Page">◀ Prev</button>
+        <span id="pdfPageInfo">1 / 1</span>
+        <button type="button" id="pdfNextBtn" class="btn btn-outline btn-xs" onclick="changePdfPage(1)" aria-label="Next Page">Next ▶</button>
+      </div>
+      <div class="pdf-zoom-group">
+        <button type="button" class="btn btn-outline btn-xs" onclick="adjustPdfZoom(-0.25)" title="Zoom Out" aria-label="Zoom Out">−</button>
+        <button type="button" id="pdfZoomLabel" class="btn btn-outline btn-xs" onclick="resetPdfZoom()" title="Reset Fit Width">Fit</button>
+        <button type="button" class="btn btn-outline btn-xs" onclick="adjustPdfZoom(0.25)" title="Zoom In" aria-label="Zoom In">+</button>
+      </div>
+    </div>
+  </dialog>
 
   <!-- PLANS MODAL -->
   <div id="plansModal" class="modal-bg hidden">
@@ -374,7 +637,13 @@
 
     let authMode = 'login', token = localStorage.getItem('sd_token') || '', profile = null;
     let chaptersData = [], selectedPlanCode = 'PLUS', cwScore = 0, deferredInstallPrompt = null;
-    let pdfDoc = null, pdfPageNum = 1, pdfBase64Current = '', pdfFileNameCurrent = '', pdfWatermarkText = '', currentCompQuestions = [];
+    let currentCompQuestions = [];
+
+    // E-Book Reader State (deliberately no persistent global base64 string)
+    let pdfDoc = null, pdfPageNum = 1, pdfZoom = 1.0, pdfRenderTask = null;
+    let currentChapterKey = '', currentPdfFileName = '', pdfWatermarkText = '', currentPdfAllowDownload = false;
+    let pdfWatermarkTimer = null, pdfToastTimer = null, pdfShieldTimeout = null, pdfResizeTimer = null;
+    let origGetDisplayMedia = null;
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('installAppBtn').classList.remove('hidden'); });
@@ -383,6 +652,15 @@
     if (localStorage.getItem('sd_theme') !== 'light') document.body.classList.add('dark');
     function toggleTheme() { document.body.classList.toggle('dark'); localStorage.setItem('sd_theme', document.body.classList.contains('dark') ? 'dark' : 'light'); }
     function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3800); }
+    function showReaderToast(msg) {
+      const t = document.getElementById('pdfReaderToast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(pdfToastTimer);
+      pdfToastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
     function cleanLatexText_(s) {
       return String(s || '')
         .replace(/\\text\{([^}]*)\}/g, (_, inner) => '\\text{' + inner.replace(/(?<!\\)_/g, '\\_') + '}')
@@ -416,7 +694,13 @@
     async function apiCall(action, payload = {}) {
       const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, payload }) });
       const data = await res.json();
-      if (!data.ok) { if (data.upgradeRequired) openPlansModal(); throw new Error(data.error || 'Request failed'); }
+      if (!data.ok) {
+        if (data.upgradeRequired) {
+          if (isReaderOpen()) closePdfReader();
+          openPlansModal();
+        }
+        throw new Error(data.error || 'Request failed');
+      }
       if (data.profile) { profile = data.profile; updateHeaderAndUsage(); }
       return data;
     }
@@ -458,6 +742,7 @@
     }
 
     function logout() {
+      if (isReaderOpen()) closePdfReader();
       localStorage.removeItem('sd_token'); token = ''; profile = null; chaptersData = [];
       ['planBadge', 'viewPlanBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
       showView('authView');
@@ -485,36 +770,525 @@
       }).join('');
     }
 
+    /* ---------------- FULL-SCREEN PROTECTED E-BOOK READER ---------------- */
+    function isReaderOpen() {
+      const dlg = document.getElementById('pdfReaderDialog');
+      return !!(dlg && dlg.open);
+    }
+
+    function updateDownloadButtonUI_() {
+      const btn = document.getElementById('pdfDownloadBtn');
+      const isPro = !!(profile && profile.plan === 'PRO' && profile.allowPdfDownload && currentPdfAllowDownload);
+      if (isPro) {
+        btn.classList.remove('btn-locked');
+        btn.classList.add('btn-primary');
+        btn.setAttribute('aria-disabled', 'false');
+        btn.textContent = '⬇ PDF';
+        btn.title = 'Download Master Notes PDF';
+      } else {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-locked');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.textContent = '🔒 PDF';
+        btn.title = 'PDF download is enabled only for Pro members (₹349)';
+      }
+    }
+
     async function openMasterNotes() {
       const chapterKey = document.getElementById('cwChapter').value;
       if (!chapterKey) return showToast('Select a chapter first.');
+      showToast('Opening Master Notes...');
       try {
         const res = await apiCall('getChapterPdf', { chapterKey });
-        pdfBase64Current = res.base64; pdfFileNameCurrent = res.fileName; pdfWatermarkText = res.watermark || '';
-        document.getElementById('pdfTitle').textContent = res.fileName;
-        document.getElementById('pdfDownloadBtn').classList.toggle('hidden', !res.allowDownload);
-        document.getElementById('pdfReaderWrap').classList.remove('hidden');
-        const bytes = Uint8Array.from(atob(res.base64), c => c.charCodeAt(0));
-        pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise; pdfPageNum = 1; renderPdfPage(1);
-      } catch (e) { showToast(e.message); }
+        currentChapterKey = chapterKey;
+        currentPdfFileName = res.fileName || 'Master_Notes.pdf';
+        pdfWatermarkText = res.watermark || (profile ? `${profile.name} • ${profile.email}` : 'Protected');
+        currentPdfAllowDownload = !!res.allowDownload;
+        pdfZoom = 1.0;
+
+        document.getElementById('pdfTitle').textContent = currentPdfFileName;
+        updateDownloadButtonUI_();
+
+        const fsBtn = document.getElementById('pdfNativeFsBtn');
+        fsBtn.classList.toggle('hidden', !document.fullscreenEnabled);
+
+        const dlg = document.getElementById('pdfReaderDialog');
+        if (!dlg.open) dlg.showModal();
+        document.body.classList.add('pdf-reader-open');
+        enablePdfProtections_();
+
+        document.getElementById('pdfLoading').classList.remove('hidden');
+        // Decode into local buffer only; do not retain raw base64 in global memory
+        const binary = atob(res.base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        res.base64 = '';
+
+        if (pdfDoc) { try { await pdfDoc.destroy(); } catch (e) {} }
+        pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+        pdfPageNum = 1;
+        await renderPdfPage(1);
+      } catch (e) {
+        if (isReaderOpen()) closePdfReader();
+        showToast(e.message);
+      } finally {
+        document.getElementById('pdfLoading').classList.add('hidden');
+      }
+    }
+
+    function drawForensicWatermark_(ctx, width, height, text, outputScale) {
+      const safeText = String(text || 'Protected Account').slice(0, 96);
+      const stamp = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const line = `Samutkarsh Digital • ${safeText} • ${stamp}`;
+
+      ctx.save();
+      const fontSize = Math.max(11, Math.min(22, Math.round(width / 44)));
+      ctx.font = `700 ${fontSize}px "Plus Jakarta Sans", system-ui, sans-serif`;
+      ctx.fillStyle = 'rgba(100, 116, 139, 0.21)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const stepX = Math.max(250 * outputScale, ctx.measureText(line).width + 85 * outputScale);
+      const stepY = Math.max(155 * outputScale, fontSize * 8.5);
+      const diag = Math.hypot(width, height);
+
+      ctx.rotate(-Math.PI / 6);
+      for (let row = -Math.ceil(diag / stepY); row <= Math.ceil((diag * 1.6) / stepY); row++) {
+        const y = row * stepY;
+        const offset = (Math.abs(row) % 2) * (stepX / 2);
+        for (let x = -diag + offset; x < diag * 1.6; x += stepX) {
+          ctx.fillText(line, x, y);
+        }
+      }
+      ctx.restore();
+    }
+
+    function updateLiveWatermark_() {
+      const wm = document.getElementById('pdfLiveWatermark');
+      if (!wm || !isReaderOpen()) return;
+      const now = new Date().toLocaleTimeString('en-IN', { hour12: false });
+      const shortId = (profile && profile.email) ? profile.email : pdfWatermarkText;
+      wm.textContent = `${shortId} • ${now}`;
+      const topPct = 10 + Math.floor(Math.random() * 70);
+      const leftPct = 6 + Math.floor(Math.random() * 52);
+      wm.style.top = `${topPct}%`;
+      wm.style.left = `${leftPct}%`;
     }
 
     async function renderPdfPage(num) {
-      const page = await pdfDoc.getPage(num), viewport = page.getViewport({ scale: 1.5 });
-      const canvas = document.getElementById('pdfCanvas'), ctx = canvas.getContext('2d');
-      canvas.height = viewport.height; canvas.width = viewport.width;
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      ctx.save(); ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = 'rgba(148,163,184,0.28)';
-      ctx.translate(canvas.width / 2, canvas.height / 2); ctx.rotate(-Math.PI / 5); ctx.textAlign = 'center';
-      ctx.fillText('Samutkarsh Digital • ' + pdfWatermarkText, 0, 0); ctx.restore();
-      document.getElementById('pdfPageInfo').textContent = `${num} / ${pdfDoc.numPages}`;
+      if (!pdfDoc || !isReaderOpen()) return;
+      if (pdfRenderTask) {
+        try { pdfRenderTask.cancel(); } catch (e) {}
+        pdfRenderTask = null;
+      }
+
+      const loadingEl = document.getElementById('pdfLoading');
+      loadingEl.classList.remove('hidden');
+
+      try {
+        const page = await pdfDoc.getPage(num);
+        const viewportEl = document.getElementById('pdfViewport');
+        const canvas = document.getElementById('pdfCanvas');
+        const ctx = canvas.getContext('2d', { alpha: false });
+
+        const baseVp = page.getViewport({ scale: 1 });
+        const horizontalPad = window.innerWidth < 640 ? 6 : 24;
+        const availWidth = Math.max(260, viewportEl.clientWidth - horizontalPad);
+        const defaultWidth = window.innerWidth >= 1100 ? Math.min(availWidth, 1060) : availWidth;
+        const fitScale = defaultWidth / baseVp.width;
+
+        const cssVp = page.getViewport({ scale: fitScale * pdfZoom });
+        const MAX_CANVAS_PIXELS = 12000000;
+        let outputScale = Math.min(window.devicePixelRatio || 1, 2.5);
+        let renderVp = page.getViewport({ scale: fitScale * pdfZoom * outputScale });
+
+        if (renderVp.width * renderVp.height > MAX_CANVAS_PIXELS) {
+          outputScale = Math.max(1, outputScale * Math.sqrt(MAX_CANVAS_PIXELS / (renderVp.width * renderVp.height)));
+          renderVp = page.getViewport({ scale: fitScale * pdfZoom * outputScale });
+        }
+
+        canvas.width = Math.floor(renderVp.width);
+        canvas.height = Math.floor(renderVp.height);
+        canvas.style.width = `${Math.floor(cssVp.width)}px`;
+        canvas.style.height = `${Math.floor(cssVp.height)}px`;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        pdfRenderTask = page.render({ canvasContext: ctx, viewport: renderVp });
+        await pdfRenderTask.promise;
+        pdfRenderTask = null;
+
+        // Burn tiled forensic watermark directly into rendered PDF pixels
+        drawForensicWatermark_(ctx, canvas.width, canvas.height, pdfWatermarkText, outputScale);
+
+        document.getElementById('pdfPageInfo').textContent = `${num} / ${pdfDoc.numPages}`;
+        document.getElementById('pdfPrevBtn').disabled = num <= 1;
+        document.getElementById('pdfNextBtn').disabled = num >= pdfDoc.numPages;
+        document.getElementById('pdfZoomLabel').textContent = Math.abs(pdfZoom - 1) < 0.02 ? 'Fit' : `${Math.round(pdfZoom * 100)}%`;
+
+        viewportEl.scrollTop = 0;
+        if (pdfZoom <= 1.02) viewportEl.scrollLeft = 0;
+      } catch (e) {
+        if (!e || e.name !== 'RenderingCancelledException') {
+          showReaderToast('Could not render page. Try again.');
+        }
+      } finally {
+        loadingEl.classList.add('hidden');
+      }
     }
 
-    function changePdfPage(d) { if (pdfDoc && pdfPageNum + d >= 1 && pdfPageNum + d <= pdfDoc.numPages) { pdfPageNum += d; renderPdfPage(pdfPageNum); } }
-    function closePdfReader() { document.getElementById('pdfReaderWrap').classList.add('hidden'); }
-    function downloadCurrentPdf() {
-      if (!profile || !profile.allowPdfDownload) { openPlansModal(); return showToast('PDF downloads unlock on Pro (₹349).'); }
-      const a = document.createElement('a'); a.href = 'data:application/pdf;base64,' + pdfBase64Current; a.download = pdfFileNameCurrent || 'Master_Notes.pdf'; a.click();
+    function changePdfPage(delta) {
+      if (!pdfDoc) return;
+      const next = pdfPageNum + delta;
+      if (next >= 1 && next <= pdfDoc.numPages) {
+        pdfPageNum = next;
+        renderPdfPage(pdfPageNum);
+      }
+    }
+
+    function adjustPdfZoom(delta) {
+      const next = Math.max(0.75, Math.min(3.0, Math.round((pdfZoom + delta) * 100) / 100));
+      if (next === pdfZoom) return;
+      pdfZoom = next;
+      renderPdfPage(pdfPageNum);
+    }
+
+    function resetPdfZoom() {
+      pdfZoom = 1.0;
+      renderPdfPage(pdfPageNum);
+    }
+
+    async function toggleNativeFullscreen() {
+      const dlg = document.getElementById('pdfReaderDialog');
+      try {
+        if (!document.fullscreenElement) {
+          await dlg.requestFullscreen();
+        } else {
+          await document.exitFullscreen();
+        }
+      } catch (e) {
+        showReaderToast('Fullscreen mode is already active inside the app.');
+      }
+    }
+
+    function closePdfReader() {
+      const dlg = document.getElementById('pdfReaderDialog');
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      if (dlg && dlg.open) {
+        dlg.close();
+      } else {
+        cleanupPdfReader_();
+      }
+    }
+
+    function cleanupPdfReader_() {
+      document.body.classList.remove('pdf-reader-open');
+      disablePdfProtections_();
+      if (pdfRenderTask) { try { pdfRenderTask.cancel(); } catch (e) {} pdfRenderTask = null; }
+      if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} pdfDoc = null; }
+      const canvas = document.getElementById('pdfCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.width = 0; canvas.height = 0;
+        canvas.style.width = ''; canvas.style.height = '';
+      }
+      currentPdfAllowDownload = false;
+      currentChapterKey = '';
+      currentPdfFileName = '';
+      dismissSecurityCurtain();
+    }
+
+    async function downloadCurrentPdf() {
+      const isPro = !!(profile && profile.plan === 'PRO' && profile.allowPdfDownload && currentPdfAllowDownload);
+      if (!isPro) {
+        closePdfReader();
+        openPlansModal();
+        showToast('PDF download is enabled only for Pro members (₹349).');
+        return;
+      }
+
+      const btn = document.getElementById('pdfDownloadBtn');
+      const prevLabel = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      try {
+        let dlRes;
+        try {
+          dlRes = await apiCall('authorizePdfDownload', { chapterKey: currentChapterKey });
+        } catch (err) {
+          // Backwards compatibility if older Code.gs without authorizePdfDownload is still deployed
+          if (/unknown action/i.test(String(err.message || ''))) {
+            dlRes = await apiCall('getChapterPdf', { chapterKey: currentChapterKey });
+            if (!dlRes.allowDownload) {
+              throw new Error('PDF download is enabled only for Pro members (₹349).');
+            }
+          } else {
+            throw err;
+          }
+        }
+
+        const binary = atob(dlRes.base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = dlRes.fileName || currentPdfFileName || 'Master_Notes.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        showReaderToast('Downloading Master Notes PDF...');
+      } catch (e) {
+        if (isReaderOpen()) showReaderToast(e.message || 'Download blocked.');
+        else showToast(e.message || 'Download blocked.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = prevLabel;
+      }
+    }
+
+    /* ---------------- ANTI-SCREENSHOT / ANTI-RECORDING DETERRENTS ---------------- */
+    function engageSecurityCurtain_(title, msg, autoDismissMs) {
+      if (!isReaderOpen()) return;
+      document.getElementById('pdfViewport').classList.add('is-shielded');
+      document.getElementById('pdfCurtainTitle').textContent = title || 'Protected Content Hidden';
+      document.getElementById('pdfCurtainMsg').textContent = msg || 'Screenshots, screen recording, and printing are disabled for Master Notes.';
+      document.getElementById('pdfSecurityCurtain').classList.remove('hidden');
+      clearTimeout(pdfShieldTimeout);
+      if (autoDismissMs) {
+        pdfShieldTimeout = setTimeout(() => {
+          if (!document.hidden && document.hasFocus()) dismissSecurityCurtain();
+        }, autoDismissMs);
+      }
+    }
+
+    function dismissSecurityCurtain() {
+      clearTimeout(pdfShieldTimeout);
+      document.getElementById('pdfViewport')?.classList.remove('is-shielded');
+      document.getElementById('pdfSecurityCurtain')?.classList.add('hidden');
+    }
+
+    function onPdfVisibilityChange_() {
+      if (document.hidden) {
+        engageSecurityCurtain_(
+          'Protected Content Hidden',
+          'Screen switched or minimized. Content stays blurred to protect Sagar Sir\'s Master Notes.',
+          0
+        );
+      }
+    }
+
+    function onPdfWindowBlur_() {
+      engageSecurityCurtain_(
+        'Protected Content Hidden',
+        'Reader lost focus. Tap "Resume Reading" when you return to Samutkarsh Digital.',
+        0
+      );
+    }
+
+    function onPdfWindowFocus_() {
+      // Let user smoothly resume when returning without auto-flashing
+      if (!document.hidden && isReaderOpen() && !document.getElementById('pdfSecurityCurtain').classList.contains('hidden')) {
+        pdfShieldTimeout = setTimeout(() => {
+          if (!document.hidden && document.hasFocus()) dismissSecurityCurtain();
+        }, 650);
+      }
+    }
+
+    function onPdfPageHide_() {
+      engageSecurityCurtain_('Protected Content Hidden', 'Session paused.', 0);
+    }
+
+    function onPdfKeyDown_(e) {
+      if (!isReaderOpen()) return;
+      const key = String(e.key || '');
+      const lower = key.toLowerCase();
+      const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+      // Screenshot / screen snipping / print / save / inspect shortcuts
+      const isPrintScreen = key === 'PrintScreen' || e.code === 'PrintScreen';
+      const isMacShot = e.metaKey && e.shiftKey && ['3', '4', '5'].includes(key);
+      const isWinSnip = e.metaKey && e.shiftKey && lower === 's';
+      const isPrintOrSave = ctrlOrMeta && (lower === 'p' || lower === 's' || lower === 'u' || lower === 'c');
+      const isDevTools = key === 'F12' || (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(lower));
+
+      if (isPrintScreen || isMacShot || isWinSnip) {
+        e.preventDefault();
+        navigator.clipboard?.writeText('').catch(() => {});
+        engageSecurityCurtain_(
+          'Screenshot Attempt Detected',
+          `Capturing Master Notes is prohibited. This document is watermarked to ${profile?.email || 'your account'}.`,
+          3000
+        );
+        showReaderToast('⚠ Screenshots are disabled for Master Notes.');
+        return;
+      }
+
+      if (isPrintOrSave || isDevTools) {
+        e.preventDefault();
+        if (lower === 'p') {
+          engageSecurityCurtain_('Printing Disabled', 'Printing Master Notes is not permitted. Pro members can use Download PDF.', 2200);
+        }
+        showReaderToast('⚠ Protected content: action disabled.');
+        return;
+      }
+
+      // Reader navigation shortcuts
+      if (key === 'ArrowRight' || key === 'PageDown') { e.preventDefault(); changePdfPage(1); }
+      else if (key === 'ArrowLeft' || key === 'PageUp') { e.preventDefault(); changePdfPage(-1); }
+      else if (key === '+' || key === '=') { e.preventDefault(); adjustPdfZoom(0.25); }
+      else if (key === '-') { e.preventDefault(); adjustPdfZoom(-0.25); }
+      else if (key === '0') { e.preventDefault(); resetPdfZoom(); }
+    }
+
+    function onPdfKeyUp_(e) {
+      if (!isReaderOpen()) return;
+      if (e.key === 'PrintScreen' || e.code === 'PrintScreen') {
+        navigator.clipboard?.writeText('').catch(() => {});
+        engageSecurityCurtain_(
+          'Screenshot Attempt Detected',
+          `Capturing Master Notes is prohibited. This document is watermarked to ${profile?.email || 'your account'}.`,
+          3200
+        );
+      }
+    }
+
+    function onPdfResize_() {
+      clearTimeout(pdfResizeTimer);
+      pdfResizeTimer = setTimeout(() => {
+        if (isReaderOpen() && pdfDoc) renderPdfPage(pdfPageNum);
+      }, 180);
+    }
+
+    function enablePdfProtections_() {
+      updateLiveWatermark_();
+      clearInterval(pdfWatermarkTimer);
+      pdfWatermarkTimer = setInterval(updateLiveWatermark_, 5000);
+
+      document.addEventListener('visibilitychange', onPdfVisibilityChange_);
+      window.addEventListener('blur', onPdfWindowBlur_);
+      window.addEventListener('focus', onPdfWindowFocus_);
+      window.addEventListener('pagehide', onPdfPageHide_);
+      window.addEventListener('keydown', onPdfKeyDown_, true);
+      window.addEventListener('keyup', onPdfKeyUp_, true);
+      window.addEventListener('resize', onPdfResize_);
+
+      // Deter in-page JavaScript screen capture API calls
+      if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !origGetDisplayMedia) {
+        origGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
+        navigator.mediaDevices.getDisplayMedia = function () {
+          if (isReaderOpen()) {
+            engageSecurityCurtain_('Screen Recording Blocked', 'Screen capture is disabled while reading Master Notes.', 3500);
+            return Promise.reject(new DOMException('Screen capture is disabled for protected notes.', 'NotAllowedError'));
+          }
+          return origGetDisplayMedia.apply(navigator.mediaDevices, arguments);
+        };
+      }
+    }
+
+    function disablePdfProtections_() {
+      clearInterval(pdfWatermarkTimer); pdfWatermarkTimer = null;
+      clearTimeout(pdfToastTimer);
+      clearTimeout(pdfShieldTimeout);
+      clearTimeout(pdfResizeTimer);
+
+      document.removeEventListener('visibilitychange', onPdfVisibilityChange_);
+      window.removeEventListener('blur', onPdfWindowBlur_);
+      window.removeEventListener('focus', onPdfWindowFocus_);
+      window.removeEventListener('pagehide', onPdfPageHide_);
+      window.removeEventListener('keydown', onPdfKeyDown_, true);
+      window.removeEventListener('keyup', onPdfKeyUp_, true);
+      window.removeEventListener('resize', onPdfResize_);
+    }
+
+    function initPdfReaderEvents_() {
+      const dlg = document.getElementById('pdfReaderDialog');
+      const vp = document.getElementById('pdfViewport');
+      const stage = document.getElementById('pdfCanvasStage');
+
+      dlg.addEventListener('close', cleanupPdfReader_);
+      document.addEventListener('fullscreenchange', () => {
+        const fsBtn = document.getElementById('pdfNativeFsBtn');
+        if (fsBtn) fsBtn.textContent = document.fullscreenElement ? '🗗' : '⛶';
+        if (isReaderOpen() && pdfDoc) onPdfResize_();
+      });
+
+      // Touch pinch-to-zoom, double-tap zoom, and horizontal swipe page turn
+      let pinchStartDist = 0, pinchScaleFactor = 1;
+      let swipeStartX = 0, swipeStartY = 0, swipeTracking = false, lastTapTime = 0;
+
+      vp.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          swipeTracking = false;
+          pinchStartDist = Math.hypot(
+            e.touches[1].clientX - e.touches[0].clientX,
+            e.touches[1].clientY - e.touches[0].clientY
+          );
+          pinchScaleFactor = 1;
+        } else if (e.touches.length === 1) {
+          swipeStartX = e.touches[0].clientX;
+          swipeStartY = e.touches[0].clientY;
+          swipeTracking = true;
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2 && pinchStartDist > 0) {
+          const dist = Math.hypot(
+            e.touches[1].clientX - e.touches[0].clientX,
+            e.touches[1].clientY - e.touches[0].clientY
+          );
+          pinchScaleFactor = Math.max(0.6, Math.min(2.6, dist / pinchStartDist));
+          stage.style.transform = `scale(${pinchScaleFactor})`;
+        }
+      }, { passive: true });
+
+      vp.addEventListener('touchend', (e) => {
+        if (pinchStartDist > 0 && e.touches.length < 2) {
+          stage.style.transform = '';
+          const nextZoom = Math.max(0.75, Math.min(3.0, Math.round(pdfZoom * pinchScaleFactor * 20) / 20));
+          pinchStartDist = 0;
+          if (Math.abs(nextZoom - pdfZoom) >= 0.05) {
+            pdfZoom = nextZoom;
+            renderPdfPage(pdfPageNum);
+          }
+          return;
+        }
+
+        if (swipeTracking && e.changedTouches.length === 1) {
+          const endX = e.changedTouches[0].clientX;
+          const endY = e.changedTouches[0].clientY;
+          const dx = endX - swipeStartX;
+          const dy = endY - swipeStartY;
+          swipeTracking = false;
+
+          // Double-tap toggles Fit <-> 175%
+          if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+            const now = Date.now();
+            if (now - lastTapTime < 280) {
+              pdfZoom = pdfZoom < 1.35 ? 1.75 : 1.0;
+              renderPdfPage(pdfPageNum);
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+            }
+            return;
+          }
+
+          // Horizontal swipe page turn when not zoomed in
+          if (pdfZoom <= 1.05 && Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+            if (dx < 0) changePdfPage(1);
+            else changePdfPage(-1);
+          }
+        }
+      }, { passive: true });
     }
 
     async function startChapterTest(isRegenerate) {
@@ -644,6 +1418,7 @@
     }
 
     window.addEventListener('load', async () => {
+      initPdfReaderEvents_();
       setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1200);
       const params = new URLSearchParams(window.location.search);
       const cfOrderId = params.get('cf_order_id');

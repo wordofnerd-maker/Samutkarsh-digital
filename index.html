@@ -871,6 +871,139 @@
       font-size: 0.88rem;
       line-height: 1.55;
     }
+    .rpt-opts-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 8px 0 10px;
+    }
+    @media (max-width: 560px) { .rpt-opts-list { grid-template-columns: 1fr; } }
+    .rpt-opt-item {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.81rem;
+      line-height: 1.4;
+      color: var(--text);
+      background: rgba(148, 163, 184, 0.05);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rpt-opt-item.opt-right {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.45);
+      font-weight: 700;
+    }
+    .rpt-opt-item.opt-wrong {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      font-weight: 700;
+    }
+    .rpt-opt-tag {
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    .rpt-opt-tag.right { color: #16a34a; background: rgba(34, 197, 94, 0.14); }
+    .rpt-opt-tag.wrong { color: #dc2626; background: rgba(239, 68, 68, 0.14); }
+    .rpt-tip-line {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(56, 189, 248, 0.35);
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+    .rpt-check-row {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .rpt-checkbox {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+    }
+    .rpt-checkbox-sq {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 1.5px solid #64748b;
+      border-radius: 3px;
+    }
+    .coach-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-top: 10px;
+    }
+    @media (max-width: 680px) { .coach-grid { grid-template-columns: 1fr; } }
+    .coach-mini {
+      background: var(--input-bg);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 0.8rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+    .coach-mini-head {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--warn);
+      margin-bottom: 4px;
+    }
+    .rpt-table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .rpt-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    .rpt-table th, .rpt-table td {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .rpt-table th {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .rpt-table tr:last-child td { border-bottom: none; }
+    .rpt-lined-notes {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .rpt-lined-row {
+      height: 24px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.45);
+    }
     .report-print-footer {
       display: none;
       margin-top: 16px;
@@ -881,7 +1014,7 @@
       text-align: center;
     }
 
-    @page { margin: 12mm; }
+    @page { size: A4; margin: 13mm 12mm 14mm 12mm; }
     @media print {
       header, .no-print, #topProgressBar, #globalLoader { display: none !important; }
       body { background: #fff !important; color: #0f172a !important; }
@@ -899,21 +1032,25 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      .report-hero, .coach-box, .rpt-q-card, .report-stat, .rpt-ans-box, .rpt-why-box {
+      .report-hero, .coach-box, .coach-mini, .rpt-q-card, .report-stat, .rpt-opt-item, .rpt-why-box, .rpt-table-wrap, .rpt-lined-notes {
         background: #fff !important;
         color: #0f172a !important;
         box-shadow: none !important;
         border-color: #cbd5e1 !important;
       }
-      .report-hero { background: #f8fafc !important; border: 1.5px solid #94a3b8 !important; }
+      .report-hero { background: #f8fafc !important; border: 1.5px solid #334155 !important; border-top: 5px solid #0284c7 !important; }
       .coach-box { background: #fffbeb !important; border: 1px solid #f59e0b !important; border-left: 4px solid #d97706 !important; }
+      .coach-mini { background: #fff !important; border: 1px solid #fcd34d !important; }
+      .coach-mini-head { color: #b45309 !important; }
       .rpt-q-card.wrong { border-left: 4px solid #dc2626 !important; }
       .rpt-q-card.right { border-left: 4px solid #16a34a !important; }
-      .rpt-ans-box.picked-wrong { background: #fef2f2 !important; border-color: #fca5a5 !important; }
-      .rpt-ans-box.actual-right { background: #f0fdf4 !important; border-color: #86efac !important; }
+      .rpt-opt-item.opt-right { background: #f0fdf4 !important; border-color: #86efac !important; }
+      .rpt-opt-item.opt-wrong { background: #fef2f2 !important; border-color: #fca5a5 !important; }
       .rpt-why-box { background: #f0f9ff !important; border-color: #bae6fd !important; }
+      .rpt-table th { background: #f1f5f9 !important; color: #334155 !important; }
+      .rpt-table td { border-color: #cbd5e1 !important; color: #0f172a !important; }
       .report-brand, .coach-title, .report-stat-val, .rpt-q-text { color: #0f172a !important; }
-      .report-meta, .report-stat-lbl, .rpt-q-head { color: #475569 !important; }
+      .report-meta, .report-stat-lbl, .rpt-q-head, .rpt-check-row { color: #475569 !important; }
       .ai-section-reveal, .ai-reveal { opacity: 1 !important; transform: none !important; animation: none !important; filter: none !important; }
       .report-print-footer { display: block !important; }
       body.pdf-reader-open > *:not(#printBlockedBanner) { display: none !important; }
@@ -2175,7 +2312,7 @@
                 <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
                 <div class="q-text">${q.q}</div>
                 ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerCw(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
-                <div class="ai-guru-box hidden" id="cwexp-${idx}"><strong>AI Guru:</strong> ${q.aiGuruExplanation || ''}</div>
+                <div class="ai-guru-box hidden" id="cwexp-${idx}"><strong>AI Guru:</strong> ${q.aiGuruExplanation || ''}${q.examTip ? `<div style="margin-top:6px;"><em>💡 Exam Tip:</em> ${q.examTip}</div>` : ''}</div>
               </div>`).join('');
             renderMath(listEl);
             document.getElementById('cwMcqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2267,7 +2404,7 @@
           isCorrect,
           pyqTag: q.pyqTag || '',
           explanation: q.aiGuruExplanation || '',
-          examTip: ''
+          examTip: q.examTip || ''
         });
       }
     }
@@ -2341,37 +2478,84 @@
         tips.push(`<strong>3-step revision plan:</strong> (1) Cover the wrong answers below and try recalling the right option aloud. (2) Note each missed trap in your rough book. (3) Re-open <em>Mistakes Only</em> tomorrow before starting a new test.`);
       }
 
-      return { total, correct, wrong: wrong.length, acc, pyqTotal: pyqs.length, pyqRight: pyqs.length - pyqWrong.length, breakdown, tips };
+      const gradeBadge = acc >= 90 ? 'A+ BOARD READY' : (acc >= 75 ? 'A STRONG PACE' : (acc >= 55 ? 'B DEVELOPING' : 'FOCUS CHAPTER'));
+      const priorityGap = wrong.length === 0
+        ? 'No gaps found in this view — try a fresh 35-Q set or next Round to test speed under time pressure.'
+        : (weakest && breakdown.length > 1
+            ? `<strong>${weakest.label}</strong> (${weakest.pct}% accuracy, ${weakest.wrong} wrong) needs your first revision slot.`
+            : (pyqWrong.length > 0
+                ? `${pyqWrong.length} past board PYQ question${pyqWrong.length > 1 ? 's' : ''} missed — SSC frequently repeats these exact concepts.`
+                : `Re-read the ${wrong.length} highlighted question${wrong.length > 1 ? 's' : ''} and compare your pick with the correct option.`));
+
+      const formulaRegex = /\$|\\frac|\\sqrt|\^|_|[=×÷%]/;
+      const formulaWrong = wrong.filter(x => formulaRegex.test(String(x.q || '') + ' ' + String((x.options || [])[x.correctIndex] || ''))).length;
+      const yearRegex = /\b(18|19|20)\d{2}\b/;
+      const dateWrong = wrong.filter(x => yearRegex.test(String(x.q || '') + ' ' + String((x.options || [])[x.correctIndex] || ''))).length;
+      let patternDiagnosis = 'Solid balanced recall across question types — keep revising carefully to avoid silly misreads.';
+      if (wrong.length > 0) {
+        if (formulaWrong >= 2 && formulaWrong / wrong.length >= 0.35) {
+          patternDiagnosis = `<strong>${formulaWrong}/${wrong.length}</strong> mistakes involve formulas, signs, or calculations. Always write the formula first in rough work before selecting.`;
+        } else if (dateWrong >= 2) {
+          patternDiagnosis = `<strong>${dateWrong}/${wrong.length}</strong> mistakes are year/date-based. Create a 5-line timeline box in the Notes section below.`;
+        } else if (pyqWrong.length >= 2) {
+          patternDiagnosis = `<strong>${pyqWrong.length}/${wrong.length}</strong> mistakes came from Board PYQs — practice reading key words like <em>NOT, except, incorrect</em> carefully.`;
+        } else {
+          patternDiagnosis = `Mostly concept-confusion slips between two close options. Focus on <strong>why</strong> each wrong option fails.`;
+        }
+      }
+
+      const actionPlan = acc < 60
+        ? 'Day 1: Re-read Master Notes • Day 2: Revise wrong Qs below • Day 3: Retry a fresh 35-Q set.'
+        : (acc < 85
+            ? 'Day 1: Tick off every wrong Q below • Day 2: Solve Comprehensive Round • Day 5: Quick cheat-table check.'
+            : 'Day 1: Lock the tricky PYQs • Day 3: Full-syllabus Round for speed • Exam morning: 5-min error table recap.');
+
+      return { total, correct, wrong: wrong.length, acc, pyqTotal: pyqs.length, pyqRight: pyqs.length - pyqWrong.length, breakdown, tips, gradeBadge, priorityGap, patternDiagnosis, actionPlan };
     }
 
     function renderReportQCard_(item, idx, isWrong) {
       const opts = item.options || [];
-      const pickedTxt = opts[item.selectedIndex] !== undefined ? `${String.fromCharCode(65 + item.selectedIndex)}. ${opts[item.selectedIndex]}` : '—';
-      const rightTxt = opts[item.correctIndex] !== undefined ? `${String.fromCharCode(65 + item.correctIndex)}. ${opts[item.correctIndex]}` : '—';
       const label = [item.subject, item.chapterName || item.setLabel].filter(Boolean).join(' • ');
+      const pickedLetter = opts[item.selectedIndex] !== undefined ? String.fromCharCode(65 + item.selectedIndex) : '—';
+      const rightLetter = opts[item.correctIndex] !== undefined ? String.fromCharCode(65 + item.correctIndex) : '—';
+
+      const optionsHtml = opts.length
+        ? `<div class="rpt-opts-list">${opts.map((opt, oi) => {
+            const isRightOpt = oi === item.correctIndex;
+            const isPickedWrong = isWrong && oi === item.selectedIndex;
+            const cls = isRightOpt ? 'opt-right' : (isPickedWrong ? 'opt-wrong' : '');
+            const tag = isRightOpt
+              ? '<span class="rpt-opt-tag right">✓ Correct</span>'
+              : (isPickedWrong ? '<span class="rpt-opt-tag wrong">✗ Your Pick</span>' : '');
+            return `<div class="rpt-opt-item ${cls}"><span><strong>${String.fromCharCode(65 + oi)}.</strong> ${opt}</span>${tag}</div>`;
+          }).join('')}</div>`
+        : '';
+
       let whyHtml = '';
       if (item.explanation) {
-        whyHtml = `<strong>${isWrong ? 'Why you missed it:' : 'Quick concept:'}</strong> ${item.explanation}`;
+        whyHtml = `<strong>${isWrong ? 'Concept &amp; Detailed Solution:' : 'Concept &amp; Quick Recap:'}</strong> ${item.explanation}`;
       } else if (isWrong) {
-        whyHtml = `<strong>Review note:</strong> You picked <em>${String.fromCharCode(65 + item.selectedIndex)}</em>, while the correct answer is <em>${String.fromCharCode(65 + item.correctIndex)}</em>. Compare both options in your textbook or tap <em>Ask AI Guru Explanation</em> during the round to save a full breakdown here automatically.`;
+        whyHtml = `<strong>Solution Guide:</strong> You selected <strong>Option ${pickedLetter}</strong>, while the correct board answer is <strong>Option ${rightLetter}</strong>. Re-check the key difference between ${pickedLetter} and ${rightLetter} in your textbook, or tap <em>Ask AI Guru Explanation</em> inside the Comprehensive round to auto-save a step-by-step solution here.`;
       } else {
-        whyHtml = `<strong>Great recall!</strong> Keep revising this concept to stay sharp for board exams.`;
+        whyHtml = `<strong>Correct Recall!</strong> You picked <strong>Option ${rightLetter}</strong> accurately — mark it confident and move on.`;
       }
       if (item.examTip) {
-        whyHtml += `<div style="margin-top:4px;"><em>Exam Tip:</em> ${item.examTip}</div>`;
+        whyHtml += `<div class="rpt-tip-line"><strong>💡 Board Exam Tip:</strong> ${item.examTip}</div>`;
       }
+
       return `
         <div class="rpt-q-card ${isWrong ? 'wrong' : 'right'}">
           <div class="rpt-q-head">
-            <span><strong>#${idx + 1}</strong> ${label ? `• ${label}` : ''}</span>
-            <span>${item.pyqTag ? `<span class="badge badge-pyq">${item.pyqTag}</span>` : ''} ${isWrong ? '<strong style="color:#ef4444;">✗ Incorrect</strong>' : '<strong style="color:#22c55e;">✓ Correct</strong>'}</span>
+            <span><strong>Q${idx + 1}.</strong> ${label ? `• ${label}` : ''}</span>
+            <span>${item.pyqTag ? `<span class="badge badge-pyq">${item.pyqTag}</span>` : ''} ${isWrong ? '<strong style="color:#dc2626;">✗ Needs Revision</strong>' : '<strong style="color:#16a34a;">✓ Mastered</strong>'}</span>
           </div>
           <div class="rpt-q-text">${item.q || ''}</div>
-          <div class="rpt-ans-grid">
-            <div class="rpt-ans-box ${isWrong ? 'picked-wrong' : 'actual-right'}"><strong>Your Answer:</strong><br/>${pickedTxt}</div>
-            <div class="rpt-ans-box actual-right"><strong>Actual Answer:</strong><br/>${rightTxt}</div>
-          </div>
+          ${optionsHtml}
           <div class="rpt-why-box">${whyHtml}</div>
+          <div class="rpt-check-row">
+            <span>Your Pick: <strong>${pickedLetter}</strong> &nbsp;|&nbsp; Correct Answer: <strong>${rightLetter}</strong></span>
+            ${isWrong ? '<span class="rpt-checkbox"><span class="rpt-checkbox-sq"></span>Revised &amp; Understood</span>' : '<span>Confidence: High</span>'}
+          </div>
         </div>`;
     }
 
@@ -2391,10 +2575,10 @@
       const filtered = filterReportItems_(allItems, scope, chapterKey);
 
       const scopeTitleMap = {
-        chapter: chapterName ? `${chapterName} — Solved MCQ Report` : 'Chapter Solved MCQ Report',
+        chapter: chapterName ? `${chapterName} — Revision Workbook` : 'Chapter Solved MCQ Workbook',
         today: "Today's Solved MCQs (All Subjects)",
-        wrong: 'Priority Mistakes Report (All Wrong MCQs)',
-        all: 'All Recently Solved MCQs'
+        wrong: 'Priority Mistakes Workbook (All Wrong MCQs)',
+        all: 'Complete Solved MCQ Revision Workbook'
       };
       document.getElementById('notesTitle').innerHTML = `${scopeTitleMap[scope] || "Today's Solved MCQ Report"} <span class="ai-prepared-tag">0-Token Report</span>`;
 
@@ -2406,7 +2590,7 @@
       if (!filtered.length) {
         const hint = allItems.length > 0
           ? 'No MCQs match this filter yet — try switching to <strong>Today (All)</strong>, <strong>Mistakes Only</strong>, or <strong>All Recent</strong> above!'
-          : 'Solve a few questions in a <strong>35-Q Chapter Test</strong> or <strong>Comprehensive Round</strong> first — every question you answer is saved here automatically (using <strong>0 AI tokens</strong>) to build your personal mistake &amp; improvement PDF.';
+          : 'Solve a few questions in a <strong>35-Q Chapter Test</strong> or <strong>Comprehensive Round</strong> first — every question you answer is saved here automatically (using <strong>0 AI tokens</strong>) to build your personal revision workbook PDF.';
         bodyEl.innerHTML = `<div class="rpt-empty">${hint}</div>`;
         return;
       }
@@ -2418,51 +2602,87 @@
       const stuName = profile?.name || 'Student';
 
       const breakdownHtml = stats.breakdown.length > 0
-        ? `<div class="ch-breakdown">${stats.breakdown.slice(0, 6).map(g => {
+        ? `<div class="ch-breakdown">${stats.breakdown.slice(0, 8).map(g => {
             const cls = g.pct >= 80 ? 'good' : (g.pct >= 55 ? 'mid' : '');
+            const statusLbl = g.pct >= 80 ? 'Strong' : (g.pct >= 55 ? 'Developing' : 'Weak');
             return `<div class="ch-row">
               <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${g.label}">${g.label}</span>
               <div class="ch-bar-track"><div class="ch-bar-fill ${cls}" style="width:${Math.max(4, g.pct)}%;"></div></div>
-              <span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${g.right}/${g.total} (${g.pct}%)</span>
+              <span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${g.right}/${g.total} (${g.pct}% · ${statusLbl})</span>
             </div>`;
           }).join('')}</div>`
+        : '';
+
+      const cheatTableHtml = wrongItems.length
+        ? `<div class="ai-section-reveal" style="animation-delay:280ms;">
+            <div class="report-sec-title"><span>⚡ Morning-of-Exam Error Cheat Table</span><span class="badge badge-pyq">${wrongItems.length} Key Checks</span></div>
+            <div class="rpt-table-wrap">
+              <table class="rpt-table">
+                <thead><tr><th>#</th><th>Topic &amp; Question</th><th>Your Pick</th><th>Right Ans</th><th>Done</th></tr></thead>
+                <tbody>
+                  ${wrongItems.map((it, i) => {
+                    const opts = it.options || [];
+                    const topic = it.chapterName || it.subject || 'Practice';
+                    const qShort = String(it.q || '').slice(0, 95) + (String(it.q || '').length > 95 ? '…' : '');
+                    const picked = opts[it.selectedIndex] !== undefined ? `${String.fromCharCode(65 + it.selectedIndex)}` : '—';
+                    const right = opts[it.correctIndex] !== undefined ? `${String.fromCharCode(65 + it.correctIndex)}. ${opts[it.correctIndex]}` : '—';
+                    return `<tr><td><strong>${i + 1}</strong></td><td><div style="font-size:0.68rem; opacity:0.7; font-weight:700;">${topic}</div>${qShort}</td><td style="color:#dc2626; font-weight:700;">${picked}</td><td style="color:#16a34a; font-weight:700;">${right}</td><td><span class="rpt-checkbox-sq"></span></td></tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`
         : '';
 
       bodyEl.innerHTML = `
         <div class="report-hero ai-section-reveal" style="animation-delay:0ms;">
           <div class="report-hero-top">
             <div>
-              <div class="report-brand">Samutkarsh Digital • Personal Revision PDF</div>
-              <div style="font-size:1.05rem; font-weight:800; margin-top:2px;">${scopeTitleMap[scope] || 'Revision Report'}</div>
-              <div class="report-meta">Prepared for <strong>${stuName}</strong> • ${todayDisplay} • Generated offline with 0 AI tokens</div>
+              <div class="report-brand">Samutkarsh Digital • SSC 2027 Coaching Revision Workbook</div>
+              <div style="font-size:1.12rem; font-weight:800; margin-top:3px;">${scopeTitleMap[scope] || 'Revision Workbook'}</div>
+              <div class="report-meta">Student: <strong>${stuName}</strong> &nbsp;•&nbsp; Date: ${todayDisplay} &nbsp;•&nbsp; Personal Mistake &amp; Mastery Sheet</div>
             </div>
-            <span class="badge ${stats.acc >= 80 ? 'badge-pro' : 'badge-pyq'}">${stats.acc >= 80 ? 'BOARD-READY PACE' : (stats.acc >= 55 ? 'KEEP REVISING' : 'FOCUS NEEDED')}</span>
+            <span class="badge ${stats.acc >= 75 ? 'badge-pro' : 'badge-pyq'}">${stats.gradeBadge}</span>
           </div>
           <div class="report-stats-grid">
-            <div class="report-stat"><div class="report-stat-val">${stats.total}</div><div class="report-stat-lbl">Solved</div></div>
-            <div class="report-stat"><div class="report-stat-val" style="color:${stats.acc >= 75 ? 'var(--success)' : (stats.acc >= 50 ? 'var(--warn)' : 'var(--danger)')};">${stats.acc}%</div><div class="report-stat-lbl">Accuracy</div></div>
-            <div class="report-stat"><div class="report-stat-val" style="color:var(--danger);">${stats.wrong}</div><div class="report-stat-lbl">To Revise</div></div>
-            <div class="report-stat"><div class="report-stat-val">${stats.pyqTotal ? `${stats.pyqRight}/${stats.pyqTotal}` : stats.correct}</div><div class="report-stat-lbl">${stats.pyqTotal ? 'PYQ Score' : 'Correct'}</div></div>
+            <div class="report-stat"><div class="report-stat-val">${stats.total}</div><div class="report-stat-lbl">Questions Solved</div></div>
+            <div class="report-stat"><div class="report-stat-val" style="color:${stats.acc >= 75 ? 'var(--success)' : (stats.acc >= 50 ? 'var(--warn)' : 'var(--danger)')};">${stats.acc}%</div><div class="report-stat-lbl">Accuracy Rate</div></div>
+            <div class="report-stat"><div class="report-stat-val" style="color:var(--danger);">${stats.wrong}</div><div class="report-stat-lbl">Wrong / To Revise</div></div>
+            <div class="report-stat"><div class="report-stat-val">${stats.pyqTotal ? `${stats.pyqRight}/${stats.pyqTotal}` : stats.correct}</div><div class="report-stat-lbl">${stats.pyqTotal ? 'Board PYQ Score' : 'Correct Answers'}</div></div>
           </div>
         </div>
 
-        <div class="coach-box ai-section-reveal" style="animation-delay:110ms;">
-          <div class="coach-title">🎯 Where You Can Improve</div>
-          <ul class="coach-list">${stats.tips.map(t => `<li>${t}</li>`).join('')}</ul>
+        <div class="coach-box ai-section-reveal" style="animation-delay:90ms;">
+          <div class="coach-title">🎯 Personal Performance Diagnosis &amp; Improvement Coach</div>
+          <div class="coach-grid">
+            <div class="coach-mini"><div class="coach-mini-head">1. Priority Gap</div>${stats.priorityGap}</div>
+            <div class="coach-mini"><div class="coach-mini-head">2. Mistake Pattern</div>${stats.patternDiagnosis}</div>
+            <div class="coach-mini"><div class="coach-mini-head">3. 7-Day Action Plan</div>${stats.actionPlan}</div>
+          </div>
           ${breakdownHtml}
         </div>
 
         ${wrongItems.length ? `
-          <div class="ai-section-reveal" style="animation-delay:210ms;">
-            <div class="report-sec-title"><span>✗ Priority Revision — Questions You Got Wrong</span><span class="badge badge-pyq">${wrongItems.length}</span></div>
+          <div class="ai-section-reveal" style="animation-delay:180ms;">
+            <div class="report-sec-title"><span>✗ Section A — Priority Revision Booklet (Wrong Questions)</span><span class="badge badge-pyq">${wrongItems.length} Qs</span></div>
             ${wrongItems.map((it, i) => renderReportQCard_(it, i, true)).join('')}
           </div>` : ''}
 
+        ${cheatTableHtml}
+
         ${rightItems.length ? `
-          <div class="ai-section-reveal" style="animation-delay:310ms;">
-            <div class="report-sec-title"><span>✓ Quick Recap — Questions You Got Right</span><span class="badge badge-pro">${rightItems.length}</span></div>
+          <div class="ai-section-reveal" style="animation-delay:320ms;">
+            <div class="report-sec-title"><span>✓ Section B — Quick Recap (Questions You Got Right)</span><span class="badge badge-pro">${rightItems.length} Qs</span></div>
             ${rightItems.map((it, i) => renderReportQCard_(it, i, false)).join('')}
-          </div>` : ''}`;
+          </div>` : ''}
+
+        <div class="rpt-lined-notes ai-section-reveal" style="animation-delay:380ms;">
+          <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">✍️ My Rough Notes / Formulas to Remember Before Exams</div>
+          <div class="rpt-lined-row"></div>
+          <div class="rpt-lined-row"></div>
+          <div class="rpt-lined-row"></div>
+          <div class="rpt-lined-row"></div>
+        </div>`;
 
       renderMath(bodyEl);
     }

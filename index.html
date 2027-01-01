@@ -2097,9 +2097,19 @@
     let pdfWatermarkTimer = null, pdfToastTimer = null, pdfShieldTimeout = null, pdfResizeTimer = null;
     let origGetDisplayMedia = null;
     let readerMode = localStorage.getItem('sd_reader_mode') || 'light';
-    let lastStrikeTriggerMs = 0, pdfIgnoreBlurUntil = 0, suspTimerInterval = null;
+    let lastStrikeTriggerMs = 0, pdfIgnoreBlurUntil = 0, suspTimerInterval = null, pdfFocusWatchTimer = null;
 
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    if ('serviceWorker' in navigator) {
+      let sdSwReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (sdSwReloaded) return;
+        sdSwReloaded = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(reg => { if (reg && reg.update) reg.update().catch(() => {}); })
+        .catch(() => {});
+    }
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; document.getElementById('installAppBtn').classList.remove('hidden'); });
     async function installPwa() { if (!deferredInstallPrompt) return showToast('Use Chrome menu -> Install App.'); deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
 
@@ -2559,7 +2569,12 @@
       const input = document.getElementById('pdfPageJumpInput');
       if (input) input.value = String(num);
       const sub = document.getElementById('pdfSubtitleText');
-      if (sub && pdfDoc) sub.textContent = `Protected E-Book • Page ${num} of ${pdfDoc.numPages}`;
+      if (sub && pdfDoc) {
+        const sc = getEffectiveSuspension_().strikeCount;
+        sub.textContent = sc > 0
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v24`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v24`;
+      }
     }
 
     function onPdfSliderChange(val) {
@@ -2662,7 +2677,12 @@
         const pFill = document.getElementById('pdfProgressFill');
         if (pFill) pFill.style.width = `${pct}%`;
         const sub = document.getElementById('pdfSubtitleText');
-        if (sub) sub.textContent = `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%)`;
+        if (sub) {
+          const sc = getEffectiveSuspension_().strikeCount;
+          sub.textContent = sc > 0
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v24`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v24`;
+        }
         document.getElementById('pdfPrevBtn').disabled = num <= 1;
         document.getElementById('pdfNextBtn').disabled = num >= pdfDoc.numPages;
         document.getElementById('pdfZoomLabel').textContent = Math.abs(pdfZoom - 1) < 0.02 ? 'Fit' : `${Math.round(pdfZoom * 100)}%`;
@@ -2936,6 +2956,14 @@
       document.getElementById('pdfViewport')?.classList.remove('is-shielded');
       document.getElementById('pdfScrambleOverlay')?.classList.remove('active');
       document.getElementById('pdfSecurityCurtain')?.classList.add('hidden');
+      const sub = document.getElementById('pdfSubtitleText');
+      if (sub && pdfDoc) {
+        const sc = getEffectiveSuspension_().strikeCount;
+        const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
+        sub.textContent = sc > 0
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v24`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v24`;
+      }
     }
 
     function formatCountdown_(ms) {
@@ -3229,6 +3257,14 @@
       window.addEventListener('keyup', onPdfKeyUp_, true);
       window.addEventListener('resize', onPdfResize_);
 
+      clearInterval(pdfFocusWatchTimer);
+      pdfFocusWatchTimer = setInterval(() => {
+        if (!isReaderOpen() || Date.now() < pdfIgnoreBlurUntil || isSecurityCurtainOpen_()) return;
+        if (!document.hasFocus() || document.hidden) {
+          recordScreenshotStrike_('Focus loss or capture overlay detected in E-book Reader');
+        }
+      }, 250);
+
       if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !origGetDisplayMedia) {
         origGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
         navigator.mediaDevices.getDisplayMedia = function () {
@@ -3243,6 +3279,7 @@
 
     function disablePdfProtections_() {
       clearInterval(pdfWatermarkTimer); pdfWatermarkTimer = null;
+      clearInterval(pdfFocusWatchTimer); pdfFocusWatchTimer = null;
       clearTimeout(pdfToastTimer);
       clearTimeout(pdfShieldTimeout);
       clearTimeout(pdfResizeTimer);

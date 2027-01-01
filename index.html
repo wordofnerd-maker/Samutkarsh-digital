@@ -1484,6 +1484,7 @@
       <span class="kicker">Class 10 SSC 2027</span>
       <h2 id="authTitle" style="font-size:1.5rem; margin-bottom:4px;">Welcome back</h2>
       <p style="color:var(--muted); font-size:0.9rem; margin-bottom:16px;">Maharashtra State Board study studio</p>
+      <div id="sessionAlert" class="hidden" style="background:rgba(220,38,38,0.1); border:1px solid rgba(220,38,38,0.3); color:#b91c1c; border-radius:12px; padding:11px 13px; font-size:0.84rem; font-weight:600; line-height:1.45; margin-bottom:14px;"></div>
       <div id="nameGroup" class="hidden">
         <label>Student Name</label>
         <input id="authName" type="text" placeholder="Enter your full name" />
@@ -1508,6 +1509,17 @@
           <p id="usageSummary" class="home-hero-sub"></p>
         </div>
         <button class="btn btn-outline btn-sm" onclick="openPlansModal()">Manage Plan</button>
+      </div>
+      <div id="resumeBanner" class="card hidden" style="border:1px solid var(--accent); background:var(--accent-soft, rgba(124,58,237,0.08)); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div style="max-width:620px;">
+          <span class="kicker">Continue Where You Left Off</span>
+          <h3 id="resumeBannerTitle" style="margin-top:2px; font-size:1.05rem;">Resume your last session</h3>
+          <p id="resumeBannerSub" style="color:var(--muted); font-size:0.86rem; margin-top:3px;"></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="resumeBannerBtn" type="button" class="btn btn-primary btn-sm" onclick="resumeSavedProgress_(this)">Resume Now →</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="dismissResumeBanner_()">Dismiss</button>
+        </div>
       </div>
       <div id="planShowcaseBanner" class="card showcase-card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
@@ -1906,10 +1918,12 @@
     let authMode = 'login', token = localStorage.getItem('sd_token') || '', profile = null;
     let chaptersData = [], selectedPlanCode = 'PLUS', cwScore = 0, deferredInstallPrompt = null;
     let currentCwQuestions = [], currentCwMeta = { subject: '', chapterKey: '', chapterName: '', batchNumber: 0 };
-    let cwCurrentIdx = 0, cwAnswerMap = {};
+    let cwCurrentIdx = 0, cwAnswerMap = {}, cwChosenMap = {};
     let currentCompQuestions = [], currentCompMeta = { subject: '', roundNum: 0 };
-    let compCurrentIdx = 0, compAnswerMap = {};
+    let compCurrentIdx = 0, compAnswerMap = {}, compChosenMap = {}, compAiMap = {};
     let activeReportScope = 'chapter';
+    let currentViewId = 'authView', savedProgressData = null, lastPdfMeta = { chapterKey: '', fileName: '', page: 1, numPages: 0 };
+    let progressSaveTimer = null, isRestoringProgress = false, sessionKickedOut = false, lastStateVersion = 0, liveSyncInFlight = false;
 
     // ---------------- LOADING & DOUBLE-TAP PROTECTION STATE ----------------
     let activeApiRequests = 0;
@@ -2097,7 +2111,7 @@
     let pdfWatermarkTimer = null, pdfToastTimer = null, pdfShieldTimeout = null, pdfResizeTimer = null;
     let origGetDisplayMedia = null;
     let readerMode = localStorage.getItem('sd_reader_mode') || 'light';
-    let lastStrikeTriggerMs = 0, pdfIgnoreBlurUntil = 0, suspTimerInterval = null, pdfFocusWatchTimer = null, strikeRetryTimer = null;
+    let lastStrikeTriggerMs = 0, pdfIgnoreBlurUntil = 0, suspTimerInterval = null, pdfFocusWatchTimer = null, strikeRetryTimer = null, lastSessionCheckMs = 0;
 
     if ('serviceWorker' in navigator) {
       let sdSwReloaded = false;
@@ -2225,6 +2239,10 @@
         const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, payload }) });
         const data = await res.json();
         if (!data.ok) {
+          if (data.sessionReplaced || /session expired/i.test(String(data.error || ''))) {
+            handleSessionReplaced_(data.error || 'Your session expired. Please log in again.');
+            throw new Error(data.error || 'Logged out: signed in on another device.');
+          }
           if (data.suspended) {
             if (isReaderOpen()) closePdfReader();
             closePlansModal();
@@ -2275,6 +2293,10 @@
       document.querySelectorAll('#desktopNav .nav-link, #mobileBottomNav .mob-tab').forEach(el => {
         el.classList.toggle('active', el.dataset.nav === id);
       });
+      currentViewId = id;
+      if (signedIn && !isRestoringProgress) {
+        scheduleProgressSave_(false);
+      }
     }
 
     function updateHeaderAndUsage() {
@@ -2387,9 +2409,15 @@
               email: document.getElementById('authEmail').value.trim(),
               password: document.getElementById('authPassword').value,
               name: document.getElementById('authName').value.trim(),
-              phone: document.getElementById('authPhone').value.trim()
+              phone: document.getElementById('authPhone').value.trim(),
+              deviceLabel: getDeviceLabel_()
             });
+            document.getElementById('sessionAlert')?.classList.add('hidden');
+            sessionKickedOut = false;
             token = res.token; localStorage.setItem('sd_token', token); profile = res.profile;
+            lastStateVersion = Number((profile && profile.stateVersion) || 0);
+            lastSessionCheckMs = Date.now();
+            savedProgressData = res.progress || null;
             updateHeaderAndUsage();
             const effSusp = getEffectiveSuspension_();
             if (effSusp.suspended) {
@@ -2397,19 +2425,496 @@
             } else {
               hideSuspendedLock_();
               showView('homeView');
-              showToast('Signed in successfully!');
+              await applySavedProgress_(savedProgressData, { autoOpenQuiz: true });
+              showToast(savedProgressData ? 'Signed in — restored your exact progress!' : 'Signed in successfully!');
             }
           } catch (e) { showToast(e.message); }
         }
       );
     }
 
-    function logout() {
+    function getDeviceLabel_() {
+      const ua = navigator.userAgent || '';
+      if (/CrOS/i.test(ua)) return 'Chromebook';
+      if (/iPad/i.test(ua)) return 'iPad';
+      if (/iPhone/i.test(ua)) return 'iPhone';
+      if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? 'Android Phone' : 'Android Tablet';
+      if (/Windows/i.test(ua)) return 'Windows PC';
+      if (/Macintosh|Mac OS X/i.test(ua)) return 'Mac';
+      if (/Linux/i.test(ua)) return 'Linux PC';
+      return 'Web Browser';
+    }
+
+    function buildProgressSnapshot_(includeQuestions) {
+      const chSubj = document.getElementById('cwSubject')?.value || '';
+      const chKey = document.getElementById('cwChapter')?.value || '';
+      const chSel = document.getElementById('cwChapter');
+      const chName = (chSel && chSel.selectedIndex >= 0) ? (chSel.options[chSel.selectedIndex]?.text || '') : '';
+      const snap = {
+        view: (currentViewId === 'authView' ? 'homeView' : currentViewId),
+        chapter: chKey ? { subject: chSubj, chapterKey: chKey, chapterName: chName } : (savedProgressData && savedProgressData.chapter) || null,
+        pdf: (isReaderOpen() && currentChapterKey)
+          ? { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: pdfPageNum || 1, numPages: (pdfDoc && pdfDoc.numPages) || 0, isOpen: true }
+          : (lastPdfMeta.chapterKey ? { ...lastPdfMeta, isOpen: false } : (savedProgressData && savedProgressData.pdf) || null),
+        cw: (currentCwQuestions.length > 0 && currentCwMeta.chapterKey)
+          ? {
+              subject: currentCwMeta.subject,
+              chapterKey: currentCwMeta.chapterKey,
+              chapterName: currentCwMeta.chapterName,
+              batchNumber: currentCwMeta.batchNumber || 1,
+              currentIdx: cwCurrentIdx || 0,
+              score: cwScore || 0,
+              answerMap: { ...cwAnswerMap },
+              chosenMap: { ...cwChosenMap },
+              ...(includeQuestions ? { questions: currentCwQuestions } : {})
+            }
+          : null,
+        comp: (currentCompQuestions.length > 0 && currentCompMeta.subject)
+          ? {
+              subject: currentCompMeta.subject,
+              roundNum: currentCompMeta.roundNum || 1,
+              currentIdx: compCurrentIdx || 0,
+              answerMap: { ...compAnswerMap },
+              chosenMap: { ...compChosenMap },
+              aiMap: { ...compAiMap },
+              ...(includeQuestions ? { questions: currentCompQuestions } : {})
+            }
+          : null
+      };
+      return snap;
+    }
+
+    function scheduleProgressSave_(includeQuestions, immediate) {
+      if (!token || !profile || sessionKickedOut || isRestoringProgress) return;
+      clearTimeout(progressSaveTimer);
+      if (immediate) {
+        flushProgressNow_(!!includeQuestions, false);
+        return;
+      }
+      progressSaveTimer = setTimeout(() => {
+        flushProgressNow_(!!includeQuestions, false);
+      }, 1200);
+    }
+
+    function flushProgressNow_(includeQuestions, useKeepalive) {
+      if (!token || !profile || sessionKickedOut || isRestoringProgress) return;
+      const snap = buildProgressSnapshot_(!!includeQuestions);
+      savedProgressData = {
+        ...snap,
+        cw: snap.cw ? { ...(savedProgressData?.cw || {}), ...snap.cw, questions: snap.cw.questions || savedProgressData?.cw?.questions } : null,
+        comp: snap.comp ? { ...(savedProgressData?.comp || {}), ...snap.comp, questions: snap.comp.questions || savedProgressData?.comp?.questions } : null
+      };
+      const bodyStr = JSON.stringify({ action: 'saveProgress', token, payload: { progress: snap } });
+      if (useKeepalive && bodyStr.length > 58000) {
+        // Strip heavy questions array on keepalive so browser beacon succeeds
+        const liteSnap = buildProgressSnapshot_(false);
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveProgress', token, payload: { progress: liteSnap } }),
+          keepalive: true
+        }).catch(() => {});
+        return;
+      }
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: bodyStr,
+        keepalive: !!useKeepalive
+      }).then(r => r.json()).then(data => {
+        if (data && !data.ok && (data.sessionReplaced || /session expired/i.test(String(data.error || '')))) {
+          handleSessionReplaced_(data.error);
+        }
+      }).catch(() => {});
+    }
+
+    function renderResumeBanner_(prog) {
+      const banner = document.getElementById('resumeBanner');
+      if (!banner) return;
+      if (!prog) { banner.classList.add('hidden'); return; }
+      const titleEl = document.getElementById('resumeBannerTitle');
+      const subEl = document.getElementById('resumeBannerSub');
+      const btnEl = document.getElementById('resumeBannerBtn');
+      if (prog.pdf && prog.pdf.isOpen && prog.pdf.chapterKey) {
+        titleEl.textContent = `Resume ${prog.pdf.fileName || 'Master Notes'} — Page ${prog.pdf.page || 1}`;
+        subEl.textContent = prog.pdf.numPages ? `Left off at page ${prog.pdf.page || 1} of ${prog.pdf.numPages}.` : 'Pick up on the exact page you were reading.';
+        btnEl.textContent = `Open Page ${prog.pdf.page || 1} →`;
+        banner.classList.remove('hidden');
+      } else if (prog.cw && Array.isArray(prog.cw.questions) && prog.cw.questions.length > 0) {
+        const done = Object.keys(prog.cw.answerMap || {}).length;
+        titleEl.textContent = `Resume ${prog.cw.chapterName || 'Chapter Test'} (Set #${prog.cw.batchNumber || 1})`;
+        subEl.textContent = `Question ${(prog.cw.currentIdx || 0) + 1} of ${prog.cw.questions.length} • ${done} answered • Score ${prog.cw.score || 0}`;
+        btnEl.textContent = 'Continue Test →';
+        banner.classList.remove('hidden');
+      } else if (prog.comp && Array.isArray(prog.comp.questions) && prog.comp.questions.length > 0) {
+        const done = Object.keys(prog.comp.answerMap || {}).length;
+        titleEl.textContent = `Resume ${prog.comp.subject || 'Comprehensive'} — Round ${prog.comp.roundNum || 1}`;
+        subEl.textContent = `Question ${(prog.comp.currentIdx || 0) + 1} of ${prog.comp.questions.length} • ${done} answered`;
+        btnEl.textContent = 'Continue Round →';
+        banner.classList.remove('hidden');
+      } else if (prog.pdf && prog.pdf.chapterKey && prog.pdf.page > 1) {
+        titleEl.textContent = `Resume ${prog.pdf.fileName || 'Master Notes'} — Page ${prog.pdf.page}`;
+        subEl.textContent = 'Open right back to your last page.';
+        btnEl.textContent = `Open Page ${prog.pdf.page} →`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function dismissResumeBanner_() {
+      document.getElementById('resumeBanner')?.classList.add('hidden');
+    }
+
+    async function resumeSavedProgress_(btn) {
+      if (!savedProgressData) return;
+      if (savedProgressData.pdf && savedProgressData.pdf.chapterKey && (savedProgressData.pdf.isOpen || (!savedProgressData.cw && !savedProgressData.comp))) {
+        await openMasterNotesAtPage_(savedProgressData.pdf.chapterKey, savedProgressData.pdf.page || 1, btn);
+        return;
+      }
+      await applySavedProgress_(savedProgressData, { autoOpenQuiz: true, forceOpen: true });
+    }
+
+    function restoreCwQuizFromProgress_(cw) {
+      if (!cw || !Array.isArray(cw.questions) || !cw.questions.length) return false;
+      currentCwQuestions = cw.questions;
+      currentCwMeta = {
+        subject: cw.subject || '',
+        chapterKey: cw.chapterKey || '',
+        chapterName: cw.chapterName || 'Chapter Test',
+        batchNumber: cw.batchNumber || 1
+      };
+      cwAnswerMap = { ...(cw.answerMap || {}) };
+      cwChosenMap = { ...(cw.chosenMap || {}) };
+      cwScore = Number(cw.score || 0);
+      cwCurrentIdx = Math.max(0, Math.min(currentCwQuestions.length - 1, Number(cw.currentIdx || 0)));
+
+      document.getElementById('cwTestHeading').innerHTML = `${currentCwMeta.chapterName} (Set #${currentCwMeta.batchNumber}) <span class="ai-prepared-tag">✨ Resumed</span>`;
+      document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${currentCwQuestions.length}`;
+      document.getElementById('cwMcqWrap').classList.remove('hidden');
+
+      const listEl = document.getElementById('cwQuestionsList');
+      listEl.innerHTML = currentCwQuestions.map((q, idx) => `
+        <div class="q-card ${idx === cwCurrentIdx ? 'ai-reveal' : 'hidden'}" id="cwq-${idx}">
+          <div class="q-header"><strong>Q${idx + 1} of ${currentCwQuestions.length}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
+          <div class="q-text">${q.q}</div>
+          ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerCw(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
+          <div class="ai-guru-box hidden" id="cwexp-${idx}"><strong>AI Guru:</strong> ${q.aiGuruExplanation || ''}${q.examTip ? `<div style="margin-top:6px;"><em>💡 Exam Tip:</em> ${q.examTip}</div>` : ''}</div>
+        </div>`).join('');
+
+      Object.keys(cwAnswerMap).forEach(k => {
+        const idx = Number(k);
+        const q = currentCwQuestions[idx];
+        const card = document.getElementById('cwq-' + idx);
+        if (!card || !q) return;
+        card.dataset.answered = '1';
+        const btns = card.querySelectorAll('.opt-btn');
+        btns[q.correctIndex]?.classList.add('correct');
+        const chosen = cwChosenMap[idx];
+        if (typeof chosen === 'number' && chosen !== q.correctIndex) btns[chosen]?.classList.add('wrong');
+        const expEl = document.getElementById('cwexp-' + idx);
+        if (expEl) expEl.classList.remove('hidden');
+      });
+
+      renderMath(listEl);
+      renderCwNavigator_();
+      return true;
+    }
+
+    function restoreCompRoundFromProgress_(comp) {
+      if (!comp || !Array.isArray(comp.questions) || !comp.questions.length) return false;
+      currentCompQuestions = comp.questions;
+      currentCompMeta = { subject: comp.subject || '', roundNum: Number(comp.roundNum || 1) };
+      compAnswerMap = { ...(comp.answerMap || {}) };
+      compChosenMap = { ...(comp.chosenMap || {}) };
+      compAiMap = { ...(comp.aiMap || {}) };
+      compCurrentIdx = Math.max(0, Math.min(currentCompQuestions.length - 1, Number(comp.currentIdx || 0)));
+
+      const subjSel = document.getElementById('compSubject');
+      if (subjSel && currentCompMeta.subject) subjSel.value = currentCompMeta.subject;
+      document.getElementById('compHeading').innerHTML = `${currentCompMeta.subject} — Round ${currentCompMeta.roundNum} (${currentCompQuestions.length} Qs) <span class="ai-prepared-tag">Resumed</span>`;
+      document.querySelectorAll('#compRoundBar button[data-round]').forEach(rb => {
+        rb.classList.toggle('is-in-use', Number(rb.dataset.round) === Number(currentCompMeta.roundNum));
+      });
+      document.getElementById('compQuestionsWrap').classList.remove('hidden');
+
+      const listEl = document.getElementById('compQuestionsList');
+      listEl.innerHTML = currentCompQuestions.map((q, idx) => `
+        <div class="q-card ${idx === compCurrentIdx ? 'ai-reveal' : 'hidden'}" id="compq-${idx}">
+          <div class="q-header"><strong>Q${idx + 1} of ${currentCompQuestions.length}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
+          <div class="q-text">${q.q}</div>
+          ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerComp(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
+          <button class="btn btn-outline btn-sm no-print" style="margin-top:6px;" onclick="askCompAiGuru(${idx},this)">✨ Ask AI Guru Explanation</button>
+          <div class="ai-guru-box hidden" id="compexp-${idx}"></div>
+        </div>`).join('');
+
+      Object.keys(compAnswerMap).forEach(k => {
+        const idx = Number(k);
+        const q = currentCompQuestions[idx];
+        const card = document.getElementById('compq-' + idx);
+        if (!card || !q) return;
+        card.dataset.answered = '1';
+        const btns = card.querySelectorAll('.opt-btn');
+        btns[q.correctIndex]?.classList.add('correct');
+        const chosen = compChosenMap[idx];
+        if (typeof chosen === 'number' && chosen !== q.correctIndex) btns[chosen]?.classList.add('wrong');
+      });
+
+      Object.keys(compAiMap).forEach(k => {
+        const idx = Number(k);
+        const exp = compAiMap[idx];
+        const box = document.getElementById('compexp-' + idx);
+        if (!box || !exp) return;
+        box.innerHTML = `
+          <div class="ai-section-reveal"><strong>✨ AI Guru:</strong> ${exp.summary || ''}</div>
+          ${exp.optionBreakdown ? `<div class="ai-section-reveal" style="margin-top:7px;">${exp.optionBreakdown}</div>` : ''}
+          ${exp.examTip ? `<div class="ai-section-reveal" style="margin-top:7px;"><em>Exam Tip:</em> ${exp.examTip}</div>` : ''}`;
+        box.classList.remove('hidden');
+      });
+
+      renderMath(listEl);
+      renderCompNavigator_();
+      return true;
+    }
+
+    async function applySavedProgress_(prog, opts) {
+      if (!prog) { renderResumeBanner_(null); return; }
+      renderResumeBanner_(prog);
+      const o = opts || {};
+      isRestoringProgress = true;
+      try {
+        if (prog.chapter && prog.chapter.chapterKey && chaptersData.length === 0 && (prog.view === 'chapterView' || o.forceOpen)) {
+          try {
+            const chRes = await apiCall('getChapters');
+            chaptersData = chRes.chapters || [];
+            const subjects = [...new Set(chaptersData.map(c => c.subject))];
+            const cwSubj = document.getElementById('cwSubject');
+            if (cwSubj) {
+              cwSubj.innerHTML = subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+              if (prog.chapter.subject && subjects.includes(prog.chapter.subject)) cwSubj.value = prog.chapter.subject;
+              populateChapters();
+              const cwCh = document.getElementById('cwChapter');
+              if (cwCh && prog.chapter.chapterKey) cwCh.value = prog.chapter.chapterKey;
+            }
+          } catch (e) {}
+        }
+
+        if (prog.pdf && prog.pdf.chapterKey) {
+          lastPdfMeta = { chapterKey: prog.pdf.chapterKey, fileName: prog.pdf.fileName || 'Master Notes', page: prog.pdf.page || 1, numPages: prog.pdf.numPages || 0 };
+        }
+
+        if (o.autoOpenQuiz) {
+          if ((prog.view === 'chapterView' || o.forceOpen) && prog.cw && Array.isArray(prog.cw.questions) && prog.cw.questions.length > 0) {
+            restoreCwQuizFromProgress_(prog.cw);
+            showView('chapterView');
+          } else if ((prog.view === 'compView' || o.forceOpen) && prog.comp && Array.isArray(prog.comp.questions) && prog.comp.questions.length > 0) {
+            restoreCompRoundFromProgress_(prog.comp);
+            showView('compView');
+          } else if (prog.view === 'chapterView' && prog.chapter && prog.chapter.chapterKey && chaptersData.length > 0) {
+            showView('chapterView');
+          }
+        }
+      } finally {
+        isRestoringProgress = false;
+      }
+    }
+
+    function wipeDeviceData_() {
+      clearTimeout(progressSaveTimer); progressSaveTimer = null;
+      clearTimeout(strikeRetryTimer); strikeRetryTimer = null;
+      clearTimeout(pdfWatermarkTimer); pdfWatermarkTimer = null;
+      clearTimeout(pdfToastTimer); pdfToastTimer = null;
+      clearTimeout(pdfShieldTimeout); pdfShieldTimeout = null;
+      clearInterval(pdfFocusWatchTimer); pdfFocusWatchTimer = null;
+
+      // Fully destroy and blank E-book reader & canvas pixels
       if (isReaderOpen()) closePdfReader();
+      cleanupPdfReader_();
+      const scOv = document.getElementById('pdfScrambleOverlay'); if (scOv) scOv.innerHTML = '';
+      const wmEl = document.getElementById('pdfLiveWatermark'); if (wmEl) wmEl.textContent = '';
+      const pTitle = document.getElementById('pdfTitle'); if (pTitle) pTitle.textContent = 'Master Notes';
+      const pSub = document.getElementById('pdfSubtitleText'); if (pSub) pSub.textContent = '';
+      const pInfo = document.getElementById('pdfPageInfo'); if (pInfo) pInfo.textContent = '/ 1';
+
       hideSuspendedLock_();
-      localStorage.removeItem('sd_token'); token = ''; profile = null; chaptersData = [];
-      ['planBadge', 'viewPlanBtn', 'logoutBtn', 'topQuotaStrip', 'desktopNav', 'mobileBottomNav'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      closePlansModal();
+
+      // Clear all in-memory student state
+      token = ''; profile = null; chaptersData = [];
+      currentCwQuestions = []; currentCwMeta = { subject: '', chapterKey: '', chapterName: '', batchNumber: 0 };
+      cwCurrentIdx = 0; cwAnswerMap = {}; cwChosenMap = {}; cwScore = 0;
+      currentCompQuestions = []; currentCompMeta = { subject: '', roundNum: 0 };
+      compCurrentIdx = 0; compAnswerMap = {}; compChosenMap = {}; compAiMap = {};
+      currentChapterKey = ''; currentPdfFileName = ''; pdfPageNum = 1; pdfZoom = 1.0;
+      lastPdfMeta = { chapterKey: '', fileName: '', page: 1, numPages: 0 };
+      savedProgressData = null;
+
+      // Clear all rendered DOM study content
+      ['cwQuestionsList', 'cwPaletteGrid', 'compQuestionsList', 'compPaletteGrid', 'notesBody', 'cwSubject', 'cwChapter'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.innerHTML = '';
+      });
+      ['cwMcqWrap', 'compQuestionsWrap', 'todaysNotesWrap', 'resumeBanner', 'planBadge', 'viewPlanBtn', 'logoutBtn', 'topQuotaStrip', 'desktopNav', 'mobileBottomNav'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      const cwSc = document.getElementById('cwScore'); if (cwSc) cwSc.textContent = 'Score: 0 / 0';
+      const authPw = document.getElementById('authPassword'); if (authPw) authPw.value = '';
+
+      // Clear ALL student localStorage/sessionStorage keys (keep UI theme prefs + anti-screenshot strike lock)
+      const keepKeys = new Set(['sd_palette', 'sd_theme', 'sd_reader_mode']);
+      try {
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const k = localStorage.key(i);
+          if (!k) continue;
+          if (k === 'sd_token' || (k.startsWith('sd_') && !keepKeys.has(k) && !k.startsWith('sd_local_sec_'))) {
+            localStorage.removeItem(k);
+          }
+        }
+      } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+
+      // Remove any non-shell dynamic browser caches
+      if ('caches' in window) {
+        caches.keys().then(keys => {
+          keys.forEach(k => {
+            if (!k.startsWith('samutkarsh-digital-')) caches.delete(k).catch(() => {});
+          });
+        }).catch(() => {});
+      }
+
+      try {
+        if (window.location.search) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {}
+
       showView('authView');
+    }
+
+    function handleSessionReplaced_(msg) {
+      if (sessionKickedOut && !token) return;
+      sessionKickedOut = true;
+      wipeDeviceData_();
+      const alertEl = document.getElementById('sessionAlert');
+      if (alertEl) {
+        alertEl.textContent = msg || 'You were logged out and all data on this device was cleared because your account was signed in on another device. Only 1 device is allowed at a time.';
+        alertEl.classList.remove('hidden');
+      }
+      showToast('Signed out & cleared: account active on another device.');
+    }
+
+    async function applyLiveProfileUpdate_(nextProfile) {
+      if (!nextProfile) return;
+      const prevPlan = profile ? profile.plan : '';
+      profile = nextProfile;
+      lastStateVersion = Number(profile.stateVersion || 0);
+
+      updateHeaderAndUsage();
+      if (prevPlan && prevPlan !== profile.plan) {
+        chaptersData = [];
+      }
+
+      if (isReaderOpen()) {
+        currentPdfAllowDownload = !!(profile.plan === 'PRO' && profile.allowPdfDownload);
+        updateDownloadButtonUI_();
+      }
+
+      // Immediately enforce suspension lock or silent revoke unlock
+      if (profile.suspended) {
+        saveLocalStrike_({
+          strikeCount: Number(profile.strikeCount || STRIKE_LIMIT),
+          suspendedUntil: profile.suspendedUntil,
+          lastStrikeReason: profile.lastStrikeReason || 'Suspended by admin',
+          pendingSync: false
+        });
+        showSuspendedLock_(profile);
+        return;
+      }
+
+      const suspOverlayOpen = !document.getElementById('suspendedOverlay')?.classList.contains('hidden');
+      if (Number(profile.strikeCount || 0) === 0) {
+        clearLocalStrike_();
+        if (suspOverlayOpen) {
+          hideSuspendedLock_();
+          updateHeaderAndUsage();
+          showView('homeView');
+        }
+      }
+
+      // If reader is open and student was downgraded to FREE on a paid chapter, close reader quietly and show Plans
+      if (isReaderOpen() && profile.plan === 'FREE' && currentChapterKey && prevPlan !== 'FREE') {
+        const idxByKey = chaptersData.findIndex(c => c.chapterKey === currentChapterKey);
+        if (idxByKey === -1) {
+          closePdfReader();
+          openPlansModal();
+        }
+      }
+    }
+
+    async function verifySingleDeviceSession_(force) {
+      if (!token || sessionKickedOut) return;
+      if (!force && Date.now() - lastSessionCheckMs < 4000) return;
+      lastSessionCheckMs = Date.now();
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'checkSession', token, payload: {} })
+        });
+        const data = await res.json();
+        if (!data.ok && (data.sessionReplaced || data.accountDeleted || /session expired/i.test(String(data.error || '')))) {
+          handleSessionReplaced_(data.error);
+          return;
+        }
+        if (data.ok && typeof data.stateVersion === 'number' && data.stateVersion !== lastStateVersion && !liveSyncInFlight) {
+          liveSyncInFlight = true;
+          try {
+            const pRes = await fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'getProfile', token, payload: {} })
+            });
+            const pData = await pRes.json();
+            if (!pData.ok) {
+              if (pData.sessionReplaced || pData.accountDeleted || /session expired/i.test(String(pData.error || ''))) {
+                handleSessionReplaced_(pData.error);
+              }
+              return;
+            }
+            if (pData.profile) await applyLiveProfileUpdate_(pData.profile);
+          } catch (e) {} finally {
+            liveSyncInFlight = false;
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function logout(skipServer) {
+      const prevToken = token;
+      if (!skipServer && prevToken && !sessionKickedOut) {
+        try {
+          const snap = buildProgressSnapshot_(false);
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tId = ctrl ? setTimeout(() => ctrl.abort(), 1500) : null;
+          await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'saveProgress', token: prevToken, payload: { progress: snap } }),
+            signal: ctrl ? ctrl.signal : undefined
+          }).catch(() => {});
+          if (tId) clearTimeout(tId);
+        } catch (e) {}
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'logout', token: prevToken, payload: {} }),
+          keepalive: true
+        }).catch(() => {});
+      }
+      if (!skipServer) {
+        document.getElementById('sessionAlert')?.classList.add('hidden');
+        sessionKickedOut = false;
+      }
+      wipeDeviceData_();
     }
 
     async function openChapterWise(btn) {
@@ -2473,8 +2978,7 @@
       }
     }
 
-    async function openMasterNotes(btn) {
-      const chapterKey = document.getElementById('cwChapter').value;
+    async function openMasterNotesAtPage_(chapterKey, targetPage, btn) {
       if (!chapterKey) return showToast('Select a chapter first.');
 
       await runLockedAction_(
@@ -2523,10 +3027,13 @@
 
             if (pdfDoc) { try { await pdfDoc.destroy(); } catch (e) {} }
             pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
-            pdfPageNum = 1;
+            const startPage = Math.max(1, Math.min(pdfDoc.numPages, Number(targetPage || 1)));
+            pdfPageNum = startPage;
+            lastPdfMeta = { chapterKey, fileName: currentPdfFileName, page: startPage, numPages: pdfDoc.numPages };
             const slider = document.getElementById('pdfPageSlider');
-            if (slider) { slider.max = String(pdfDoc.numPages); slider.value = '1'; }
-            await renderPdfPage(1);
+            if (slider) { slider.max = String(pdfDoc.numPages); slider.value = String(startPage); }
+            await renderPdfPage(startPage);
+            scheduleProgressSave_(false, true);
           } catch (e) {
             if (isReaderOpen()) closePdfReader();
             showToast(e.message);
@@ -2535,6 +3042,11 @@
           }
         }
       );
+    }
+
+    async function openMasterNotes(btn) {
+      const chapterKey = document.getElementById('cwChapter').value;
+      return openMasterNotesAtPage_(chapterKey, 1, btn);
     }
 
     function setReaderMode(mode) {
@@ -2572,8 +3084,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v27`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v27`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v30`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v30`;
       }
     }
 
@@ -2680,8 +3192,12 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v27`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v27`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v30`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v30`;
+        }
+        if (currentChapterKey) {
+          lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
+          scheduleProgressSave_(false);
         }
         document.getElementById('pdfPrevBtn').disabled = num <= 1;
         document.getElementById('pdfNextBtn').disabled = num >= pdfDoc.numPages;
@@ -2964,8 +3480,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v27`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v27`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v30`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v30`;
       }
     }
 
@@ -3065,6 +3581,10 @@
         });
         const data = await res.json();
         if (!data.ok) {
+          if (data.sessionReplaced || /session expired/i.test(String(data.error || ''))) {
+            handleSessionReplaced_(data.error);
+            return;
+          }
           showToast(data.error || 'Account is still suspended. Contact admin on WhatsApp.');
           return;
         }
@@ -3474,6 +3994,7 @@
             cwScore = 0;
             cwCurrentIdx = 0;
             cwAnswerMap = {};
+            cwChosenMap = {};
             currentCwQuestions = res.questions || [];
             currentCwMeta = { subject: subj, chapterKey, chapterName, batchNumber: res.batchNumber || 1 };
             document.getElementById('cwTestHeading').innerHTML = `${chapterName} (Set #${res.batchNumber}) <span class="ai-prepared-tag">✨ AI Guru Set</span>`;
@@ -3489,6 +4010,7 @@
               </div>`).join('');
             renderMath(listEl);
             renderCwNavigator_();
+            scheduleProgressSave_(true, true);
             document.getElementById('cwMcqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (e) { pacer.cancel(); showToast(e.message); }
         }
@@ -3540,6 +4062,7 @@
     function jumpCw(idx) {
       cwCurrentIdx = idx;
       renderCwNavigator_();
+      scheduleProgressSave_(false);
       document.getElementById('cwMcqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
@@ -3552,6 +4075,7 @@
       }
       cwCurrentIdx = Math.max(0, Math.min(total - 1, cwCurrentIdx + delta));
       renderCwNavigator_();
+      scheduleProgressSave_(false);
     }
 
     // ---------------- ZERO-TOKEN LOCAL SOLVED MCQ HISTORY & REPORT ----------------
@@ -3616,6 +4140,7 @@
       card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
       const isCorrect = chosen === correct;
       cwAnswerMap[qIdx] = isCorrect ? 'right' : 'wrong';
+      cwChosenMap[qIdx] = chosen;
       if (isCorrect) cwScore++; else btnEl.classList.add('wrong');
       document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${currentCwQuestions.length || document.querySelectorAll('#cwQuestionsList .q-card').length}`;
       const expEl = document.getElementById('cwexp-' + qIdx);
@@ -3623,6 +4148,7 @@
       expEl.classList.add('ai-reveal');
       renderMath(expEl);
       renderCwNavigator_();
+      scheduleProgressSave_(false, true);
 
       const q = currentCwQuestions[qIdx];
       if (q) {
@@ -4035,6 +4561,8 @@
             currentCompMeta = { subject, roundNum };
             compCurrentIdx = 0;
             compAnswerMap = {};
+            compChosenMap = {};
+            compAiMap = {};
             document.getElementById('compHeading').innerHTML = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Qs) <span class="ai-prepared-tag">Ready</span>`;
             document.querySelectorAll('#compRoundBar button[data-round]').forEach(rb => {
               rb.classList.toggle('is-in-use', Number(rb.dataset.round) === Number(roundNum));
@@ -4051,6 +4579,7 @@
               </div>`).join('');
             renderMath(listEl);
             renderCompNavigator_();
+            scheduleProgressSave_(true, true);
             document.getElementById('compQuestionsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (e) { pacer.cancel(); showToast(e.message); }
           finally { setGroupDisabled_('#compRoundBar button, #compSubject', false); }
@@ -4111,6 +4640,7 @@
       }
       compCurrentIdx = Math.max(0, Math.min(total - 1, compCurrentIdx + delta));
       renderCompNavigator_();
+      scheduleProgressSave_(false);
     }
 
     function answerComp(qIdx, chosen, correct, btnEl) {
@@ -4118,8 +4648,10 @@
       card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
       const isCorrect = chosen === correct;
       compAnswerMap[qIdx] = isCorrect ? 'right' : 'wrong';
+      compChosenMap[qIdx] = chosen;
       if (!isCorrect) btnEl.classList.add('wrong');
       renderCompNavigator_();
+      scheduleProgressSave_(false, true);
 
       const q = currentCompQuestions[qIdx];
       if (q) {
@@ -4182,6 +4714,8 @@
           ${exp.optionBreakdown ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:160ms;">${exp.optionBreakdown}</div>` : ''}
           ${exp.examTip ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:320ms;"><em>Exam Tip:</em> ${exp.examTip}</div>` : ''}`;
         updateCompAttemptExplanation_(q, exp);
+        compAiMap[idx] = exp;
+        scheduleProgressSave_(false);
         renderMath(box); btn.classList.add('hidden');
       } catch (e) {
         pacer.cancel();
@@ -4262,6 +4796,22 @@
       );
     }
 
+    window.addEventListener('focus', () => verifySingleDeviceSession_(true));
+    window.addEventListener('online', () => verifySingleDeviceSession_(true));
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        verifySingleDeviceSession_(true);
+      } else if (token && profile && !sessionKickedOut) {
+        flushProgressNow_(false, true);
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      if (token && profile && !sessionKickedOut) flushProgressNow_(false, true);
+    });
+    setInterval(() => {
+      if (!document.hidden && token && !sessionKickedOut) verifySingleDeviceSession_(true);
+    }, 5000);
+
     window.addEventListener('load', async () => {
       initPdfReaderEvents_();
       setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1200);
@@ -4273,7 +4823,13 @@
           cfOrderId ? 'Activating your plan — please wait.' : 'Syncing your study progress.'
         );
         try {
-          const res = await apiCall('getProfile'); profile = res.profile; updateHeaderAndUsage();
+          const res = await apiCall('getProfile');
+          profile = res.profile;
+          lastStateVersion = Number((profile && profile.stateVersion) || 0);
+          savedProgressData = res.progress || null;
+          lastSessionCheckMs = Date.now();
+          sessionKickedOut = false;
+          updateHeaderAndUsage();
           const effSusp = getEffectiveSuspension_();
           if (effSusp.suspended) {
             showSuspendedLock_(effSusp);
@@ -4284,9 +4840,11 @@
               window.history.replaceState({}, document.title, window.location.pathname);
               chaptersData = [];
               showToast(vRes.activated ? `${vRes.activated} activated!` : 'Subscription active!');
+            } else {
+              await applySavedProgress_(savedProgressData, { autoOpenQuiz: true });
             }
           }
-        } catch (e) { logout(); }
+        } catch (e) { if (token) logout(true); }
         finally { hideGlobalLoader_(); }
       } else { showView('authView'); }
     });

@@ -2572,8 +2572,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v24`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v24`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v25`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v25`;
       }
     }
 
@@ -2680,8 +2680,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v24`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v24`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v25`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v25`;
         }
         document.getElementById('pdfPrevBtn').disabled = num <= 1;
         document.getElementById('pdfNextBtn').disabled = num >= pdfDoc.numPages;
@@ -2872,7 +2872,8 @@
       const loc = readLocalStrike_();
       const locSusp = !!(loc.suspendedUntil && new Date(loc.suspendedUntil).getTime() > Date.now());
       const recentLocalStrike = (Date.now() - lastStrikeTriggerMs) < 8000;
-      if (hasServerSuspField && !profile.suspended && Number(profile.strikeCount || 0) === 0 && !recentLocalStrike) {
+      const canTrustServerClear = hasServerSuspField && !profile.suspended && Number(profile.strikeCount || 0) === 0 && !loc.pendingSync && !recentLocalStrike;
+      if (canTrustServerClear) {
         if (locSusp || Number(loc.strikeCount || 0) > 0) clearLocalStrike_();
         return {
           suspended: false,
@@ -2961,8 +2962,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v24`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v24`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v25`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v25`;
       }
     }
 
@@ -3053,6 +3054,34 @@
       if (!token) return;
       const restore = btn ? setBtnBusy_(btn, 'Checking...') : () => {};
       try {
+        const locBefore = readLocalStrike_();
+        const locSuspActive = !!(locBefore.suspendedUntil && new Date(locBefore.suspendedUntil).getTime() > Date.now());
+
+        // If a local strike failed to sync to the backend earlier, try syncing it now before checking status.
+        if (locBefore.pendingSync && locSuspActive) {
+          try {
+            const syncRes = await fetch(API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'reportScreenshotStrike',
+                token,
+                payload: { reason: locBefore.lastStrikeReason || 'Repeated screenshot attempt' }
+              })
+            });
+            const syncData = await syncRes.json();
+            if (syncData.ok && syncData.profile && Object.prototype.hasOwnProperty.call(syncData.profile, 'suspended')) {
+              profile = syncData.profile;
+              saveLocalStrike_({
+                strikeCount: Number(profile.strikeCount || locBefore.strikeCount || STRIKE_LIMIT),
+                suspendedUntil: profile.suspended ? profile.suspendedUntil : locBefore.suspendedUntil,
+                lastStrikeReason: profile.lastStrikeReason || locBefore.lastStrikeReason || '',
+                pendingSync: !profile.suspended
+              });
+            }
+          } catch (e) {}
+        }
+
         const res = await fetch(API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -3060,23 +3089,51 @@
         });
         const data = await res.json();
         if (!data.ok) {
-          showToast(data.error || 'Could not check status.');
+          showToast(data.error || 'Account is still suspended. Contact admin on WhatsApp.');
           return;
         }
         profile = data.profile;
+        const hasServerSuspField = !!(profile && Object.prototype.hasOwnProperty.call(profile, 'suspended'));
+        const locNow = readLocalStrike_();
+        const stillLocalLocked = !!(locNow.suspendedUntil && new Date(locNow.suspendedUntil).getTime() > Date.now());
+
         if (profile.suspended) {
+          saveLocalStrike_({
+            strikeCount: Number(profile.strikeCount || STRIKE_LIMIT),
+            suspendedUntil: profile.suspendedUntil,
+            lastStrikeReason: profile.lastStrikeReason || '',
+            pendingSync: false
+          });
           showSuspendedLock_(profile);
           showToast('Account is still suspended. Contact admin on WhatsApp.');
-        } else {
-          profile._serverRevoked = true;
+          return;
+        }
+
+        // Never auto-revoke if the backend doesn't yet carry the suspension field OR local strike hasn't synced.
+        if (stillLocalLocked && (!hasServerSuspField || locNow.pendingSync)) {
+          showSuspendedLock_({
+            suspended: true,
+            strikeCount: Number(locNow.strikeCount || STRIKE_LIMIT),
+            suspendedUntil: locNow.suspendedUntil,
+            lastStrikeReason: locNow.lastStrikeReason || 'Repeated screenshot attempt',
+            adminWhatsapp: (profile && profile.adminWhatsapp) || ADMIN_WHATSAPP
+          });
+          showToast('Account is still suspended. Contact admin on WhatsApp.');
+          return;
+        }
+
+        // Only unlock when server explicitly confirms suspended === false AND strikeCount === 0.
+        if (hasServerSuspField && !profile.suspended && Number(profile.strikeCount || 0) === 0) {
           clearLocalStrike_();
           hideSuspendedLock_();
           updateHeaderAndUsage();
           showView('homeView');
           showToast('Your suspension has been revoked! Welcome back.');
+        } else {
+          showToast('Account is still suspended. Contact admin on WhatsApp.');
         }
       } catch (e) {
-        showToast('Network error while checking status.');
+        showToast('Network error — account remains locked.');
       } finally {
         restore();
       }
@@ -3096,7 +3153,8 @@
       saveLocalStrike_({
         strikeCount: optimisticStrikes,
         suspendedUntil: optUntil,
-        lastStrikeReason: reason
+        lastStrikeReason: reason,
+        pendingSync: true
       });
 
       if (optimisticSuspend) {
@@ -3124,19 +3182,20 @@
           body: JSON.stringify({ action: 'reportScreenshotStrike', token, payload: { reason } })
         });
         const data = await res.json();
-        if (data.ok && data.profile) {
+        if (data.ok && data.profile && Object.prototype.hasOwnProperty.call(data.profile, 'suspended')) {
           profile = data.profile;
           saveLocalStrike_({
-            strikeCount: Number(profile.strikeCount || 0),
-            suspendedUntil: profile.suspendedUntil || '',
-            lastStrikeReason: profile.lastStrikeReason || reason
+            strikeCount: Math.max(optimisticStrikes, Number(profile.strikeCount || 0)),
+            suspendedUntil: profile.suspended ? profile.suspendedUntil : optUntil,
+            lastStrikeReason: profile.lastStrikeReason || reason,
+            pendingSync: optimisticSuspend && !profile.suspended
           });
           if (profile.suspended) {
             showSuspendedLock_(profile);
           }
         }
       } catch (e) {
-        // Silent fallback — local state still protects immediately
+        // Keep pendingSync: true so Check Status cannot auto-unlock
       }
     }
 

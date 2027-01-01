@@ -1004,6 +1004,167 @@
       height: 24px;
       border-bottom: 1px dashed rgba(148, 163, 184, 0.45);
     }
+    /* ---------------- LIVE TOP QUOTA STRIP ---------------- */
+    #topQuotaStrip {
+      max-width: 960px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+    .quota-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 720px) { .quota-strip-grid { grid-template-columns: repeat(2, 1fr); } }
+    .quota-chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .quota-chip.clickable { cursor: pointer; transition: border-color 0.14s ease; }
+    .quota-chip.clickable:hover { border-color: var(--primary); }
+    .quota-chip-lbl {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quota-chip-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .quota-chip-val.ok { color: var(--success); }
+    .quota-chip-val.warn { color: var(--warn); }
+    .quota-chip-val.low { color: var(--danger); }
+    .quota-chip-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------------- SINGLE-QUESTION FOCUS VIEW & PALETTE ---------------- */
+    .quiz-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .quiz-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+      margin-top: 8px;
+      width: 100%;
+    }
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #a855f7);
+      transition: width 0.28s ease;
+    }
+    .quiz-nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 14px;
+      flex-wrap: wrap;
+    }
+    .quiz-nav-bar .btn { min-width: 132px; }
+    .q-palette-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .q-palette-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .q-palette-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .q-legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+      border: 1px solid var(--border);
+    }
+    .q-legend-dot.cur { background: rgba(56, 189, 248, 0.35); border-color: var(--primary); }
+    .q-legend-dot.right { background: rgba(34, 197, 94, 0.45); border-color: var(--success); }
+    .q-legend-dot.wrong { background: rgba(239, 68, 68, 0.45); border-color: var(--danger); }
+    .q-palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+      gap: 6px;
+    }
+    .pal-btn {
+      font-family: 'JetBrains Mono', monospace;
+      height: 36px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .pal-btn:hover { border-color: var(--primary); }
+    .pal-btn.pal-right {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: var(--success);
+    }
+    .pal-btn.pal-wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .pal-btn.pal-current {
+      box-shadow: 0 0 0 2px var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+
     .report-print-footer {
       display: none;
       margin-top: 16px;
@@ -1099,6 +1260,31 @@
       <button id="logoutBtn" class="btn btn-outline btn-sm hidden" onclick="logout()">Logout</button>
     </div>
   </header>
+
+  <div id="topQuotaStrip" class="hidden no-print" aria-label="Remaining limits">
+    <div class="quota-strip-grid">
+      <div class="quota-chip" id="qcTests">
+        <span class="quota-chip-lbl">35-Q Tests Today</span>
+        <span class="quota-chip-val" id="qcTestsVal">—</span>
+        <span class="quota-chip-sub" id="qcTestsSub">—</span>
+      </div>
+      <div class="quota-chip clickable" id="qcRefuel" onclick="openPlansModal()" title="View plans & extra 35-Q packs">
+        <span class="quota-chip-lbl">Extra 35-Q Refuel</span>
+        <span class="quota-chip-val" id="qcRefuelVal">—</span>
+        <span class="quota-chip-sub" id="qcRefuelSub">—</span>
+      </div>
+      <div class="quota-chip clickable" id="qcAi" onclick="openPlansModal()" title="AI Guru explanation quota">
+        <span class="quota-chip-lbl">AI Guru Answers</span>
+        <span class="quota-chip-val" id="qcAiVal">—</span>
+        <span class="quota-chip-sub" id="qcAiSub">—</span>
+      </div>
+      <div class="quota-chip clickable" id="qcPdf" onclick="openPlansModal()" title="Notes & Master Notes PDF status">
+        <span class="quota-chip-lbl">Notes &amp; PDFs</span>
+        <span class="quota-chip-val" id="qcPdfVal">—</span>
+        <span class="quota-chip-sub" id="qcPdfSub">—</span>
+      </div>
+    </div>
+  </div>
 
   <div class="container">
 
@@ -1196,11 +1382,35 @@
         <div class="report-print-footer">Samutkarsh Digital (Hari's Edutech) • Personal Solved MCQ Revision Report • SSC 2027</div>
       </div>
       <div id="cwMcqWrap" class="hidden">
-        <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <div><strong id="cwTestHeading">Chapter Test</strong><span id="cwScore" class="badge" style="margin-left:8px;">Score: 0 / 35</span></div>
-          <button id="btnRegenTest" class="btn btn-primary btn-sm" onclick="startChapterTest(true, this)">🔄 Generate 35 Fresh Questions</button>
+        <div class="card no-print">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div><strong id="cwTestHeading">Chapter Test</strong><span id="cwScore" class="badge" style="margin-left:8px;">Score: 0 / 35</span></div>
+            <button id="btnRegenTest" class="btn btn-primary btn-sm" onclick="startChapterTest(true, this)">🔄 Generate 35 Fresh Questions</button>
+          </div>
+          <div class="quiz-progress-head" style="margin-top:10px; margin-bottom:0;">
+            <span id="cwQPosLabel">Question 1 of 35</span>
+            <span id="cwAnsweredLabel" style="color:var(--muted);">Answered: 0 / 35</span>
+          </div>
+          <div class="quiz-progress-track"><div class="quiz-progress-fill" id="cwProgressFill"></div></div>
         </div>
         <div id="cwQuestionsList"></div>
+        <div class="quiz-nav-bar no-print">
+          <button type="button" id="cwPrevBtn" class="btn btn-outline" onclick="navigateCw(-1)">← Previous</button>
+          <span id="cwNavCounter" style="font-size:0.8rem; font-weight:700; color:var(--muted);">1 / 35</span>
+          <button type="button" id="cwNextBtn" class="btn btn-primary" onclick="navigateCw(1)">Next Question →</button>
+        </div>
+        <div class="q-palette-card no-print">
+          <div class="q-palette-head">
+            <span>Question Palette (tap to jump)</span>
+            <div class="q-palette-legend">
+              <span><span class="q-legend-dot cur"></span>Current</span>
+              <span><span class="q-legend-dot right"></span>Right</span>
+              <span><span class="q-legend-dot wrong"></span>Wrong</span>
+              <span><span class="q-legend-dot"></span>Left</span>
+            </div>
+          </div>
+          <div id="cwPaletteGrid" class="q-palette-grid"></div>
+        </div>
       </div>
     </div>
 
@@ -1227,14 +1437,38 @@
         </div>
       </div>
       <div id="compQuestionsWrap" class="hidden">
-        <div class="card no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <strong id="compHeading">Comprehensive Round</strong>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" onclick="openSolvedReportFromComp(this)">📝 My Mistakes Report</button>
-            <button class="btn btn-accent btn-sm" onclick="exportCompMockPdf()">📄 Generate Mock PDF (with PYQ Tags)</button>
+        <div class="card no-print">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong id="compHeading">Comprehensive Round</strong>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="openSolvedReportFromComp(this)">📝 My Mistakes Report</button>
+              <button class="btn btn-accent btn-sm" onclick="exportCompMockPdf()">📄 Generate Mock PDF (with PYQ Tags)</button>
+            </div>
           </div>
+          <div class="quiz-progress-head" style="margin-top:10px; margin-bottom:0;">
+            <span id="compQPosLabel">Question 1</span>
+            <span id="compAnsweredLabel" style="color:var(--muted);">Answered: 0</span>
+          </div>
+          <div class="quiz-progress-track"><div class="quiz-progress-fill" id="compProgressFill"></div></div>
         </div>
         <div id="compQuestionsList"></div>
+        <div class="quiz-nav-bar no-print">
+          <button type="button" id="compPrevBtn" class="btn btn-outline" onclick="navigateComp(-1)">← Previous</button>
+          <span id="compNavCounter" style="font-size:0.8rem; font-weight:700; color:var(--muted);">1 / 1</span>
+          <button type="button" id="compNextBtn" class="btn btn-primary" onclick="navigateComp(1)">Next Question →</button>
+        </div>
+        <div class="q-palette-card no-print">
+          <div class="q-palette-head">
+            <span>Question Palette (tap to jump)</span>
+            <div class="q-palette-legend">
+              <span><span class="q-legend-dot cur"></span>Current</span>
+              <span><span class="q-legend-dot right"></span>Right</span>
+              <span><span class="q-legend-dot wrong"></span>Wrong</span>
+              <span><span class="q-legend-dot"></span>Left</span>
+            </div>
+          </div>
+          <div id="compPaletteGrid" class="q-palette-grid"></div>
+        </div>
       </div>
     </div>
 
@@ -1378,7 +1612,9 @@
     let authMode = 'login', token = localStorage.getItem('sd_token') || '', profile = null;
     let chaptersData = [], selectedPlanCode = 'PLUS', cwScore = 0, deferredInstallPrompt = null;
     let currentCwQuestions = [], currentCwMeta = { subject: '', chapterKey: '', chapterName: '', batchNumber: 0 };
+    let cwCurrentIdx = 0, cwAnswerMap = {};
     let currentCompQuestions = [], currentCompMeta = { subject: '', roundNum: 0 };
+    let compCurrentIdx = 0, compAnswerMap = {};
     let activeReportScope = 'chapter';
 
     // ---------------- LOADING & DOUBLE-TAP PROTECTION STATE ----------------
@@ -1629,7 +1865,11 @@
       }
     }
 
-    function showView(id) { ['authView', 'homeView', 'chapterView', 'compView'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id)); }
+    function showView(id) {
+      ['authView', 'homeView', 'chapterView', 'compView'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+      const strip = document.getElementById('topQuotaStrip');
+      if (strip) strip.classList.toggle('hidden', id === 'authView' || !profile);
+    }
 
     function updateHeaderAndUsage() {
       if (!profile) return;
@@ -1637,13 +1877,81 @@
       ['planBadge', 'viewPlanBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.remove('hidden'));
       document.getElementById('welcomeUser').textContent = 'Welcome, ' + profile.name;
       document.getElementById('planShowcaseBanner').classList.toggle('hidden', !!profile.isSubscribed);
-      const u = profile.usage;
+      const u = profile.usage || {};
       const testsTxt = u.dailyMcqLimit === -1 ? 'Unlimited tests' : `${u.dailyMcqUsed}/${u.dailyMcqLimit} tests today`;
       const solvedCount = getSolvedHistory_().length;
-      const notesTxt = solvedCount > 0 ? `${solvedCount} solved MCQs tracked` : 'Today\'s Notes free';
+      const notesTxt = solvedCount > 0 ? `${solvedCount} solved MCQs tracked` : "Today's Notes free";
       const aiTxt = u.compAiLimit === -1 ? 'Full AI Guru' : `${u.compAiUsed}/${u.compAiLimit} AI Guru used`;
       document.getElementById('usageSummary').textContent = `${profile.planName}  •  ${testsTxt}  •  ${notesTxt}  •  ${aiTxt}`;
       if (profile.upiId) document.getElementById('upiIdDisplay').textContent = profile.upiId;
+
+      // Update always-visible top quota strip
+      const strip = document.getElementById('topQuotaStrip');
+      const authVisible = !document.getElementById('authView').classList.contains('hidden');
+      if (strip) strip.classList.toggle('hidden', authVisible);
+
+      const tVal = document.getElementById('qcTestsVal');
+      const tSub = document.getElementById('qcTestsSub');
+      const freshMax = Number(u.freshMcqDailyMax || 12);
+      const freshUsed = Number(u.freshMcqUsedToday || 0);
+      const freshLeft = Math.max(0, freshMax - freshUsed);
+      if (u.dailyMcqLimit === -1) {
+        tVal.textContent = 'Unlimited';
+        tVal.className = 'quota-chip-val ok';
+        tSub.textContent = `${freshLeft}/${freshMax} fresh AI sets left`;
+      } else {
+        const left = Math.max(0, Number(u.dailyMcqLimit || 0) - Number(u.dailyMcqUsed || 0));
+        tVal.textContent = `${left} / ${u.dailyMcqLimit} left`;
+        tVal.className = `quota-chip-val ${left === 0 ? 'low' : (left === 1 ? 'warn' : 'ok')}`;
+        tSub.textContent = `${u.dailyMcqUsed} used today • resets 12 AM`;
+      }
+
+      const rVal = document.getElementById('qcRefuelVal');
+      const rSub = document.getElementById('qcRefuelSub');
+      if (profile.plan === 'PRO') {
+        rVal.textContent = 'Included';
+        rVal.className = 'quota-chip-val ok';
+        rSub.textContent = `${freshLeft}/${freshMax} fresh extra 35-Q left`;
+      } else if (profile.hasRefuel) {
+        const days = Number(profile.refuelDaysLeft || 0);
+        rVal.textContent = days > 0 ? `${days}d active` : 'Active';
+        rVal.className = 'quota-chip-val ok';
+        rSub.textContent = `${freshLeft}/${freshMax} fresh 35-Q left today`;
+      } else {
+        rVal.textContent = 'Not active';
+        rVal.className = 'quota-chip-val';
+        rSub.textContent = 'Tap for 7d/30d extra 35-Qs';
+      }
+
+      const aVal = document.getElementById('qcAiVal');
+      const aSub = document.getElementById('qcAiSub');
+      const aiFreshMax = Number(u.freshAiDailyMax || 40);
+      const aiFreshUsed = Number(u.freshAiUsedToday || 0);
+      const aiFreshLeft = Math.max(0, aiFreshMax - aiFreshUsed);
+      if (u.compAiLimit === -1) {
+        aVal.textContent = `${aiFreshLeft}/${aiFreshMax} fresh`;
+        aVal.className = `quota-chip-val ${aiFreshLeft === 0 ? 'warn' : 'ok'}`;
+        aSub.textContent = profile.hasAiGuruAddon && profile.plan !== 'PRO' && profile.aiGuruAddonDaysLeft
+          ? `Add-On: ${profile.aiGuruAddonDaysLeft}d • Cached ∞`
+          : 'Cached answers: Unlimited';
+      } else {
+        const aiLeft = Math.max(0, Number(u.compAiLimit || 0) - Number(u.compAiUsed || 0));
+        aVal.textContent = `${aiLeft} / ${u.compAiLimit} left`;
+        aVal.className = `quota-chip-val ${aiLeft === 0 ? 'low' : (aiLeft <= 2 ? 'warn' : 'ok')}`;
+        aSub.textContent = `${u.compAiUsed} used total • ${profile.plan}`;
+      }
+
+      const pVal = document.getElementById('qcPdfVal');
+      const pSub = document.getElementById('qcPdfSub');
+      if (profile.allowPdfDownload) {
+        pVal.textContent = 'All 56 PDFs';
+        pVal.className = 'quota-chip-val ok';
+        pSub.textContent = 'Notes Report: Free & ∞';
+      } else {
+        pVal.textContent = 'View-Only';
+        pVal.className = 'quota-chip-val warn';
+        pSub.textContent = 'Notes Report: Free • PDF on Pro';
+      }
     }
 
     function toggleAuthMode() {
@@ -1685,7 +1993,7 @@
     function logout() {
       if (isReaderOpen()) closePdfReader();
       localStorage.removeItem('sd_token'); token = ''; profile = null; chaptersData = [];
-      ['planBadge', 'viewPlanBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['planBadge', 'viewPlanBtn', 'logoutBtn', 'topQuotaStrip'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
       showView('authView');
     }
 
@@ -2300,7 +2608,10 @@
           try {
             const res = await apiCall('getChapterMcqs', { subject: subj, chapterKey, chapterName, regenerate: isRegenerate });
             await pacer.finish();
+            if (res.profile) { profile = res.profile; updateHeaderAndUsage(); }
             cwScore = 0;
+            cwCurrentIdx = 0;
+            cwAnswerMap = {};
             currentCwQuestions = res.questions || [];
             currentCwMeta = { subject: subj, chapterKey, chapterName, batchNumber: res.batchNumber || 1 };
             document.getElementById('cwTestHeading').innerHTML = `${chapterName} (Set #${res.batchNumber}) <span class="ai-prepared-tag">✨ AI Guru Set</span>`;
@@ -2308,17 +2619,77 @@
             document.getElementById('cwMcqWrap').classList.remove('hidden');
             const listEl = document.getElementById('cwQuestionsList');
             listEl.innerHTML = currentCwQuestions.map((q, idx) => `
-              <div class="q-card ai-reveal" style="animation-delay:${Math.min(idx * 45, 420)}ms;" id="cwq-${idx}">
-                <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
+              <div class="q-card ${idx === 0 ? 'ai-reveal' : 'hidden'}" id="cwq-${idx}">
+                <div class="q-header"><strong>Q${idx + 1} of ${currentCwQuestions.length}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
                 <div class="q-text">${q.q}</div>
                 ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerCw(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
                 <div class="ai-guru-box hidden" id="cwexp-${idx}"><strong>AI Guru:</strong> ${q.aiGuruExplanation || ''}${q.examTip ? `<div style="margin-top:6px;"><em>💡 Exam Tip:</em> ${q.examTip}</div>` : ''}</div>
               </div>`).join('');
             renderMath(listEl);
+            renderCwNavigator_();
             document.getElementById('cwMcqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (e) { pacer.cancel(); showToast(e.message); }
         }
       );
+    }
+
+    function renderCwNavigator_() {
+      const total = currentCwQuestions.length;
+      if (!total) return;
+      cwCurrentIdx = Math.max(0, Math.min(total - 1, cwCurrentIdx));
+      currentCwQuestions.forEach((_, idx) => {
+        const el = document.getElementById('cwq-' + idx);
+        if (!el) return;
+        const isCur = idx === cwCurrentIdx;
+        el.classList.toggle('hidden', !isCur);
+        if (isCur) {
+          el.classList.remove('ai-reveal');
+          void el.offsetWidth;
+          el.classList.add('ai-reveal');
+        }
+      });
+      const answeredCount = Object.keys(cwAnswerMap).length;
+      document.getElementById('cwQPosLabel').textContent = `Question ${cwCurrentIdx + 1} of ${total}`;
+      document.getElementById('cwAnsweredLabel').textContent = `Answered: ${answeredCount} / ${total}`;
+      document.getElementById('cwNavCounter').textContent = `${cwCurrentIdx + 1} / ${total}`;
+      document.getElementById('cwProgressFill').style.width = `${Math.round(((cwCurrentIdx + 1) / total) * 100)}%`;
+
+      const prevBtn = document.getElementById('cwPrevBtn');
+      const nextBtn = document.getElementById('cwNextBtn');
+      prevBtn.disabled = cwCurrentIdx === 0;
+      if (cwCurrentIdx === total - 1) {
+        nextBtn.textContent = 'Finish & View Report 📝';
+      } else {
+        nextBtn.textContent = 'Next Question →';
+      }
+
+      const pal = document.getElementById('cwPaletteGrid');
+      pal.innerHTML = currentCwQuestions.map((_, idx) => {
+        const status = cwAnswerMap[idx];
+        const cls = [
+          'pal-btn',
+          status === 'right' ? 'pal-right' : (status === 'wrong' ? 'pal-wrong' : ''),
+          idx === cwCurrentIdx ? 'pal-current' : ''
+        ].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" onclick="jumpCw(${idx})">${idx + 1}</button>`;
+      }).join('');
+    }
+
+    function jumpCw(idx) {
+      cwCurrentIdx = idx;
+      renderCwNavigator_();
+      document.getElementById('cwMcqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function navigateCw(delta) {
+      const total = currentCwQuestions.length;
+      if (!total) return;
+      if (delta > 0 && cwCurrentIdx === total - 1) {
+        generateNotes(document.getElementById('btnTodaysNotes'), 'chapter');
+        return;
+      }
+      cwCurrentIdx = Math.max(0, Math.min(total - 1, cwCurrentIdx + delta));
+      renderCwNavigator_();
     }
 
     // ---------------- ZERO-TOKEN LOCAL SOLVED MCQ HISTORY & REPORT ----------------
@@ -2382,12 +2753,14 @@
       const card = document.getElementById('cwq-' + qIdx); if (card.dataset.answered) return; card.dataset.answered = '1';
       card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
       const isCorrect = chosen === correct;
+      cwAnswerMap[qIdx] = isCorrect ? 'right' : 'wrong';
       if (isCorrect) cwScore++; else btnEl.classList.add('wrong');
-      document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${document.querySelectorAll('#cwQuestionsList .q-card').length}`;
+      document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${currentCwQuestions.length || document.querySelectorAll('#cwQuestionsList .q-card').length}`;
       const expEl = document.getElementById('cwexp-' + qIdx);
       expEl.classList.remove('hidden');
       expEl.classList.add('ai-reveal');
       renderMath(expEl);
+      renderCwNavigator_();
 
       const q = currentCwQuestions[qIdx];
       if (q) {
@@ -2798,18 +3171,21 @@
             await pacer.finish();
             currentCompQuestions = res.questions || [];
             currentCompMeta = { subject, roundNum };
+            compCurrentIdx = 0;
+            compAnswerMap = {};
             document.getElementById('compHeading').innerHTML = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Qs) <span class="ai-prepared-tag">✨ Ready</span>`;
             document.getElementById('compQuestionsWrap').classList.remove('hidden');
             const listEl = document.getElementById('compQuestionsList');
             listEl.innerHTML = currentCompQuestions.map((q, idx) => `
-              <div class="q-card ai-reveal" style="animation-delay:${Math.min(idx * 40, 380)}ms;" id="compq-${idx}">
-                <div class="q-header"><strong>Q${idx + 1}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
+              <div class="q-card ${idx === 0 ? 'ai-reveal' : 'hidden'}" id="compq-${idx}">
+                <div class="q-header"><strong>Q${idx + 1} of ${currentCompQuestions.length}</strong>${q.pyqTag ? `<span class="badge badge-pyq">${q.pyqTag}</span>` : ''}</div>
                 <div class="q-text">${q.q}</div>
                 ${(q.options || []).map((opt, oi) => `<button class="opt-btn" onclick="answerComp(${idx},${oi},${q.correctIndex},this)">${String.fromCharCode(65 + oi)}. ${opt}</button>`).join('')}
                 <button class="btn btn-outline btn-sm no-print" style="margin-top:6px;" onclick="askCompAiGuru(${idx},this)">✨ Ask AI Guru Explanation</button>
                 <div class="ai-guru-box hidden" id="compexp-${idx}"></div>
               </div>`).join('');
             renderMath(listEl);
+            renderCompNavigator_();
             document.getElementById('compQuestionsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (e) { pacer.cancel(); showToast(e.message); }
           finally { setGroupDisabled_('#compRoundBar button, #compSubject', false); }
@@ -2817,11 +3193,68 @@
       );
     }
 
+    function renderCompNavigator_() {
+      const total = currentCompQuestions.length;
+      if (!total) return;
+      compCurrentIdx = Math.max(0, Math.min(total - 1, compCurrentIdx));
+      currentCompQuestions.forEach((_, idx) => {
+        const el = document.getElementById('compq-' + idx);
+        if (!el) return;
+        const isCur = idx === compCurrentIdx;
+        el.classList.toggle('hidden', !isCur);
+        if (isCur) {
+          el.classList.remove('ai-reveal');
+          void el.offsetWidth;
+          el.classList.add('ai-reveal');
+        }
+      });
+      const answeredCount = Object.keys(compAnswerMap).length;
+      document.getElementById('compQPosLabel').textContent = `Question ${compCurrentIdx + 1} of ${total}`;
+      document.getElementById('compAnsweredLabel').textContent = `Answered: ${answeredCount} / ${total}`;
+      document.getElementById('compNavCounter').textContent = `${compCurrentIdx + 1} / ${total}`;
+      document.getElementById('compProgressFill').style.width = `${Math.round(((compCurrentIdx + 1) / total) * 100)}%`;
+
+      document.getElementById('compPrevBtn').disabled = compCurrentIdx === 0;
+      document.getElementById('compNextBtn').textContent = compCurrentIdx === total - 1
+        ? 'Finish & View Report 📝'
+        : 'Next Question →';
+
+      const pal = document.getElementById('compPaletteGrid');
+      pal.innerHTML = currentCompQuestions.map((_, idx) => {
+        const status = compAnswerMap[idx];
+        const cls = [
+          'pal-btn',
+          status === 'right' ? 'pal-right' : (status === 'wrong' ? 'pal-wrong' : ''),
+          idx === compCurrentIdx ? 'pal-current' : ''
+        ].filter(Boolean).join(' ');
+        return `<button type="button" class="${cls}" onclick="jumpComp(${idx})">${idx + 1}</button>`;
+      }).join('');
+    }
+
+    function jumpComp(idx) {
+      compCurrentIdx = idx;
+      renderCompNavigator_();
+      document.getElementById('compQuestionsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function navigateComp(delta) {
+      const total = currentCompQuestions.length;
+      if (!total) return;
+      if (delta > 0 && compCurrentIdx === total - 1) {
+        openSolvedReportFromComp(document.getElementById('compNextBtn'));
+        return;
+      }
+      compCurrentIdx = Math.max(0, Math.min(total - 1, compCurrentIdx + delta));
+      renderCompNavigator_();
+    }
+
     function answerComp(qIdx, chosen, correct, btnEl) {
       const card = document.getElementById('compq-' + qIdx); if (card.dataset.answered) return; card.dataset.answered = '1';
       card.querySelectorAll('.opt-btn')[correct]?.classList.add('correct');
       const isCorrect = chosen === correct;
+      compAnswerMap[qIdx] = isCorrect ? 'right' : 'wrong';
       if (!isCorrect) btnEl.classList.add('wrong');
+      renderCompNavigator_();
 
       const q = currentCompQuestions[qIdx];
       if (q) {
@@ -2877,6 +3310,7 @@
       try {
         const res = await apiCall('getCompAiGuru', { subject: q.subject, qId: q.qId, q: q.q, options: q.options, correctIndex: q.correctIndex });
         await pacer.finish();
+        if (res.profile) { profile = res.profile; updateHeaderAndUsage(); }
         const exp = res.explanation || {};
         box.innerHTML = `
           <div class="ai-section-reveal" style="animation-delay:0ms;"><strong>✨ AI Guru:</strong> ${exp.summary || ''}</div>

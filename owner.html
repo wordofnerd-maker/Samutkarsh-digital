@@ -5,202 +5,513 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Samutkarsh Digital — Owner Console</title>
   <link rel="manifest" href="./owner-manifest.json" />
-  <link rel="icon" href="./assets/icon-192.png" />
-  <meta name="theme-color" content="#070b14" />
+  <link rel="icon" href="./assets/samutkarsh_app_icon.png" />
+  <meta name="theme-color" id="metaThemeColor" content="#151120" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --bg: #070b14;
-      --bg-glow-1: rgba(56, 189, 248, 0.14);
-      --bg-glow-2: rgba(168, 85, 247, 0.14);
-      --card: rgba(15, 23, 42, 0.80);
-      --input-bg: rgba(9, 14, 28, 0.90);
-      --text: #eef6ff;
-      --muted: #94a3b8;
-      --border: rgba(56, 189, 248, 0.22);
-      --primary: #38bdf8;
-      --accent: #a855f7;
-      --success: #4ade80;
-      --warn: #fbbf24;
-      --danger: #f87171;
-      --glow: 0 0 0 1px rgba(56, 189, 248, 0.16), 0 14px 36px -12px rgba(14, 165, 233, 0.26);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --danger: #b83b3b;
+      --danger-soft: rgba(184, 59, 59, 0.10);
+      --success: #1f7a52;
+      --success-soft: rgba(31, 122, 82, 0.10);
+      --warn: #a96314;
+      --warn-soft: rgba(169, 99, 20, 0.10);
+      --busy-bg: #e5e8ef;
+      --busy-text: #737d92;
+      --busy-border: #d5dae5;
+      --primary-ink: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(26, 20, 42, 0.05), 0 4px 12px -4px rgba(26, 20, 42, 0.06);
+      --shadow-md: 0 12px 30px -12px rgba(26, 20, 42, 0.18), 0 2px 6px rgba(26, 20, 42, 0.06);
+
+      /* Theme 1: Royal Purple (Default) — Light */
+      --bg: #f6f4fa;
+      --bg-subtle: #ede9f5;
+      --card: #ffffff;
+      --card-elev: #ffffff;
+      --input-bg: #f4f1f9;
+      --text: #221b33;
+      --text-soft: #433a5c;
+      --muted: #655c7d;
+      --border: #e3ddef;
+      --border-strong: #cfc5e2;
+      --primary: #593c94;
+      --primary-hover: #472e7a;
+      --primary-soft: rgba(89, 60, 148, 0.10);
+      --badge-ink: #472e7a;
+      --accent: #b84f73;
+      --accent-hover: #a03e60;
+      --accent-soft: rgba(184, 79, 115, 0.11);
+      --header-bg: rgba(246, 244, 250, 0.90);
+      --bottom-nav-bg: rgba(255, 255, 255, 0.94);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body.dark {
+      --danger: #e37474;
+      --danger-soft: rgba(227, 116, 116, 0.15);
+      --success: #58be8d;
+      --success-soft: rgba(88, 190, 141, 0.14);
+      --warn: #e5a952;
+      --warn-soft: rgba(229, 169, 82, 0.14);
+      --busy-bg: #2b2638;
+      --busy-text: #908aa1;
+      --busy-border: #3a344a;
+      --primary-ink: #f8f6fc;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28), 0 6px 18px -8px rgba(0, 0, 0, 0.42);
+      --shadow-md: 0 16px 38px -14px rgba(0, 0, 0, 0.60);
+
+      /* Theme 1: Royal Purple (Default) — Dark */
+      --bg: #151120;
+      --bg-subtle: #1c162b;
+      --card: #1f1930;
+      --card-elev: #251e39;
+      --input-bg: #181326;
+      --text: #f0ecf5;
+      --text-soft: #d7d1e2;
+      --muted: #a49cb5;
+      --border: #2f2744;
+      --border-strong: #3f3559;
+      --primary: #8662d1;
+      --primary-hover: #7450bf;
+      --primary-soft: rgba(134, 98, 209, 0.18);
+      --badge-ink: #cbb8f5;
+      --accent: #de7d9e;
+      --accent-hover: #d16a8e;
+      --accent-soft: rgba(222, 125, 158, 0.15);
+      --header-bg: rgba(21, 17, 32, 0.90);
+      --bottom-nav-bg: rgba(31, 25, 48, 0.95);
+    }
+
+    /* Theme 2: Royal Sapphire */
+    body[data-palette="sapphire"] {
+      --bg: #f4f7fb; --bg-subtle: #e9eff7; --input-bg: #f1f5fa;
+      --text: #152236; --text-soft: #364861; --muted: #586980;
+      --border: #dde5f0; --border-strong: #c5d1e3;
+      --primary: #1f4d8c; --primary-hover: #173d70; --primary-soft: rgba(31, 77, 140, 0.10);
+      --badge-ink: #173d70; --accent: #1f8488; --accent-hover: #176c70; --accent-soft: rgba(31, 132, 136, 0.11);
+      --header-bg: rgba(244, 247, 251, 0.90); --bottom-nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark[data-palette="sapphire"] {
+      --bg: #0f1522; --bg-subtle: #151e30; --card: #182135; --card-elev: #1e2942; --input-bg: #121a2b;
+      --text: #ebf0f7; --text-soft: #cfd8e6; --muted: #96a4ba;
+      --border: #25324c; --border-strong: #334363;
+      --busy-bg: #232c40; --busy-text: #8592aa; --busy-border: #313d57;
+      --primary: #4b7fd1; --primary-hover: #3d6fbe; --primary-soft: rgba(75, 127, 209, 0.18);
+      --badge-ink: #adc9f5; --accent: #4db6b9; --accent-hover: #3ca2a5; --accent-soft: rgba(77, 182, 185, 0.15);
+      --header-bg: rgba(15, 21, 34, 0.90); --bottom-nav-bg: rgba(24, 33, 53, 0.95);
+    }
+
+    /* Theme 3: Scholar Forest */
+    body[data-palette="forest"] {
+      --bg: #f4f8f6; --bg-subtle: #e8f1ec; --input-bg: #f1f6f3;
+      --text: #162620; --text-soft: #354a42; --muted: #566b63;
+      --border: #dce7e1; --border-strong: #c3d5cb;
+      --primary: #1f5c46; --primary-hover: #174937; --primary-soft: rgba(31, 92, 70, 0.10);
+      --badge-ink: #174937; --accent: #b57a29; --accent-hover: #9b661f; --accent-soft: rgba(181, 122, 41, 0.11);
+      --header-bg: rgba(244, 248, 246, 0.90); --bottom-nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark[data-palette="forest"] {
+      --bg: #101916; --bg-subtle: #15221e; --card: #182621; --card-elev: #1f302a; --input-bg: #121d19;
+      --text: #ecf2ef; --text-soft: #cedad4; --muted: #93a89f;
+      --border: #243831; --border-strong: #324b42;
+      --busy-bg: #22302b; --busy-text: #839990; --busy-border: #30423b;
+      --primary: #429976; --primary-hover: #358464; --primary-soft: rgba(66, 153, 118, 0.18);
+      --badge-ink: #a2e0c5; --accent: #dfa553; --accent-hover: #ce9341; --accent-soft: rgba(223, 165, 83, 0.15);
+      --header-bg: rgba(16, 25, 22, 0.90); --bottom-nav-bg: rgba(24, 38, 33, 0.95);
+    }
+
+    /* Theme 4: Indigo & Coral */
+    body[data-palette="indigo"] {
+      --bg: #f6f7fb; --bg-subtle: #eef0f6; --input-bg: #f3f5fa;
+      --text: #1a2033; --text-soft: #3d465c; --muted: #5d667b;
+      --border: #e2e6f0; --border-strong: #cdd3e3;
+      --primary: #27305a; --primary-hover: #1d2445; --primary-soft: rgba(39, 48, 90, 0.08);
+      --badge-ink: #27305a; --accent: #d96b52; --accent-hover: #c55941; --accent-soft: rgba(217, 107, 82, 0.11);
+      --header-bg: rgba(246, 247, 251, 0.90); --bottom-nav-bg: rgba(255, 255, 255, 0.94);
+    }
+    body.dark[data-palette="indigo"] {
+      --bg: #111521; --bg-subtle: #161b2a; --card: #191f30; --card-elev: #1e2538; --input-bg: #141928;
+      --text: #ece8e1; --text-soft: #d4d0c8; --muted: #9da3b5;
+      --border: #273047; --border-strong: #35405d;
+      --busy-bg: #262d3f; --busy-text: #858da3; --busy-border: #333b52;
+      --primary: #5463cc; --primary-hover: #4654ba; --primary-soft: rgba(84, 99, 204, 0.18);
+      --badge-ink: #b7c0f7; --accent: #e4836b; --accent-hover: #d77158; --accent-soft: rgba(228, 131, 107, 0.15);
+      --header-bg: rgba(17, 21, 33, 0.90); --bottom-nav-bg: rgba(25, 31, 48, 0.95);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { background: var(--bg); color: var(--text); min-height: 100vh; }
     body {
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 42%),
-        radial-gradient(circle at 88% 16%, var(--bg-glow-2), transparent 44%),
-        var(--bg);
-      background-attachment: fixed;
-      color: var(--text);
-      min-height: 100vh;
       -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+      padding-bottom: 28px;
+    }
+    @media (max-width: 768px) {
+      body { padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
     }
     h1, h2, h3, .brand { font-weight: 800; letter-spacing: -0.025em; }
     .mono, .badge, .stat-num, #globalLoaderTimer { font-family: 'JetBrains Mono', monospace; }
     .hidden { display: none !important; }
 
-    /* ---------------- GLOBAL TOP LOADING BAR & OVERLAY ---------------- */
+    /* ---------------- TOP PROGRESS BAR & LOADER ---------------- */
     #topProgressBar {
-      position: fixed; top: 0; left: 0; right: 0; height: 3.5px;
-      z-index: 10050; overflow: hidden; background: rgba(56, 189, 248, 0.14); pointer-events: none;
+      position: fixed; top: 0; left: 0; right: 0; height: 3px;
+      z-index: 10050; overflow: hidden; background: var(--primary-soft); pointer-events: none;
     }
     #topProgressBar .bar-fill {
       position: absolute; top: 0; left: 0; height: 100%; width: 42%; border-radius: 999px;
-      background: linear-gradient(90deg, #0284c7, #38bdf8, #a855f7, #38bdf8);
+      background: linear-gradient(90deg, var(--primary), var(--accent));
       transform: translateX(-100%);
-      animation: sdProgressSlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      animation: sdProgressSlide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
     }
     @keyframes sdProgressSlide {
       0% { transform: translateX(-100%); }
       55% { transform: translateX(130%); }
       100% { transform: translateX(260%); }
     }
-
     #globalLoader {
       position: fixed; inset: 0; z-index: 9500;
-      background: rgba(2, 6, 23, 0.56); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      background: rgba(12, 10, 20, 0.56); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .loader-card {
-      width: 100%; max-width: 340px; background: rgba(15, 23, 42, 0.96);
-      border: 1px solid var(--border); border-radius: 20px; padding: 22px 20px;
-      text-align: center; box-shadow: 0 24px 60px -16px rgba(2, 6, 23, 0.65);
+      width: 100%; max-width: 340px; background: var(--card-elev);
+      border: 1px solid var(--border); border-radius: 20px; padding: 24px 20px;
+      text-align: center; box-shadow: var(--shadow-md);
     }
     .loader-ring {
       width: 40px; height: 40px; margin: 0 auto 14px; border-radius: 50%;
-      border: 3.5px solid rgba(56, 189, 248, 0.2); border-top-color: var(--primary); border-right-color: var(--accent);
+      border: 3.5px solid var(--primary-soft); border-top-color: var(--primary); border-right-color: var(--accent);
       animation: sdSpin 0.8s linear infinite;
     }
     .loader-title { font-size: 0.98rem; font-weight: 800; color: var(--text); margin-bottom: 5px; }
     .loader-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
-    .loader-track { position: relative; height: 6px; width: 100%; border-radius: 999px; background: rgba(56, 189, 248, 0.16); overflow: hidden; margin-bottom: 10px; }
-    .loader-track-fill { position: absolute; top: 0; left: 0; height: 100%; width: 14%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #38bdf8, #a855f7); transition: width 0.35s ease; }
+    .loader-track { position: relative; height: 6px; width: 100%; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; margin-bottom: 10px; }
+    .loader-track-fill { position: absolute; top: 0; left: 0; height: 100%; width: 14%; border-radius: 999px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.35s ease; }
     .loader-timer { font-size: 0.72rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
     .btn-spinner {
       width: 13px; height: 13px; border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.32); border-top-color: currentColor;
+      border: 2px solid rgba(128, 128, 128, 0.35); border-top-color: currentColor;
       display: inline-block; animation: sdSpin 0.7s linear infinite; flex-shrink: 0;
     }
     @keyframes sdSpin { to { transform: rotate(360deg); } }
 
+    /* ---------------- HEADER & PALETTE SWITCHER ---------------- */
     header {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--card);
-      backdrop-filter: blur(16px);
+      position: sticky; top: 0; z-index: 60;
+      background: var(--header-bg);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; }
-    .brand-dot {
-      width: 10px; height: 10px; border-radius: 50%;
-      background: var(--success); box-shadow: 0 0 10px var(--success);
+    .header-inner {
+      max-width: 1180px; margin: 0 auto; padding: 11px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; flex-shrink: 0; }
+    .brand-text { min-width: 0; }
+    .brand-title { font-size: 0.98rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 0.7rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
+
+    .desktop-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-link {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      border: none; background: transparent; color: var(--muted);
+      font-size: 0.84rem; font-weight: 600; padding: 7px 12px; border-radius: 9px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--text); background: var(--bg-subtle); }
+    .nav-link.active { background: var(--primary-soft); color: var(--badge-ink); font-weight: 700; }
+    .nav-pill-cnt {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; background: var(--bg-subtle); color: var(--muted);
+    }
+    .nav-pill-cnt.alert { background: var(--danger); color: #fff; }
+    @media (max-width: 860px) { .desktop-nav { display: none !important; } }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; position: relative;
+      transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+    }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .icon-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .icon-btn:active { transform: scale(0.93); }
+    @media (max-width: 768px) {
+      .desktop-only { display: none !important; }
+      .header-inner { padding: 9px 12px; }
     }
 
-    .container { max-width: 1120px; margin: 0 auto; padding: 20px 14px 64px; }
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: var(--glow);
+    .palette-wrap { position: relative; }
+    .palette-dot-mini {
+      position: absolute; bottom: 5px; right: 5px; width: 7px; height: 7px;
+      border-radius: 50%; background: var(--primary); border: 1.5px solid var(--card);
     }
+    .palette-menu {
+      position: absolute; top: calc(100% + 8px); right: 0; width: 210px;
+      background: var(--card-elev); border: 1px solid var(--border-strong);
+      border-radius: 14px; padding: 6px; box-shadow: var(--shadow-md); z-index: 120;
+      animation: sdPop 0.16s var(--ease-out);
+    }
+    @keyframes sdPop { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .palette-menu-title { font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 8px 6px; }
+    .palette-opt {
+      width: 100%; border: 1px solid transparent; background: transparent; color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.82rem; font-weight: 600;
+      padding: 8px 9px; border-radius: 9px; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .palette-opt:hover { background: var(--bg-subtle); }
+    .palette-opt.active { background: var(--busy-bg); border-color: var(--busy-border); color: var(--busy-text); }
+    .palette-opt-left { display: flex; align-items: center; gap: 9px; }
+    .palette-swatch { width: 18px; height: 18px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.12); flex-shrink: 0; }
+    .pal-check { font-size: 0.78rem; font-weight: 800; color: var(--primary); }
+
+    /* ---------------- LAYOUT & CARDS ---------------- */
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 16px 32px; }
+    @media (max-width: 640px) { .container { padding: 14px 12px 24px; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (max-width: 640px) { .card { padding: 15px; border-radius: 15px; } }
 
     .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 18px;
     }
+    @media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
     .stat-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 15px; padding: 14px 16px; box-shadow: var(--shadow-sm);
+      cursor: pointer; transition: border-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
     }
-    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
-    .stat-num { font-size: 1.45rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+    .stat-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .stat-card.alert-card { border-color: rgba(227, 116, 116, 0.42); background: var(--danger-soft); }
+    .stat-label { font-size: 0.73rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-num { font-size: 1.55rem; font-weight: 800; margin-top: 4px; color: var(--text); font-variant-numeric: tabular-nums; }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
+    /* ---------------- BUTTONS & INPUTS ---------------- */
     .btn {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      border: none; border-radius: 10px; padding: 9px 14px;
-      font-weight: 700; font-size: 0.85rem; cursor: pointer;
+      border: 1px solid transparent; border-radius: 11px; padding: 9px 15px;
+      font-weight: 700; font-size: 0.84rem; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: transform 0.12s, opacity 0.15s;
+      transition: transform 0.12s var(--ease-out), background-color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), opacity 0.15s;
+      white-space: nowrap;
     }
-    .btn:active:not(:disabled) { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #0284c7, #38bdf8 60%, #818cf8); color: #fff; }
-    .btn-accent { background: linear-gradient(135deg, #7e22ce, #a855f7 60%, #c084fc); color: #fff; }
-    .btn-success { background: rgba(74, 222, 128, 0.18); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.35); }
-    .btn-warn { background: rgba(251, 191, 36, 0.16); color: var(--warn); border: 1px solid rgba(251, 191, 36, 0.32); }
-    .btn-danger { background: rgba(248, 113, 113, 0.16); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); }
-    .btn-outline { background: rgba(56, 189, 248, 0.05); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled {
+      background: var(--busy-bg) !important; color: var(--busy-text) !important;
+      border-color: var(--busy-border) !important; cursor: not-allowed !important; opacity: 0.9;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-success { background: var(--success-soft); color: var(--success); border-color: rgba(31, 122, 82, 0.35); }
+    .btn-success:hover:not(:disabled) { background: var(--success); color: #fff; }
+    .btn-success-solid { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-success-solid:hover:not(:disabled) { filter: brightness(0.93); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(184, 59, 59, 0.32); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-outline { background: var(--card); color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .btn-muted { background: var(--bg-subtle); color: var(--muted); border-color: var(--border); }
+    .btn-muted:hover:not(:disabled) { border-color: var(--border-strong); color: var(--text); }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 9px; }
 
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin: 10px 0 5px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin: 10px 0 5px; }
     input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--input-bg); color: var(--text);
-      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9rem; outline: none;
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.88rem; outline: none;
+      transition: border-color 0.15s var(--ease-out);
     }
     input:focus, select:focus { border-color: var(--primary); }
 
-    .row-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; align-items: end; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .tab-btn.active { background: var(--primary); color: #070b14; }
+    .filter-bar { display: grid; grid-template-columns: 1.6fr 1fr; gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 600px) { .filter-bar { grid-template-columns: 1fr; } }
 
     .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em;
-      border: 1px solid var(--border); color: var(--primary); background: rgba(56, 189, 248, 0.12);
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.03em;
+      border: 1px solid var(--border-strong); color: var(--badge-ink); background: var(--primary-soft);
     }
-    .badge-free { color: var(--muted); border-color: rgba(148,163,184,0.3); background: rgba(148,163,184,0.1); }
-    .badge-plus { color: var(--primary); }
-    .badge-pro { color: var(--success); border-color: rgba(74,222,128,0.35); background: rgba(74,222,128,0.12); }
-    .badge-addon { color: var(--warn); border-color: rgba(251,191,36,0.35); background: rgba(251,191,36,0.12); }
-    .badge-danger { color: var(--danger); border-color: rgba(248,113,113,0.45); background: rgba(248,113,113,0.18); }
-    .student-card.is-suspended { border-color: rgba(248,113,113,0.55); background: rgba(45,12,18,0.55); }
-    .strike-note { margin-top: 6px; padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; color: #fecaca; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.28); }
-    .strike-note.warn { color: #fde68a; background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.28); }
+    .badge-free { color: var(--muted); border-color: var(--border-strong); background: var(--bg-subtle); }
+    .badge-plus { color: var(--badge-ink); background: var(--primary-soft); border-color: rgba(134, 98, 209, 0.35); }
+    .badge-pro { color: var(--success); border-color: rgba(31, 122, 82, 0.35); background: var(--success-soft); }
+    .badge-addon { color: var(--warn); border-color: rgba(169, 99, 20, 0.35); background: var(--warn-soft); }
+    .badge-danger { color: var(--danger); border-color: rgba(227, 116, 116, 0.45); background: var(--danger-soft); }
 
+    /* ---------------- ORGANIZED STUDENT CONTROL CARD ---------------- */
+    .student-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 1024px) { .student-grid { grid-template-columns: 1fr 1fr; } }
+
+    .stu-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; box-shadow: var(--shadow-sm);
+      display: flex; flex-direction: column; gap: 14px;
+      transition: border-color 0.16s var(--ease-out);
+    }
+    .stu-card:hover { border-color: var(--border-strong); }
+    .stu-card.is-suspended { border: 1.5px solid rgba(227, 116, 116, 0.6); }
+    .stu-card.has-strike { border-color: rgba(229, 169, 82, 0.55); }
+
+    .stu-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .stu-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .stu-name { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .stu-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; line-height: 1.5; word-break: break-word; }
+
+    .stu-usage-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: var(--bg-subtle); border-radius: 12px; padding: 9px 10px;
+    }
+    @media (max-width: 480px) { .stu-usage-row { grid-template-columns: repeat(2, 1fr); } }
+    .stu-usage-item { text-align: center; }
+    .stu-usage-val { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; color: var(--text); }
+    .stu-usage-lbl { font-size: 0.66rem; font-weight: 600; color: var(--muted); margin-top: 1px; }
+
+    .strike-banner {
+      padding: 9px 12px; border-radius: 11px; font-size: 0.79rem; font-weight: 600; line-height: 1.45;
+      background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(227, 116, 116, 0.35);
+    }
+    .strike-banner.warn {
+      background: var(--warn-soft); color: var(--warn); border-color: rgba(229, 169, 82, 0.35);
+    }
+
+    /* Segmented Plan Switch */
+    .control-section-lbl {
+      font-size: 0.69rem; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+    }
+    .plan-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: var(--bg-subtle); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .plan-seg-btn {
+      font-family: 'Plus Jakarta Sans', sans-serif; border: none; background: transparent;
+      color: var(--muted); font-size: 0.78rem; font-weight: 700; padding: 8px 6px;
+      border-radius: 8px; cursor: pointer;
+      transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+    }
+    .plan-seg-btn:hover:not(:disabled):not(.active) { color: var(--text); background: var(--card); }
+    .plan-seg-btn.active {
+      background: var(--busy-bg); color: var(--busy-text); border: 1px solid var(--busy-border);
+      cursor: default;
+    }
+
+    /* Real Animated ON/OFF Toggle Switches */
+    .toggle-list {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toggle-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--input-bg); border: 1px solid var(--border);
+    }
+    .toggle-item.is-on-danger {
+      background: var(--danger-soft); border-color: rgba(227, 116, 116, 0.42);
+    }
+    .toggle-item.is-on-accent {
+      background: var(--primary-soft); border-color: rgba(134, 98, 209, 0.35);
+    }
+    .toggle-info { min-width: 0; }
+    .toggle-title { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+    .toggle-desc { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+
+    .sd-switch {
+      position: relative; display: inline-flex; align-items: center;
+      width: 48px; height: 27px; flex-shrink: 0; cursor: pointer;
+    }
+    .sd-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .sd-slider {
+      position: absolute; inset: 0; border-radius: 999px;
+      background: var(--border-strong); transition: background-color 0.2s var(--ease-out);
+    }
+    .sd-slider::before {
+      content: ""; position: absolute; left: 3px; top: 3px; width: 21px; height: 21px;
+      border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s var(--ease-out);
+    }
+    .sd-switch input:checked + .sd-slider { background: var(--primary); }
+    .sd-switch.switch-success input:checked + .sd-slider { background: var(--success); }
+    .sd-switch.switch-danger input:checked + .sd-slider { background: var(--danger); }
+    .sd-switch input:checked + .sd-slider::before { transform: translateX(21px); }
+    .sd-switch input:disabled + .sd-slider { opacity: 0.5; cursor: not-allowed; }
+
+    .stu-footer {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .stu-footer-left, .stu-footer-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* ---------------- TABLES ---------------- */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid rgba(56, 189, 248, 0.12); vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg-subtle); }
+    tr:last-child td { border-bottom: none; }
 
-    .student-card {
-      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
-      background: var(--input-bg); margin-bottom: 10px;
+    .row-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; align-items: end; }
+
+    /* ---------------- MOBILE BOTTOM NAV ---------------- */
+    .mobile-bottom-nav {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+      background: var(--bottom-nav-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(5, 1fr); gap: 2px;
     }
-    .student-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
-    .student-meta { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-    .toggle-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    @media (max-width: 860px) { .mobile-bottom-nav { display: grid; } }
+    .mob-tab {
+      border: none; background: transparent; color: var(--muted);
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.65rem; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 2px; cursor: pointer; position: relative;
+    }
+    .mob-tab svg { width: 19px; height: 19px; stroke-width: 1.9; }
+    .mob-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 4px 12px; border-radius: 999px; transition: background-color 0.16s var(--ease-out);
+      position: relative;
+    }
+    .mob-tab.active { color: var(--badge-ink); font-weight: 700; }
+    .mob-tab.active .mob-pill { background: var(--primary-soft); }
+    .mob-dot-badge {
+      position: absolute; top: 1px; right: 6px; min-width: 15px; height: 15px; padding: 0 4px;
+      border-radius: 999px; background: var(--danger); color: #fff;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
 
     .toast {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.96); color: #eef6ff;
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      padding: 10px 18px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
-      z-index: 999; max-width: 92vw; text-align: center;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--card-elev); color: var(--text); border: 1px solid var(--border-strong);
+      padding: 11px 18px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;
+      z-index: 999; max-width: 92vw; text-align: center; box-shadow: var(--shadow-md);
     }
+    @media (max-width: 860px) { .toast { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); } }
   </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
 
-  <!-- TOP ANIMATED PROGRESS BAR -->
   <div id="topProgressBar" class="hidden" aria-hidden="true"><div class="bar-fill"></div></div>
 
-  <!-- GLOBAL ACTION LOADER OVERLAY -->
   <div id="globalLoader" class="hidden" role="status" aria-live="polite" aria-busy="true">
     <div class="loader-card">
       <div class="loader-ring"></div>
@@ -212,54 +523,147 @@
   </div>
 
   <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>Samutkarsh Digital — Owner Console</span>
-    </div>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <button id="installOwnerBtn" class="btn btn-outline btn-sm hidden" onclick="installOwnerPwa()">⬇ Install App</button>
-      <span id="ownerBadge" class="badge hidden">khagendrakadam@gmail.com</span>
-      <button id="refreshBtn" class="btn btn-outline btn-sm hidden" onclick="loadOwnerData(this)">↻ Refresh</button>
-      <button id="logoutBtn" class="btn btn-outline btn-sm hidden" onclick="ownerLogout()">Logout</button>
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./assets/samutkarsh_app_icon.png" alt="Logo" onerror="this.style.display='none'" />
+        <div class="brand-text">
+          <div class="brand-title">Owner Console</div>
+          <div class="brand-sub"><span class="status-dot"></span><span>Samutkarsh Digital • v26</span></div>
+        </div>
+      </div>
+
+      <nav id="desktopNav" class="desktop-nav hidden" aria-label="Owner Navigation">
+        <button type="button" class="nav-link active" data-tab="students" onclick="switchTab('students')">Students <span class="nav-pill-cnt" id="navCntStu">0</span></button>
+        <button type="button" class="nav-link" data-tab="flagged" onclick="switchTab('flagged')">Suspended <span class="nav-pill-cnt" id="navCntFlag">0</span></button>
+        <button type="button" class="nav-link" data-tab="grant" onclick="switchTab('grant')">Grant Plan</button>
+        <button type="button" class="nav-link" data-tab="pending" onclick="switchTab('pending')">Pending <span class="nav-pill-cnt" id="navCntPend">0</span></button>
+        <button type="button" class="nav-link" data-tab="payments" onclick="switchTab('payments')">Payments <span class="nav-pill-cnt" id="navCntPay">0</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="installOwnerBtn" class="btn btn-outline btn-sm hidden" onclick="installOwnerPwa()">Install</button>
+        <button id="refreshBtn" class="icon-btn hidden" onclick="loadOwnerData(this)" title="Refresh Data" aria-label="Refresh Data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+        <div class="palette-wrap" id="paletteWrap">
+          <button type="button" id="paletteToggleBtn" class="icon-btn" onclick="togglePaletteMenu(event)" title="Change Color Theme" aria-label="Change color theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+            <span class="palette-dot-mini"></span>
+          </button>
+          <div id="paletteMenu" class="palette-menu hidden" role="menu">
+            <div class="palette-menu-title">App Color Theme</div>
+            <button type="button" class="palette-opt" data-pal="plum" onclick="setPalette('plum')"><span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#593c94 50%,#b84f73 50%);"></span><span>Royal Purple</span></span><span class="pal-check"></span></button>
+            <button type="button" class="palette-opt" data-pal="sapphire" onclick="setPalette('sapphire')"><span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#1f4d8c 50%,#1f8488 50%);"></span><span>Royal Sapphire</span></span><span class="pal-check"></span></button>
+            <button type="button" class="palette-opt" data-pal="forest" onclick="setPalette('forest')"><span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#1f5c46 50%,#b57a29 50%);"></span><span>Scholar Forest</span></span><span class="pal-check"></span></button>
+            <button type="button" class="palette-opt" data-pal="indigo" onclick="setPalette('indigo')"><span class="palette-opt-left"><span class="palette-swatch" style="background:linear-gradient(135deg,#27305a 50%,#d96b52 50%);"></span><span>Indigo &amp; Coral</span></span><span class="pal-check"></span></button>
+          </div>
+        </div>
+        <button type="button" id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode" aria-label="Toggle Light/Dark Mode"></button>
+        <button id="logoutBtn" class="btn btn-outline btn-sm desktop-only hidden" onclick="ownerLogout()">Logout</button>
+      </div>
     </div>
   </header>
 
   <div class="container">
 
-    <!-- OWNER LOGIN -->
-    <div id="loginView" class="card" style="max-width:430px; margin:40px auto;">
-      <span class="badge" style="margin-bottom:8px;">RESTRICTED ACCESS</span>
-      <h2>Owner Sign In</h2>
-      <p style="color:var(--muted); font-size:0.86rem; margin-top:4px; margin-bottom:14px;">
-        Only <strong>khagendrakadam@gmail.com</strong> is authorized to access this console.
+    <!-- OWNER SIGN IN -->
+    <div id="loginView" class="card" style="max-width:430px; margin:44px auto;">
+      <span class="badge" style="margin-bottom:10px;">RESTRICTED ACCESS</span>
+      <h2 style="font-size:1.45rem;">Owner Sign In</h2>
+      <p style="color:var(--muted); font-size:0.86rem; margin-top:4px; margin-bottom:14px; line-height:1.5;">
+        Only <strong>khagendrakadam@gmail.com</strong> is authorized to manage students, plans, and suspensions.
       </p>
       <label>Owner Email</label>
       <input id="ownerEmail" type="email" value="khagendrakadam@gmail.com" readonly />
       <label>Owner Password</label>
       <input id="ownerPass" type="password" placeholder="Enter your account password" onkeydown="if(event.key==='Enter') ownerLogin()" />
-      <button id="loginBtn" class="btn btn-primary" style="width:100%; margin-top:16px;" onclick="ownerLogin()">Unlock Owner Console</button>
+      <button id="loginBtn" class="btn btn-primary" style="width:100%; margin-top:18px; padding:12px;" onclick="ownerLogin()">Unlock Owner Console</button>
     </div>
 
     <!-- DASHBOARD -->
     <div id="dashView" class="hidden">
 
-      <!-- KPIs -->
+      <!-- KPI GRID -->
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-num" id="stTotal">0</div></div>
-        <div class="stat-card"><div class="stat-label">Plus Subscribers</div><div class="stat-num" id="stPlus" style="color:#38bdf8;">0</div></div>
-        <div class="stat-card"><div class="stat-label">Pro Subscribers</div><div class="stat-num" id="stPro" style="color:#4ade80;">0</div></div>
-        <div class="stat-card"><div class="stat-label">Free Preview</div><div class="stat-num" id="stFree" style="color:#94a3b8;">0</div></div>
-        <div class="stat-card"><div class="stat-label">Pending Pre-Grants</div><div class="stat-num" id="stPending" style="color:#fbbf24;">0</div></div>
-        <div class="stat-card"><div class="stat-label">Suspended (5h)</div><div class="stat-num" id="stSuspended" style="color:#f87171;">0</div></div>
-        <div class="stat-card"><div class="stat-label">With Strikes</div><div class="stat-num" id="stStrikes" style="color:#fbbf24;">0</div></div>
-        <div class="stat-card"><div class="stat-label">Verified Revenue</div><div class="stat-num" id="stRev" style="color:#a855f7;">₹0</div></div>
+        <div class="stat-card" onclick="switchTab('students'); setFilter('ALL');">
+          <div class="stat-label">Total Students</div>
+          <div class="stat-num" id="stTotal">0</div>
+          <div class="stat-sub">Registered accounts</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('students'); setFilter('PLUS');">
+          <div class="stat-label">Plus Pass</div>
+          <div class="stat-num" id="stPlus" style="color:var(--primary);">0</div>
+          <div class="stat-sub">₹229 active</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('students'); setFilter('PRO');">
+          <div class="stat-label">Pro Pass</div>
+          <div class="stat-num" id="stPro" style="color:var(--success);">0</div>
+          <div class="stat-sub">₹349 all-in active</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('students'); setFilter('FREE');">
+          <div class="stat-label">Free Preview</div>
+          <div class="stat-num" id="stFree" style="color:var(--muted);">0</div>
+          <div class="stat-sub">Trial students</div>
+        </div>
+        <div class="stat-card" id="kpiSuspCard" onclick="switchTab('flagged');">
+          <div class="stat-label">Suspended (5h)</div>
+          <div class="stat-num" id="stSuspended" style="color:var(--danger);">0</div>
+          <div class="stat-sub">Tap to review &amp; revoke</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('flagged');">
+          <div class="stat-label">With Strikes</div>
+          <div class="stat-num" id="stStrikes" style="color:var(--warn);">0</div>
+          <div class="stat-sub">1+ screenshot alerts</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('pending');">
+          <div class="stat-label">Pending Grants</div>
+          <div class="stat-num" id="stPending" style="color:var(--accent);">0</div>
+          <div class="stat-sub">Waiting for signup</div>
+        </div>
+        <div class="stat-card" onclick="switchTab('payments');">
+          <div class="stat-label">Verified Revenue</div>
+          <div class="stat-num" id="stRev" style="color:var(--success);">₹0</div>
+          <div class="stat-sub">All verified payments</div>
+        </div>
       </div>
 
-      <!-- PRE-ACTIVATE BY EMAIL -->
-      <div class="card">
-        <h3 style="margin-bottom:4px;">Activate / Pre-Activate by Email</h3>
-        <p style="color:var(--muted); font-size:0.84rem; margin-bottom:10px;">
-          If the student already signed up, it activates immediately. If not, it saves as a <strong>Pending Grant</strong> and auto-activates the moment they register with that exact email.
+      <!-- STUDENTS PANEL -->
+      <div id="panelStudents" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <div>
+            <h3 style="font-size:1.1rem;">Student Control Panel</h3>
+            <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Use clean toggle switches to turn add-ons and 5-hour suspensions ON or OFF.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="ownerLogout()">Logout</button>
+        </div>
+        <div class="filter-bar">
+          <input id="searchInput" type="text" placeholder="Search student by name, email, or phone..." oninput="renderStudents()" />
+          <select id="filterPlan" onchange="renderStudents()">
+            <option value="ALL">All Students</option>
+            <option value="FREE">Free Only</option>
+            <option value="PLUS">Plus Only</option>
+            <option value="PRO">Pro Only</option>
+            <option value="SUSPENDED">Suspended (5h) Only</option>
+            <option value="STRIKED">With Strikes (1+)</option>
+          </select>
+        </div>
+        <div id="studentsList" class="student-grid"></div>
+      </div>
+
+      <!-- SUSPENDED & STRIKES QUICK PANEL -->
+      <div id="panelFlagged" class="card hidden">
+        <div style="margin-bottom:14px;">
+          <h3 style="font-size:1.1rem;">Suspended &amp; Flagged Students</h3>
+          <p style="font-size:0.8rem; color:var(--muted); margin-top:2px;">Flip the <strong>Account Suspended</strong> toggle OFF or click <strong>Revoke Suspension</strong> to instantly unlock a student.</p>
+        </div>
+        <div id="flaggedList" class="student-grid"></div>
+      </div>
+
+      <!-- ACTIVATE / PRE-GRANT PANEL -->
+      <div id="panelGrant" class="card hidden">
+        <h3 style="font-size:1.1rem; margin-bottom:4px;">Activate / Pre-Activate by Email</h3>
+        <p style="color:var(--muted); font-size:0.83rem; margin-bottom:14px; line-height:1.5;">
+          If the student already signed up, it activates immediately. Otherwise, it saves as a <strong>Pending Grant</strong> and activates automatically when they register with that exact email.
         </p>
         <div class="row-grid">
           <div>
@@ -281,43 +685,17 @@
             <input id="grantNote" type="text" placeholder="e.g. Cash / PhonePe / Gift" />
           </div>
           <div>
-            <button id="grantBtn" class="btn btn-accent" style="width:100%;" onclick="activateByEmail(this)">Activate / Queue Grant</button>
+            <button id="grantBtn" class="btn btn-primary" style="width:100%;" onclick="activateByEmail(this)">Activate / Queue Grant</button>
           </div>
         </div>
-      </div>
-
-      <!-- TABS -->
-      <div class="tabs">
-        <button class="btn btn-outline tab-btn active" onclick="switchTab('students', this)">Students (<span id="tabCountStu">0</span>)</button>
-        <button class="btn btn-outline tab-btn" onclick="switchTab('pending', this)">Pending Pre-Grants (<span id="tabCountPend">0</span>)</button>
-        <button class="btn btn-outline tab-btn" onclick="switchTab('payments', this)">Payments Log (<span id="tabCountPay">0</span>)</button>
-      </div>
-
-      <!-- STUDENTS PANEL -->
-      <div id="panelStudents" class="card">
-        <div class="row-grid" style="margin-bottom:14px;">
-          <div>
-            <input id="searchInput" type="text" placeholder="Search by name, email, or phone..." oninput="renderStudents()" />
-          </div>
-          <div>
-            <select id="filterPlan" onchange="renderStudents()">
-              <option value="ALL">All Plans</option>
-              <option value="FREE">Free Only</option>
-              <option value="PLUS">Plus Only</option>
-              <option value="PRO">Pro Only</option>
-              <option value="SUSPENDED">Suspended Only</option>
-              <option value="STRIKED">With Strikes (1+)</option>
-            </select>
-          </div>
-        </div>
-        <div id="studentsList"></div>
       </div>
 
       <!-- PENDING GRANTS PANEL -->
       <div id="panelPending" class="card hidden">
+        <h3 style="font-size:1.1rem; margin-bottom:12px;">Pending Pre-Grants</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Email</th><th>Item</th><th>Note</th><th>Added At</th><th>Status</th><th>Action</th></tr></thead>
+            <thead><tr><th>Email</th><th>Item</th><th>Note</th><th>Added</th><th>Status</th><th>Action</th></tr></thead>
             <tbody id="pendingTbody"></tbody>
           </table>
         </div>
@@ -325,6 +703,7 @@
 
       <!-- PAYMENTS PANEL -->
       <div id="panelPayments" class="card hidden">
+        <h3 style="font-size:1.1rem; margin-bottom:12px;">Payments Log</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Time</th><th>Student Email</th><th>Item</th><th>Amount</th><th>UTR / Order ID</th><th>Source</th></tr></thead>
@@ -336,6 +715,30 @@
     </div>
   </div>
 
+  <!-- ANDROID-STYLE BOTTOM NAV FOR OWNER -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav hidden" aria-label="Mobile Navigation">
+    <button type="button" class="mob-tab active" data-tab="students" onclick="switchTab('students')">
+      <span class="mob-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <span>Students</span>
+    </button>
+    <button type="button" class="mob-tab" data-tab="flagged" onclick="switchTab('flagged')">
+      <span class="mob-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span id="mobCntFlag" class="mob-dot-badge hidden">0</span></span>
+      <span>Alerts</span>
+    </button>
+    <button type="button" class="mob-tab" data-tab="grant" onclick="switchTab('grant')">
+      <span class="mob-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+      <span>Grant</span>
+    </button>
+    <button type="button" class="mob-tab" data-tab="pending" onclick="switchTab('pending')">
+      <span class="mob-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+      <span>Pending</span>
+    </button>
+    <button type="button" class="mob-tab" data-tab="payments" onclick="switchTab('payments')">
+      <span class="mob-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+      <span>Payments</span>
+    </button>
+  </nav>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -344,7 +747,70 @@
 
     let token = localStorage.getItem('sd_owner_token') || '';
     let state = { students: [], payments: [], pendingGrants: [] };
+    let activeTab = 'students';
 
+    // ---------------- THEME & 4-PALETTE SWITCHER (SYNCED WITH MAIN APP) ----------------
+    const PALETTE_META_ = {
+      plum: { name: 'Royal Purple', light: '#f6f4fa', dark: '#151120' },
+      sapphire: { name: 'Royal Sapphire', light: '#f4f7fb', dark: '#0f1522' },
+      forest: { name: 'Scholar Forest', light: '#f4f8f6', dark: '#101916' },
+      indigo: { name: 'Indigo & Coral', light: '#f6f7fb', dark: '#111521' }
+    };
+    let currentPalette = localStorage.getItem('sd_palette') || 'plum';
+    if (!PALETTE_META_[currentPalette]) currentPalette = 'plum';
+
+    function applyPalette_() {
+      document.body.setAttribute('data-palette', currentPalette);
+      document.querySelectorAll('#paletteMenu .palette-opt').forEach(el => {
+        const active = el.dataset.pal === currentPalette;
+        el.classList.toggle('active', active);
+        const chk = el.querySelector('.pal-check');
+        if (chk) chk.textContent = active ? '✓' : '';
+      });
+      applyThemeIcon_();
+    }
+    function setPalette(pal) {
+      if (!PALETTE_META_[pal]) return;
+      currentPalette = pal;
+      localStorage.setItem('sd_palette', pal);
+      applyPalette_();
+      closePaletteMenu_();
+      showToast(`${PALETTE_META_[pal].name} theme applied`);
+    }
+    function togglePaletteMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('paletteMenu')?.classList.toggle('hidden');
+    }
+    function closePaletteMenu_() {
+      document.getElementById('paletteMenu')?.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('paletteWrap');
+      if (wrap && !wrap.contains(e.target)) closePaletteMenu_();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePaletteMenu_(); });
+
+    function applyThemeIcon_() {
+      const isDark = document.body.classList.contains('dark');
+      const meta = document.getElementById('metaThemeColor');
+      const palMeta = PALETTE_META_[currentPalette] || PALETTE_META_.plum;
+      if (meta) meta.setAttribute('content', isDark ? palMeta.dark : palMeta.light);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.innerHTML = isDark
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+          : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
+    }
+    if (localStorage.getItem('sd_theme') !== 'light') document.body.classList.add('dark');
+    applyPalette_();
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      localStorage.setItem('sd_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+      applyThemeIcon_();
+    }
+
+    // ---------------- LOADING & TOAST HELPERS ----------------
     let activeApiRequests = 0;
     const inFlightActions = new Set();
     let loaderOverlayCount = 0;
@@ -355,14 +821,10 @@
       activeApiRequests++;
       document.getElementById('topProgressBar')?.classList.remove('hidden');
     }
-
     function stopTopBar_() {
       activeApiRequests = Math.max(0, activeApiRequests - 1);
-      if (activeApiRequests === 0) {
-        document.getElementById('topProgressBar')?.classList.add('hidden');
-      }
+      if (activeApiRequests === 0) document.getElementById('topProgressBar')?.classList.add('hidden');
     }
-
     function showGlobalLoader_(title, sub) {
       loaderOverlayCount++;
       const el = document.getElementById('globalLoader');
@@ -379,12 +841,10 @@
         loaderTimerInterval = setInterval(() => {
           const secs = Math.floor((Date.now() - loaderStartMs) / 1000);
           timerEl.textContent = `${secs}s elapsed`;
-          const pct = Math.min(92, Math.round(14 + (1 - Math.exp(-secs / 6)) * 78));
-          fillEl.style.width = `${pct}%`;
+          fillEl.style.width = `${Math.min(92, Math.round(14 + (1 - Math.exp(-secs / 6)) * 78))}%`;
         }, 500);
       }
     }
-
     function hideGlobalLoader_() {
       loaderOverlayCount = Math.max(0, loaderOverlayCount - 1);
       if (loaderOverlayCount === 0) {
@@ -400,7 +860,6 @@
         }, 120);
       }
     }
-
     function setBtnBusy_(btn, label) {
       if (!btn || btn.dataset.busy === '1') return () => {};
       const origHtml = btn.innerHTML;
@@ -414,11 +873,10 @@
         delete btn.dataset.busy;
       };
     }
-
     async function runOwnerAction_(lockKey, btn, busyLabel, overlayTitle, fn) {
       if (inFlightActions.has(lockKey)) return;
       inFlightActions.add(lockKey);
-      const restore = setBtnBusy_(btn, busyLabel);
+      const restore = btn && btn.tagName === 'BUTTON' ? setBtnBusy_(btn, busyLabel) : () => {};
       if (overlayTitle) showGlobalLoader_(overlayTitle, "Updating Google Sheets — please wait.");
       try {
         return await fn();
@@ -428,7 +886,6 @@
         inFlightActions.delete(lockKey);
       }
     }
-
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -453,6 +910,7 @@
       }
     }
 
+    // ---------------- AUTH & NAVIGATION ----------------
     async function ownerLogin() {
       const email = document.getElementById('ownerEmail').value.trim().toLowerCase();
       const password = document.getElementById('ownerPass').value;
@@ -478,21 +936,31 @@
       token = '';
       document.getElementById('dashView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
-      ['ownerBadge', 'refreshBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['desktopNav', 'mobileBottomNav', 'refreshBtn', 'logoutBtn'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
     }
 
     function showDash() {
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('dashView').classList.remove('hidden');
-      ['ownerBadge', 'refreshBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+      ['desktopNav', 'mobileBottomNav', 'refreshBtn', 'logoutBtn'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
     }
 
-    function switchTab(tab, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#desktopNav .nav-link, #mobileBottomNav .mob-tab').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tab);
+      });
       document.getElementById('panelStudents').classList.toggle('hidden', tab !== 'students');
+      document.getElementById('panelFlagged').classList.toggle('hidden', tab !== 'flagged');
+      document.getElementById('panelGrant').classList.toggle('hidden', tab !== 'grant');
       document.getElementById('panelPending').classList.toggle('hidden', tab !== 'pending');
       document.getElementById('panelPayments').classList.toggle('hidden', tab !== 'payments');
+    }
+
+    function setFilter(val) {
+      const sel = document.getElementById('filterPlan');
+      if (sel) sel.value = val;
+      renderStudents();
     }
 
     function fmtDate(iso) {
@@ -500,9 +968,25 @@
       const d = new Date(iso);
       return isNaN(d) ? String(iso) : d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
     }
+    function fmtRemaining_(ms) {
+      const n = Number(ms || 0);
+      if (n <= 0) return '';
+      const totalMins = Math.ceil(n / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return hrs > 0 ? `${hrs}h ${mins}m left` : `${mins}m left`;
+    }
+    function fmtTimeIst_(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+    function escHtml_(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
     async function loadOwnerData(btn) {
-      await runOwnerAction_('owner_refresh', btn || document.getElementById('refreshBtn'), 'Refreshing...', 'Loading Dashboard Data...', async () => {
+      await runOwnerAction_('owner_refresh', btn, 'Refreshing...', 'Loading Dashboard Data...', async () => {
         try {
           const res = await apiCall('ownerGetDashboard');
           state.students = res.students || [];
@@ -526,7 +1010,7 @@
       const free = s.filter(x => x.effectivePlan === 'FREE').length;
       const pend = state.pendingGrants.filter(x => x.status === 'PENDING').length;
       const suspendedCount = s.filter(x => !!x.suspended).length;
-      const strikeCountTotal = s.filter(x => Number(x.strikeCount || 0) > 0 || !!x.suspended).length;
+      const flaggedCount = s.filter(x => !!x.suspended || Number(x.strikeCount || 0) > 0).length;
       const rev = state.payments
         .filter(p => p.status === 'VERIFIED')
         .reduce((sum, p) => sum + Number(p.amount || 0), 0);
@@ -537,31 +1021,116 @@
       document.getElementById('stFree').textContent = free;
       document.getElementById('stPending').textContent = pend;
       document.getElementById('stSuspended').textContent = suspendedCount;
-      document.getElementById('stStrikes').textContent = strikeCountTotal;
+      document.getElementById('stStrikes').textContent = flaggedCount;
       document.getElementById('stRev').textContent = '₹' + rev.toLocaleString('en-IN');
 
-      document.getElementById('tabCountStu').textContent = s.length;
-      document.getElementById('tabCountPend').textContent = pend;
-      document.getElementById('tabCountPay').textContent = state.payments.length;
+      document.getElementById('kpiSuspCard').classList.toggle('alert-card', suspendedCount > 0);
+      document.getElementById('navCntStu').textContent = s.length;
+      const navFlag = document.getElementById('navCntFlag');
+      navFlag.textContent = flaggedCount;
+      navFlag.classList.toggle('alert', flaggedCount > 0);
+      const mobFlag = document.getElementById('mobCntFlag');
+      mobFlag.textContent = flaggedCount;
+      mobFlag.classList.toggle('hidden', flaggedCount === 0);
+      document.getElementById('navCntPend').textContent = pend;
+      document.getElementById('navCntPay').textContent = state.payments.length;
     }
 
-    function fmtRemaining_(ms) {
-      const n = Number(ms || 0);
-      if (n <= 0) return '';
-      const totalMins = Math.ceil(n / 60000);
-      const hrs = Math.floor(totalMins / 60);
-      const mins = totalMins % 60;
-      return hrs > 0 ? `${hrs}h ${mins}m left` : `${mins}m left`;
-    }
+    function buildStudentCardHtml_(s) {
+      const planClass = s.effectivePlan === 'PRO' ? 'badge-pro' : (s.effectivePlan === 'PLUS' ? 'badge-plus' : 'badge-free');
+      const safeEmail = s.email.replace(/'/g, "\\'");
+      const strikes = Number(s.strikeCount || 0);
+      const isSusp = !!s.suspended;
+      const hasFlag = isSusp || strikes > 0;
+      const remTxt = isSusp ? fmtRemaining_(s.suspensionRemainingMs || (s.suspendedUntil ? new Date(s.suspendedUntil).getTime() - Date.now() : 0)) : '';
 
-    function fmtTimeIst_(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      return isNaN(d) ? '' : d.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
-    }
+      return `
+        <div class="stu-card ${isSusp ? 'is-suspended' : (strikes > 0 ? 'has-strike' : '')}">
+          <div class="stu-head">
+            <div>
+              <div class="stu-name-row">
+                <span class="stu-name">${escHtml_(s.name || 'Student')}</span>
+                <span class="badge ${planClass}">${s.effectivePlan}</span>
+                ${isSusp ? `<span class="badge badge-danger">SUSPENDED${remTxt ? ' • ' + remTxt : ''}</span>` : (strikes > 0 ? `<span class="badge badge-addon">STRIKE ${strikes}/2</span>` : '')}
+              </div>
+              <div class="stu-meta">
+                <span class="mono">${escHtml_(s.email)}</span> • ${escHtml_(s.phone || 'No phone')} • Exp: <strong>${fmtDate(s.planExpiry)}</strong>
+              </div>
+            </div>
+          </div>
 
-    function escHtml_(s) {
-      return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+          ${isSusp
+            ? `<div class="strike-banner">🔒 Suspended until <strong>${fmtTimeIst_(s.suspendedUntil)}</strong>${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>`
+            : (strikes > 0 ? `<div class="strike-banner warn">⚠ Screenshot Strike ${strikes}/2${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>` : '')}
+
+          <div class="stu-usage-row">
+            <div class="stu-usage-item"><div class="stu-usage-val">${s.dailyMcqCount}</div><div class="stu-usage-lbl">MCQs Today</div></div>
+            <div class="stu-usage-item"><div class="stu-usage-val">${s.dailyNotesCount}</div><div class="stu-usage-lbl">Notes Today</div></div>
+            <div class="stu-usage-item"><div class="stu-usage-val">${s.compAiTotalUsed}</div><div class="stu-usage-lbl">AI Guru Used</div></div>
+            <div class="stu-usage-item"><div class="stu-usage-val" style="font-size:0.74rem;">${fmtDate(s.lastLogin)}</div><div class="stu-usage-lbl">Last Login</div></div>
+          </div>
+
+          <div>
+            <div class="control-section-lbl">Pass Plan</div>
+            <div class="plan-seg" role="group" aria-label="Student plan">
+              <button type="button" class="plan-seg-btn ${s.effectivePlan === 'FREE' ? 'active' : ''}" ${s.effectivePlan === 'FREE' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','FREE',this)">${s.effectivePlan === 'FREE' ? '✓ FREE' : 'FREE'}</button>
+              <button type="button" class="plan-seg-btn ${s.effectivePlan === 'PLUS' ? 'active' : ''}" ${s.effectivePlan === 'PLUS' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','PLUS',this)">${s.effectivePlan === 'PLUS' ? '✓ PLUS' : 'PLUS'}</button>
+              <button type="button" class="plan-seg-btn ${s.effectivePlan === 'PRO' ? 'active' : ''}" ${s.effectivePlan === 'PRO' ? 'disabled' : ''} onclick="setPlan('${safeEmail}','PRO',this)">${s.effectivePlan === 'PRO' ? '✓ PRO' : 'PRO'}</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="control-section-lbl">Controls &amp; Add-Ons</div>
+            <div class="toggle-list">
+              <div class="toggle-item ${s.hasRefuel ? 'is-on-accent' : ''}">
+                <div class="toggle-info">
+                  <div class="toggle-title">Extra 35-Q Refuel</div>
+                  <div class="toggle-desc">${s.hasRefuel ? 'Active until ' + fmtDate(s.refuelExpiry) : 'Off • Turn ON for +30 days'}</div>
+                </div>
+                <label class="sd-switch switch-success" title="Toggle Extra 35-Q Refuel">
+                  <input type="checkbox" ${s.hasRefuel ? 'checked' : ''} onchange="toggleAddon('${safeEmail}','REFUEL',this.checked,this)" />
+                  <span class="sd-slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-item ${s.hasAiGuruAddon ? 'is-on-accent' : ''}">
+                <div class="toggle-info">
+                  <div class="toggle-title">AI Guru Helper Add-On</div>
+                  <div class="toggle-desc">${s.hasAiGuruAddon ? 'Active until ' + fmtDate(s.aiGuruExpiry) : 'Off • Turn ON for +30 days'}</div>
+                </div>
+                <label class="sd-switch switch-success" title="Toggle AI Guru Add-On">
+                  <input type="checkbox" ${s.hasAiGuruAddon ? 'checked' : ''} onchange="toggleAddon('${safeEmail}','AI_GURU',this.checked,this)" />
+                  <span class="sd-slider"></span>
+                </label>
+              </div>
+
+              <div class="toggle-item ${isSusp ? 'is-on-danger' : ''}">
+                <div class="toggle-info">
+                  <div class="toggle-title">5-Hour Suspension Lock</div>
+                  <div class="toggle-desc">${isSusp ? 'ON — Turn OFF to revoke suspension immediately' : (strikes > 0 ? 'Off • ' + strikes + '/2 strikes active' : 'Off • Account active')}</div>
+                </div>
+                <label class="sd-switch switch-danger" title="Turn ON to suspend 5h, OFF to revoke suspension">
+                  <input type="checkbox" ${isSusp ? 'checked' : ''} onchange="toggleSuspensionSwitch('${safeEmail}',this.checked,this)" />
+                  <span class="sd-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="stu-footer">
+            <div class="stu-footer-left">
+              <button type="button" class="btn ${hasFlag ? 'btn-success-solid' : 'btn-muted'} btn-sm" onclick="revokeSuspension('${safeEmail}',this)">
+                ${isSusp ? '✓ Revoke Suspension' : (strikes > 0 ? '✓ Clear Strikes' : 'Revoke / Reset Strikes')}
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="extendDays('${safeEmail}',30,this)">+30d Plan</button>
+            </div>
+            <div class="stu-footer-right">
+              <button type="button" class="btn btn-danger btn-sm" onclick="terminateSub('${safeEmail}',this)">Terminate</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteStu('${safeEmail}',this)">Delete</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderStudents() {
@@ -576,54 +1145,15 @@
       });
 
       const el = document.getElementById('studentsList');
-      if (list.length === 0) {
-        el.innerHTML = '<p style="color:var(--muted); padding:10px 0;">No matching students found.</p>';
-        return;
-      }
+      el.innerHTML = list.length === 0
+        ? '<p style="color:var(--muted); padding:10px 0;">No matching students found.</p>'
+        : list.map(buildStudentCardHtml_).join('');
 
-      el.innerHTML = list.map(s => {
-        const planClass = s.effectivePlan === 'PRO' ? 'badge-pro' : (s.effectivePlan === 'PLUS' ? 'badge-plus' : 'badge-free');
-        const safeEmail = s.email.replace(/'/g, "\\'");
-        const strikes = Number(s.strikeCount || 0);
-        const isSusp = !!s.suspended;
-        const remTxt = isSusp ? fmtRemaining_(s.suspensionRemainingMs || (s.suspendedUntil ? new Date(s.suspendedUntil).getTime() - Date.now() : 0)) : '';
-        return `
-          <div class="student-card ${isSusp ? 'is-suspended' : ''}">
-            <div class="student-top">
-              <div>
-                <strong>${escHtml_(s.name || 'Student')}</strong>
-                <span class="badge ${planClass}" style="margin-left:6px;">${s.effectivePlan}</span>
-                ${isSusp ? `<span class="badge badge-danger" style="margin-left:4px;">SUSPENDED ${remTxt ? '• ' + remTxt : ''}</span>` : (strikes > 0 ? `<span class="badge badge-addon" style="margin-left:4px;">STRIKE ${strikes}/2</span>` : '')}
-                ${s.hasRefuel ? `<span class="badge badge-addon" style="margin-left:4px;">REFUEL → ${fmtDate(s.refuelExpiry)}</span>` : ''}
-                ${s.hasAiGuruAddon ? `<span class="badge badge-addon" style="margin-left:4px;">AI GURU → ${fmtDate(s.aiGuruExpiry)}</span>` : ''}
-                <div class="student-meta">
-                  <span class="mono">${escHtml_(s.email)}</span> • 📞 ${escHtml_(s.phone || '—')} • Plan Exp: <strong>${fmtDate(s.planExpiry)}</strong>
-                </div>
-                <div class="student-meta">
-                  MCQs Today: ${s.dailyMcqCount} • Notes Today: ${s.dailyNotesCount} • Comp AI Used: ${s.compAiTotalUsed} • Last Login: ${fmtDate(s.lastLogin)}
-                </div>
-                ${isSusp ? `<div class="strike-note">🚫 Account suspended until <strong>${fmtTimeIst_(s.suspendedUntil)}</strong>${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>` : (strikes > 0 ? `<div class="strike-note warn">⚠ Warning Strike ${strikes}/2 recorded${s.lastStrikeReason ? ' — ' + escHtml_(s.lastStrikeReason) : ''}</div>` : '')}
-              </div>
-            </div>
-            <div class="toggle-row">
-              ${isSusp ? `<button class="btn btn-success btn-sm" onclick="revokeSuspension('${safeEmail}',this)">✓ Revoke Suspension</button>` : (strikes > 0 ? `<button class="btn btn-success btn-sm" onclick="revokeSuspension('${safeEmail}',this)">✓ Clear Strike</button>` : '')}
-              ${!isSusp ? `<button class="btn btn-danger btn-sm" onclick="manualSuspend('${safeEmail}',this)">Suspend 5h</button>` : ''}
-              <button class="btn btn-outline btn-sm" onclick="setPlan('${safeEmail}','FREE',this)">Set FREE</button>
-              <button class="btn btn-primary btn-sm" onclick="setPlan('${safeEmail}','PLUS',this)">Set PLUS</button>
-              <button class="btn btn-success btn-sm" onclick="setPlan('${safeEmail}','PRO',this)">Set PRO</button>
-              <button class="btn btn-warn btn-sm" onclick="toggleAddon('${safeEmail}','REFUEL',${!s.hasRefuel},this)">
-                ${s.hasRefuel ? 'Off Refuel' : '+30d Refuel'}
-              </button>
-              <button class="btn btn-warn btn-sm" onclick="toggleAddon('${safeEmail}','AI_GURU',${!s.hasAiGuruAddon},this)">
-                ${s.hasAiGuruAddon ? 'Off AI Guru' : '+30d AI Guru'}
-              </button>
-              <button class="btn btn-outline btn-sm" onclick="extendDays('${safeEmail}',30,this)">+30d Plan</button>
-              <button class="btn btn-danger btn-sm" onclick="terminateSub('${safeEmail}',this)">Terminate Sub</button>
-              <button class="btn btn-danger btn-sm" onclick="deleteStu('${safeEmail}',this)">Delete</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const flagged = state.students.filter(s => !!s.suspended || Number(s.strikeCount || 0) > 0);
+      const fel = document.getElementById('flaggedList');
+      fel.innerHTML = flagged.length === 0
+        ? '<p style="color:var(--muted); padding:10px 0;">All clear — no students are currently suspended or flagged with screenshot strikes.</p>'
+        : flagged.map(buildStudentCardHtml_).join('');
     }
 
     function renderPending() {
@@ -634,14 +1164,12 @@
       }
       tb.innerHTML = state.pendingGrants.map(g => `
         <tr>
-          <td class="mono">${g.email}</td>
-          <td><span class="badge">${g.itemCode}</span></td>
-          <td>${g.note || '—'}</td>
+          <td class="mono">${escHtml_(g.email)}</td>
+          <td><span class="badge">${escHtml_(g.itemCode)}</span></td>
+          <td>${escHtml_(g.note || '—')}</td>
           <td>${fmtDate(g.createdAt)}</td>
-          <td><span class="badge ${g.status === 'PENDING' ? 'badge-addon' : 'badge-pro'}">${g.status}</span></td>
-          <td>
-            ${g.status === 'PENDING' ? `<button class="btn btn-danger btn-sm" onclick="removePending('${g.email.replace(/'/g,"\\'")}', '${g.itemCode}', this)">Remove</button>` : '—'}
-          </td>
+          <td><span class="badge ${g.status === 'PENDING' ? 'badge-addon' : 'badge-pro'}">${escHtml_(g.status)}</span></td>
+          <td>${g.status === 'PENDING' ? `<button class="btn btn-danger btn-sm" onclick="removePending('${g.email.replace(/'/g,"\\'")}', '${g.itemCode}', this)">Remove</button>` : '—'}</td>
         </tr>
       `).join('');
     }
@@ -655,15 +1183,16 @@
       tb.innerHTML = state.payments.slice().reverse().slice(0, 100).map(p => `
         <tr>
           <td>${fmtDate(p.timestamp)}</td>
-          <td class="mono">${p.studentEmail}</td>
-          <td><span class="badge">${p.itemCode}</span></td>
+          <td class="mono">${escHtml_(p.studentEmail)}</td>
+          <td><span class="badge">${escHtml_(p.itemCode)}</span></td>
           <td><strong>₹${p.amount}</strong></td>
-          <td class="mono">${p.utr || '—'}</td>
-          <td>${p.source || '—'}</td>
+          <td class="mono">${escHtml_(p.utr || '—')}</td>
+          <td>${escHtml_(p.source || '—')}</td>
         </tr>
       `).join('');
     }
 
+    // ---------------- ACTIONS ----------------
     async function activateByEmail(btn) {
       const email = document.getElementById('grantEmail').value.trim().toLowerCase();
       const itemCode = document.getElementById('grantItem').value;
@@ -690,13 +1219,50 @@
       });
     }
 
-    async function toggleAddon(email, addonType, enable, btn) {
-      await runOwnerAction_('stu_action', btn, 'Updating...', `Updating ${addonType}...`, async () => {
+    async function toggleAddon(email, addonType, enable, inputEl) {
+      await runOwnerAction_('stu_action', null, '', `Updating ${addonType}...`, async () => {
         try {
           await apiCall('ownerUpdateStudent', { email, op: 'TOGGLE_ADDON', addonType, enable, days: 30 });
           showToast(`${addonType} ${enable ? 'ON (+30d)' : 'OFF'} for ${email}`);
           await loadOwnerData();
-        } catch (e) { showToast(e.message); }
+        } catch (e) {
+          if (inputEl) inputEl.checked = !enable;
+          showToast(e.message);
+        }
+      });
+    }
+
+    async function toggleSuspensionSwitch(email, shouldSuspend, inputEl) {
+      if (!shouldSuspend) {
+        await revokeSuspension(email, null, inputEl);
+        return;
+      }
+      if (!confirm(`Suspend ${email} for 5 hours immediately?`)) {
+        if (inputEl) inputEl.checked = false;
+        return;
+      }
+      await runOwnerAction_('stu_action', null, '', `Suspending ${email} for 5 hours...`, async () => {
+        try {
+          await apiCall('ownerUpdateStudent', { email, op: 'SUSPEND_5H', reason: 'Suspended manually by Admin' });
+          showToast(`Suspended ${email} for 5 hours.`);
+          await loadOwnerData();
+        } catch (e) {
+          if (inputEl) inputEl.checked = false;
+          showToast(e.message);
+        }
+      });
+    }
+
+    async function revokeSuspension(email, btn, inputEl) {
+      await runOwnerAction_('stu_action', btn, 'Revoking...', `Revoking suspension for ${email}...`, async () => {
+        try {
+          await apiCall('ownerUpdateStudent', { email, op: 'REVOKE_SUSPENSION' });
+          showToast(`Suspension revoked & strikes cleared for ${email}!`);
+          await loadOwnerData();
+        } catch (e) {
+          if (inputEl) inputEl.checked = true;
+          showToast(e.message);
+        }
       });
     }
 
@@ -705,28 +1271,6 @@
         try {
           await apiCall('ownerUpdateStudent', { email, op: 'EXTEND_PLAN', days });
           showToast(`Extended plan +${days}d for ${email}`);
-          await loadOwnerData();
-        } catch (e) { showToast(e.message); }
-      });
-    }
-
-    async function revokeSuspension(email, btn) {
-      if (!confirm(`Revoke suspension and clear all screenshot strikes for ${email}?`)) return;
-      await runOwnerAction_('stu_action', btn, 'Revoking...', `Revoking suspension for ${email}...`, async () => {
-        try {
-          await apiCall('ownerUpdateStudent', { email, op: 'REVOKE_SUSPENSION' });
-          showToast(`Suspension revoked & strikes cleared for ${email}!`);
-          await loadOwnerData();
-        } catch (e) { showToast(e.message); }
-      });
-    }
-
-    async function manualSuspend(email, btn) {
-      if (!confirm(`Suspend ${email} for 5 hours immediately?`)) return;
-      await runOwnerAction_('stu_action', btn, 'Suspending...', `Suspending ${email} for 5 hours...`, async () => {
-        try {
-          await apiCall('ownerUpdateStudent', { email, op: 'SUSPEND_5H', reason: 'Suspended manually by Admin' });
-          showToast(`Suspended ${email} for 5 hours.`);
           await loadOwnerData();
         } catch (e) { showToast(e.message); }
       });
@@ -764,9 +1308,18 @@
       });
     }
 
+    // ---------------- SERVICE WORKER AUTO-UPDATE ----------------
     let deferredOwnerInstall = null;
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      let sdOwnerReloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (sdOwnerReloaded) return;
+        sdOwnerReloaded = true;
+        window.location.reload();
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+        .then(reg => { if (reg && reg.update) reg.update().catch(() => {}); })
+        .catch(() => {});
     }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();

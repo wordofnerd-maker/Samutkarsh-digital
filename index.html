@@ -908,12 +908,15 @@
       </div>
 
       <div class="plan-section-label">1. Pick your full-season pass</div>
+      <div id="proActiveNotice" class="plan-free-note hidden">
+        <strong>You already have Pro Pass!</strong> All 56 chapter Master Notes PDF downloads, unlimited revision notes, practice tests, and full AI Guru help are unlocked until <strong>15 Mar 2027</strong>.
+      </div>
       <div class="plan-grid">
         <div class="plan-tile selected" data-code="PLUS" data-label="Plus Pass" data-price="229" onclick="selectPlanTile(this)">
           <div class="plan-tile-head"><strong>Plus Pass</strong><span class="plan-price">₹229</span></div>
           <div class="plan-tagline">Best for steady daily revision</div>
           <ul>
-            <li>All <strong>56 chapters</strong> unlocked</li>
+            <li>Read all <strong>56 chapters</strong> in-app (view-only)</li>
             <li>Up to <strong>5 practice tests</strong> (35 Qs) every day</li>
             <li>Up to <strong>5 Today's Notes</strong> sheets every day</li>
             <li><strong>30 AI Guru</strong> doubt explanations included</li>
@@ -921,19 +924,19 @@
         </div>
         <div class="plan-tile" data-code="PRO" data-label="Pro Pass" data-price="349" onclick="selectPlanTile(this)">
           <div class="plan-tile-head"><strong>Pro Pass <span class="badge badge-pro">ALL-IN</span></strong><span class="plan-price">₹349</span></div>
-          <div class="plan-tagline">Stress-free prep till board exams</div>
+          <div class="plan-tagline">Download, print &amp; study stress-free</div>
           <ul>
-            <li>Everything in Plus, all <strong>56 chapters</strong></li>
-            <li>Practice tests <strong>without small daily caps</strong></li>
-            <li><strong>Unlimited</strong> revision notes anytime</li>
-            <li><strong>Full AI Guru</strong> help + <strong>PDF downloads</strong></li>
+            <li><strong>Download &amp; print Master Notes PDFs</strong> for all <strong>56 chapters</strong></li>
+            <li>Save them to your phone/laptop &amp; open anytime offline</li>
+            <li>Practice tests &amp; revision notes <strong>without small daily caps</strong></li>
+            <li><strong>Full AI Guru</strong> help + export Mock &amp; Notes PDFs</li>
           </ul>
         </div>
       </div>
 
-      <details class="plan-addons-box">
-        <summary>▸ Already have a plan? Optional small add-ons (only if needed)</summary>
-        <p class="plan-addons-hint">Most students don't need these — they're just here if you want extra practice right before unit tests or prelims.</p>
+      <details id="planAddonsSection" class="plan-addons-box">
+        <summary>▸ On Free or Plus? Optional small add-ons (only if needed)</summary>
+        <p class="plan-addons-hint">Pro students already have these included. These are just quick boosts for Free/Plus students during unit tests or prelims.</p>
         <div class="plan-grid" style="margin-bottom:4px;">
           <div class="plan-tile" data-code="REFILL_WEEKLY" data-label="7-Day Extra Practice" data-price="49" onclick="selectPlanTile(this)">
             <div class="plan-tile-head"><strong>7-Day Extra Practice</strong><span class="plan-price">₹49</span></div>
@@ -1337,8 +1340,8 @@
         btn.classList.remove('btn-locked');
         btn.classList.add('btn-primary');
         btn.setAttribute('aria-disabled', 'false');
-        btn.textContent = '⬇ PDF';
-        btn.title = 'Download Master Notes PDF';
+        btn.textContent = '⬇ Save PDF';
+        btn.title = 'Download Master Notes PDF to open & print';
       } else {
         btn.classList.remove('btn-primary');
         btn.classList.add('btn-locked');
@@ -2099,7 +2102,12 @@
     function exportCompMockPdf() { if (!profile || !profile.allowPdfDownload) { openPlansModal(); return showToast('Mock PDF export unlocks on Pro (₹349).'); } window.print(); }
 
     /* ---------------- PLANS & CASHFREE v3 ---------------- */
-    function openPlansModal() { document.getElementById('plansModal').classList.remove('hidden'); }
+    function openPlansModal() {
+      const isPro = !!(profile && profile.plan === 'PRO');
+      document.getElementById('planAddonsSection')?.classList.toggle('hidden', isPro);
+      document.getElementById('proActiveNotice')?.classList.toggle('hidden', !isPro);
+      document.getElementById('plansModal').classList.remove('hidden');
+    }
     function closePlansModal() { document.getElementById('plansModal').classList.add('hidden'); }
     function selectPlanTile(el) {
       document.querySelectorAll('.plan-tile').forEach(t => t.classList.remove('selected'));

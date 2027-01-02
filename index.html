@@ -2123,7 +2123,7 @@
           <h3 id="pdfCurtainTitle">Did you try to screenshot?</h3>
           <p id="pdfCurtainMsg">Copying copyrighted material without permission is a criminal offence. Content is watermarked to your account.</p>
           <div id="pdfCurtainLaw" class="pdf-warn-law">⚠️ Warning: Screenshots, screen recording &amp; printing are strictly prohibited. Repeat attempts suspend your account for 5 hours.</div>
-          <button type="button" class="btn btn-primary" style="width:100%;" onclick="dismissSecurityCurtain()">I Understand — Resume Reading</button>
+          <button type="button" id="pdfCurtainBtn" class="btn btn-primary" style="width:100%;" onclick="dismissSecurityCurtain()">I Understand — Resume Reading</button>
         </div>
       </div>
       <div id="pdfReaderToast" class="pdf-reader-toast hidden"></div>
@@ -3805,7 +3805,7 @@
             const dlg = document.getElementById('pdfReaderDialog');
             setReaderMode(readerMode);
             populateScrambleOverlay_();
-            pdfIgnoreBlurUntil = Date.now() + 1200;
+            pdfIgnoreBlurUntil = Date.now() + 1800;
             if (!dlg.open) dlg.showModal();
             document.body.classList.add('pdf-reader-open');
             enablePdfProtections_();
@@ -3878,8 +3878,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v37`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v37`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v38`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v38`;
       }
     }
 
@@ -3986,8 +3986,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v37`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v37`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v38`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v38`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -4038,7 +4038,7 @@
 
     async function toggleNativeFullscreen() {
       const dlg = document.getElementById('pdfReaderDialog');
-      pdfIgnoreBlurUntil = Date.now() + 1500;
+      pdfIgnoreBlurUntil = Date.now() + 2000;
       try {
         if (!document.fullscreenElement) {
           await dlg.requestFullscreen();
@@ -4051,7 +4051,7 @@
     }
 
     function closePdfReader() {
-      pdfIgnoreBlurUntil = Date.now() + 1000;
+      pdfIgnoreBlurUntil = Date.now() + 1200;
       const dlg = document.getElementById('pdfReaderDialog');
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
@@ -4251,7 +4251,7 @@
       ov.innerHTML = html;
     }
 
-    function engageSecurityCurtain_(title, msg, badgeText, autoDismissMs) {
+    function engageSecurityCurtain_(title, msg, badgeText, autoDismissMs, btnLabel) {
       if (!isReaderOpen()) return;
       populateScrambleOverlay_();
       document.getElementById('pdfViewport').classList.add('is-shielded');
@@ -4260,6 +4260,8 @@
       document.getElementById('pdfCurtainMsg').textContent = msg || 'Copying copyrighted material without permission is a criminal offence.';
       const badgeEl = document.getElementById('pdfCurtainBadge');
       if (badgeEl) badgeEl.textContent = badgeText || 'SECURITY SHIELD';
+      const btnEl = document.getElementById('pdfCurtainBtn');
+      if (btnEl) btnEl.textContent = btnLabel || 'I Understand — Resume Reading';
       document.getElementById('pdfSecurityCurtain').classList.remove('hidden');
       clearTimeout(pdfShieldTimeout);
       if (autoDismissMs) {
@@ -4271,7 +4273,7 @@
 
     function dismissSecurityCurtain() {
       clearTimeout(pdfShieldTimeout);
-      pdfIgnoreBlurUntil = Date.now() + 350;
+      pdfIgnoreBlurUntil = Date.now() + 1200;
       document.getElementById('pdfViewport')?.classList.remove('is-shielded');
       document.getElementById('pdfScrambleOverlay')?.classList.remove('active');
       document.getElementById('pdfSecurityCurtain')?.classList.add('hidden');
@@ -4280,8 +4282,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v37`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v37`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v38`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v38`;
       }
     }
 
@@ -4529,27 +4531,38 @@
       return !!(el && !el.classList.contains('hidden'));
     }
 
+    function pauseReaderForFocusLoss_() {
+      // Passive focus loss (calls, notifications, volume bar, tab switch, OS popups) is NOT proof of a screenshot.
+      // Instantly hide & scramble the page to block casual capture, but DO NOT record a strike or lock the student out.
+      engageSecurityCurtain_(
+        'Screen Protected — Reading Paused',
+        'Your notes were hidden because the screen lost focus (e.g. a notification, call, popup, or app switch). No strike was added to your account.',
+        'FOCUS PAUSED • NO STRIKE',
+        0,
+        'Resume Reading'
+      );
+    }
+
     function onPdfVisibilityChange_() {
       if (!isReaderOpen() || !document.hidden) return;
       if (Date.now() < pdfIgnoreBlurUntil || isSecurityCurtainOpen_()) return;
-      recordScreenshotStrike_('Screen switched or capture detected while reading Master Notes');
+      pauseReaderForFocusLoss_();
     }
 
     function onPdfWindowBlur_() {
       if (!isReaderOpen()) return;
       if (Date.now() < pdfIgnoreBlurUntil || isSecurityCurtainOpen_()) return;
-      // OS screenshot tools (ChromeOS Screen Capture, Win+Shift+S, Mac Cmd+Shift+3/4/5) intercept keys before Chrome and fire window.blur
-      recordScreenshotStrike_('Screenshot / screen capture or focus loss detected in E-book Reader');
+      pauseReaderForFocusLoss_();
     }
 
     function onPdfWindowFocus_() {
-      // Never auto-resume — student must read the copyright warning and tap "I Understand — Resume Reading"
+      // Keep curtain up until student taps Resume so rapid capture overlays stay shielded.
     }
 
     function onPdfPageHide_() {
       if (!isReaderOpen()) return;
       if (Date.now() < pdfIgnoreBlurUntil || isSecurityCurtainOpen_()) return;
-      recordScreenshotStrike_('Page hidden or capture overlay triggered in E-book Reader');
+      pauseReaderForFocusLoss_();
     }
 
     function onPdfBeforePrint_(e) {
@@ -4644,10 +4657,11 @@
       clearInterval(pdfFocusWatchTimer);
       pdfFocusWatchTimer = setInterval(() => {
         if (!isReaderOpen() || Date.now() < pdfIgnoreBlurUntil || isSecurityCurtainOpen_()) return;
-        if (!document.hasFocus() || document.hidden) {
-          recordScreenshotStrike_('Focus loss or capture overlay detected in E-book Reader');
+        // Safety fallback only: shield visually if page became hidden without firing visibilitychange (no strike added).
+        if (document.hidden) {
+          pauseReaderForFocusLoss_();
         }
-      }, 250);
+      }, 500);
 
       if (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia && !origGetDisplayMedia) {
         origGetDisplayMedia = navigator.mediaDevices.getDisplayMedia.bind(navigator.mediaDevices);
@@ -4685,6 +4699,7 @@
 
       dlg.addEventListener('close', cleanupPdfReader_);
       document.addEventListener('fullscreenchange', () => {
+        pdfIgnoreBlurUntil = Date.now() + 2000;
         const fsBtn = document.getElementById('pdfNativeFsBtn');
         if (fsBtn) fsBtn.textContent = document.fullscreenElement ? '🗗' : '⛶';
         if (isReaderOpen() && pdfDoc) onPdfResize_();
@@ -6050,6 +6065,7 @@
 
     // ---------------- APP-WIDE INVERT + SCRAMBLE ANTI-SCREENSHOT SHIELD ----------------
     let appScrambleTimer_ = null;
+    let appScrambleBlurTimer_ = null;
     let appScrambleActive_ = false;
     let appScrambleFromBlur_ = false;
 
@@ -6170,10 +6186,19 @@
 
       window.addEventListener('blur', () => {
         if (isReaderOpen()) return;
-        engageAppScrambleShield_('Focus Loss Shield Active', 0, true);
+        clearTimeout(appScrambleBlurTimer_);
+        // Brief debounce prevents flicker on native <select> dropdowns / autofill popups; visibilitychange & shortcuts remain instant.
+        appScrambleBlurTimer_ = setTimeout(() => {
+          appScrambleBlurTimer_ = null;
+          if (!isReaderOpen() && !document.hasFocus()) {
+            engageAppScrambleShield_('Focus Loss Shield Active', 0, true);
+          }
+        }, 180);
       });
 
       window.addEventListener('focus', () => {
+        clearTimeout(appScrambleBlurTimer_);
+        appScrambleBlurTimer_ = null;
         if (appScrambleActive_ && appScrambleFromBlur_) {
           clearTimeout(appScrambleTimer_);
           appScrambleTimer_ = setTimeout(() => dismissAppScrambleShield_(true), 650);

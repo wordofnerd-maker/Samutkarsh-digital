@@ -1494,6 +1494,119 @@
         animation: none !important;
       }
     }
+
+    /* ---------------- APP-WIDE INVERT + SCRAMBLE ANTI-SCREENSHOT SHIELD ---------------- */
+    body.app-ss-scrambled > header,
+    body.app-ss-scrambled > .container,
+    body.app-ss-scrambled > #topQuotaStrip,
+    body.app-ss-scrambled > #mobileBottomNav,
+    body.app-ss-scrambled > #plansModal,
+    body.app-ss-scrambled > #apkPromptModal,
+    body.app-ss-scrambled > dialog#pdfReaderDialog {
+      filter: invert(1) hue-rotate(180deg) contrast(2.2) saturate(2.4) blur(10px) !important;
+      transform: skewX(-5deg) scale(1.02) !important;
+      transition: none !important;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+    body.app-ss-scrambled {
+      overflow: hidden !important;
+    }
+    .app-scramble-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 10060;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 18px;
+      background:
+        repeating-linear-gradient(
+          -34deg,
+          rgba(12, 6, 22, 0.94) 0px,
+          rgba(12, 6, 22, 0.94) 16px,
+          rgba(76, 12, 54, 0.92) 16px,
+          rgba(76, 12, 54, 0.92) 32px
+        ),
+        repeating-linear-gradient(
+          56deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 4px,
+          transparent 4px,
+          transparent 18px
+        );
+      backdrop-filter: invert(1) contrast(1.6) hue-rotate(165deg) blur(6px);
+      -webkit-backdrop-filter: invert(1) contrast(1.6) hue-rotate(165deg) blur(6px);
+      user-select: none;
+      -webkit-user-select: none;
+      animation: appScrambleFlicker 0.35s steps(2, end) infinite;
+    }
+    .app-scramble-veil.hidden {
+      display: none !important;
+      animation: none !important;
+    }
+    .app-scramble-grid {
+      position: absolute;
+      inset: -12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+      padding: 12px;
+      align-content: center;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      opacity: 0.72;
+    }
+    .app-scramble-card {
+      position: relative;
+      z-index: 2;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      padding: 24px 22px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(252, 165, 165, 0.65);
+      background: rgba(18, 11, 28, 0.95);
+      color: #fff1f2;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .app-scramble-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      color: #fecaca;
+    }
+    @keyframes appScrambleFlicker {
+      0% { background-position: 0 0, 0 0; }
+      100% { background-position: 18px 8px, -12px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .app-scramble-veil { animation: none !important; }
+    }
+
+    /* Protected content anti-copy deterrent across entire app */
+    body.app-copy-guard .container,
+    body.app-copy-guard header {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    body.app-copy-guard input,
+    body.app-copy-guard textarea,
+    body.app-copy-guard select,
+    body.app-copy-guard [contenteditable="true"] {
+      -webkit-user-select: text !important;
+      user-select: text !important;
+    }
   </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
@@ -2198,6 +2311,71 @@
     </div>
   </div>
 
+  <!-- FULL-SCREEN E-READER MAINTENANCE BLOCK SCREEN (blocks Master Notes only when Owner toggles ON) -->
+  <div id="ereaderMaintOverlay" class="suspended-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="erMaintTitle" style="z-index:10040; background:radial-gradient(circle at 22% 18%, rgba(239,68,68,0.32), rgba(17,13,27,0.97) 58%);">
+    <div class="suspended-card" style="border-color:rgba(248,113,113,0.52); background:rgba(28,18,34,0.97); max-width:480px; padding:22px;">
+      <div class="maint-stage" aria-hidden="true" style="border-color:rgba(248,113,113,0.36); background:radial-gradient(circle at 50% 35%, rgba(239,68,68,0.28), transparent 60%), linear-gradient(180deg, #241322 0%, #140d1b 100%);">
+        <svg viewBox="0 0 360 120" xmlns="http://www.w3.org/2000/svg" style="max-height:130px;">
+          <circle class="maint-twinkle" cx="62" cy="30" r="2.2" fill="#fca5a5" />
+          <circle class="maint-twinkle maint-twinkle-2" cx="298" cy="28" r="2.4" fill="#fde68a" />
+          <circle class="maint-twinkle maint-twinkle-3" cx="256" cy="92" r="2" fill="#fca5a5" />
+          <g class="maint-gear-cw" style="transform-origin:112px 60px;">
+            <g transform="translate(112,60)">
+              <path d="M-3,-20 L3,-20 L4.5,-15 A15,15 0 0,1 8,-13.5 L12,-16 L16,-12 L13.5,-8 A15,15 0 0,1 15,-4.5 L20,-3 L20,3 L15,4.5 A15,15 0 0,1 13.5,8 L16,12 L12,16 L8,13.5 A15,15 0 0,1 4.5,15 L3,20 L-3,20 L-4.5,15 A15,15 0 0,1 -8,13.5 L-12,16 L-16,12 L-13.5,8 A15,15 0 0,1 -15,4.5 L-20,3 L-20,-3 L-15,-4.5 A15,15 0 0,1 -13.5,-8 L-16,-12 L-12,-16 L-8,-13.5 A15,15 0 0,1 -4.5,-15 Z" fill="#991b1b" stroke="#fca5a5" stroke-width="1.3" stroke-linejoin="round" />
+              <circle r="7.5" fill="#241322" stroke="#fca5a5" stroke-width="1.4" />
+            </g>
+          </g>
+          <g class="maint-bob" style="transform-origin:180px 102px;">
+            <path d="M180,18 L214,30 L214,60 C214,82 198,96 180,104 C162,96 146,82 146,60 L146,30 Z" fill="#7f1d1d" stroke="#fca5a5" stroke-width="2.2" stroke-linejoin="round" />
+            <path d="M180,26 L207,35.5 L207,59 C207,76.5 194,88.5 180,95.5 C166,88.5 153,76.5 153,59 L153,35.5 Z" fill="#2c1020" />
+            <!-- Lock icon inside shield -->
+            <path d="M170,56 V49 A10,10 0 0,1 190,49 V56" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" />
+            <rect x="165" y="55" width="30" height="22" rx="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.4" />
+            <circle cx="180" cy="64" r="3" fill="#451a03" />
+            <rect x="178.5" y="65.5" width="3" height="6" rx="1.2" fill="#451a03" />
+          </g>
+          <g class="maint-gear-ccw" style="transform-origin:248px 60px;">
+            <g transform="translate(248,60)">
+              <path d="M-3,-16 L3,-16 L4,-12 A12,12 0 0,1 8.5,-9.5 L12.5,-11 L15.5,-6 L12.2,-3 A12,12 0 0,1 12.2,3 L15.5,6 L12.5,11 L8.5,9.5 A12,12 0 0,1 4,12 L3,16 L-3,16 L-4,12 A12,12 0 0,1 -8.5,9.5 L-12.5,11 L-15.5,6 L-12.2,3 A12,12 0 0,1 -12.2,-3 L-15.5,-6 L-12.5,-11 L-8.5,-9.5 A12,12 0 0,1 -4,-12 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="1.2" stroke-linejoin="round" />
+              <circle r="5.5" fill="#241322" stroke="#fde68a" stroke-width="1.2" />
+            </g>
+          </g>
+        </svg>
+        <div class="maint-caution-track" style="background:repeating-linear-gradient(-45deg,#ef4444 0px,#ef4444 12px,#241322 12px,#241322 24px);"></div>
+      </div>
+      <div class="susp-pill" style="background:rgba(239,68,68,0.22); border-color:rgba(248,113,113,0.58); color:#fee2e2;">E-READER MAINTENANCE • CONTENT PROTECTED</div>
+      <h2 id="erMaintTitle" style="margin-top:8px;">Master Notes E-Reader Blocked</h2>
+      <p id="erMaintMessage" class="susp-msg" style="color:#fce7f3;">
+        Master Notes E-Reader is temporarily under maintenance because multiple students tried to copy content using screenshots. We are upgrading screenshot protection to keep all study notes safe. You can still use Quizzes, AI Guru tests, and Today's Notes — the E-Reader will be back shortly!
+      </p>
+      <div id="erMaintTimerBox" class="susp-timer-box" style="border-color:rgba(248,113,113,0.38); background:rgba(239,68,68,0.12);">
+        <div id="erMaintTimerLbl" class="susp-timer-lbl" style="color:#fca5a5;">Status</div>
+        <div id="erMaintCountdown" class="susp-timer-val" style="color:#fff1f2;">Blocked by Admin</div>
+        <div id="erMaintUntilAt" class="susp-timer-sub" style="color:#fecaca;">Quizzes, AI Guru &amp; Today's Notes remain available!</div>
+      </div>
+      <div class="susp-footer-btns" style="margin-top:16px; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button type="button" class="btn btn-primary btn-sm" onclick="hideEreaderMaintOverlay_()">← Back to App</button>
+        <button type="button" id="erMaintCheckBtn" class="btn btn-outline btn-sm" style="color:#fecaca; border-color:rgba(248,113,113,0.45); background:transparent;" onclick="checkEreaderMaintStatus(this)">↻ Check Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP-WIDE INVERTED & SCRAMBLED ANTI-SCREENSHOT VEIL -->
+  <div id="appScrambleVeil" class="app-scramble-veil hidden" role="alertdialog" aria-modal="true" aria-labelledby="appScrambleTitle" onclick="dismissAppScrambleShield_()">
+    <div id="appScrambleGrid" class="app-scramble-grid" aria-hidden="true"></div>
+    <div class="app-scramble-card" onclick="event.stopPropagation(); dismissAppScrambleShield_();">
+      <div class="app-scramble-badge">⚠ SCREENSHOT BLOCKED</div>
+      <h2 id="appScrambleTitle" style="margin:12px 0 8px; font-size:1.18rem; color:#ffffff;">Screen Inverted &amp; Scrambled</h2>
+      <p id="appScrambleMsg" style="font-size:0.84rem; line-height:1.5; color:#ffe4e6; margin:0 0 14px;">
+        Copying or capturing Samutkarsh Digital content is strictly prohibited. Any screenshot attempt triggers instant scrambling with your account watermark.
+      </p>
+      <div id="appScrambleMeta" style="font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:#fde68a; background:rgba(0,0,0,0.45); border:1px dashed rgba(253,230,138,0.4); border-radius:10px; padding:8px 10px; margin-bottom:14px; word-break:break-all;">
+        PROTECTED CONTENT
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" style="background:#dc2626; border-color:#ef4444;" onclick="dismissAppScrambleShield_(true)">Tap to Resume App</button>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -2625,6 +2803,12 @@
             showMaintenanceOverlay_(data.maintenance);
             throw new Error(data.error || 'Site is currently under maintenance.');
           }
+          if (data.ereaderMaintenanceActive && data.ereaderMaintenance) {
+            syncEreaderMaintState_(data.ereaderMaintenance);
+            if (isReaderOpen()) closePdfReader();
+            showEreaderMaintOverlay_(data.ereaderMaintenance);
+            throw new Error(data.error || 'Master Notes E-Reader is temporarily under maintenance.');
+          }
           if (data.sessionReplaced || /session expired/i.test(String(data.error || ''))) {
             handleSessionReplaced_(data.error || 'Your session expired. Please log in again.');
             throw new Error(data.error || 'Logged out: signed in on another device.');
@@ -2649,6 +2833,9 @@
         }
         if (data.maintenance) {
           syncMaintenanceState_(data.maintenance);
+        }
+        if (data.ereaderMaintenance) {
+          syncEreaderMaintState_(data.ereaderMaintenance);
         }
         if (data.profile) {
           profile = data.profile;
@@ -3151,7 +3338,7 @@
       const authPw = document.getElementById('authPassword'); if (authPw) authPw.value = '';
 
       // Clear ALL student localStorage/sessionStorage keys (keep UI theme prefs + one-time APK prompt flag + maintenance lock + anti-screenshot strike lock)
-      const keepKeys = new Set(['sd_palette', 'sd_theme', 'sd_reader_mode', 'sd_apk_prompt_seen', 'sd_maint_state']);
+      const keepKeys = new Set(['sd_palette', 'sd_theme', 'sd_reader_mode', 'sd_apk_prompt_seen', 'sd_maint_state', 'sd_ereader_maint_state']);
       try {
         if (isNativeAndroidApp_() && typeof window.SamutkarshNative.clearNativeCache === 'function') {
           window.SamutkarshNative.clearNativeCache();
@@ -3260,6 +3447,9 @@
         if (data.maintenance) {
           const isMaint = syncMaintenanceState_(data.maintenance);
           if (isMaint) return;
+        }
+        if (data.ereaderMaintenance) {
+          syncEreaderMaintState_(data.ereaderMaintenance);
         }
         if (!data.ok && (data.sessionReplaced || data.accountDeleted || /session expired/i.test(String(data.error || '')))) {
           handleSessionReplaced_(data.error);
@@ -3380,6 +3570,13 @@
 
     async function openMasterNotesAtPage_(chapterKey, targetPage, btn, skipApkPrompt) {
       if (!chapterKey) return showToast('Select a chapter first.');
+
+      // 0. Block E-Reader immediately if Owner turned E-Reader Maintenance ON
+      const curErMaint = ereaderMaintState || readCachedEreaderMaintState_();
+      if (ereaderMaintActive || (curErMaint && curErMaint.enabled)) {
+        showEreaderMaintOverlay_(curErMaint || { enabled: true });
+        return;
+      }
 
       // 1. Inside the official Android APK -> open native animated book reader directly!
       if (isNativeAndroidApp_() && typeof window.SamutkarshNative.openMasterNotes === 'function') {
@@ -3508,8 +3705,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v35`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v35`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v36`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v36`;
       }
     }
 
@@ -3616,8 +3813,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v35`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v35`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v36`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v36`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -3910,8 +4107,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v35`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v35`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v36`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v36`;
       }
     }
 
@@ -5381,13 +5578,318 @@
         const data = await res.json();
         if (data.ok && data.maintenance) {
           const stillOn = syncMaintenanceState_(data.maintenance);
+          if (data.ereaderMaintenance) syncEreaderMaintState_(data.ereaderMaintenance);
           if (stillOn && btn) showToast('Still under maintenance — thank you for waiting!');
+        } else if (data.ok && data.ereaderMaintenance) {
+          syncEreaderMaintState_(data.ereaderMaintenance);
         }
       } catch (e) {
         if (btn) showToast('Still under maintenance — please check again in a moment.');
       } finally {
         restore();
       }
+    }
+
+    // ---------------- E-READER MAINTENANCE (BLOCK MASTER NOTES ONLY) ----------------
+    const DEFAULT_EREADER_MAINT_MSG_ = "Master Notes E-Reader is temporarily under maintenance because multiple students tried to copy content using screenshots. We are upgrading screenshot protection to keep all study notes safe. You can still use Quizzes, AI Guru tests, and Today's Notes — the E-Reader will be back shortly!";
+    let ereaderMaintActive = false;
+    let ereaderMaintState = null;
+    let ereaderMaintTimerInterval = null;
+
+    function readCachedEreaderMaintState_() {
+      try {
+        const raw = localStorage.getItem('sd_ereader_maint_state');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateEreaderMaintButtonUI_() {
+      const btn = document.getElementById('btnMasterNotes');
+      if (!btn) return;
+      if (ereaderMaintActive) {
+        btn.textContent = '🔒 E-Reader Maintenance';
+        btn.title = (ereaderMaintState && ereaderMaintState.message) || DEFAULT_EREADER_MAINT_MSG_;
+        btn.style.borderColor = 'rgba(239,68,68,0.6)';
+        btn.style.color = '#ef4444';
+      } else {
+        btn.textContent = 'Read Master Notes';
+        btn.title = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }
+    }
+
+    function syncEreaderMaintState_(em) {
+      if (!em || typeof em !== 'object') return false;
+      ereaderMaintState = em;
+      if (em.enabled) {
+        ereaderMaintActive = true;
+        try { localStorage.setItem('sd_ereader_maint_state', JSON.stringify(em)); } catch (e) {}
+        updateEreaderMaintButtonUI_();
+        if (isReaderOpen()) {
+          closePdfReader();
+          showEreaderMaintOverlay_(em);
+        }
+        return true;
+      }
+      const wasActive = ereaderMaintActive;
+      ereaderMaintActive = false;
+      try { localStorage.removeItem('sd_ereader_maint_state'); } catch (e) {}
+      updateEreaderMaintButtonUI_();
+      if (wasActive) {
+        hideEreaderMaintOverlay_();
+        showToast('Master Notes E-Reader is back online!');
+      }
+      return false;
+    }
+
+    function showEreaderMaintOverlay_(em) {
+      const info = em || ereaderMaintState || { enabled: true };
+      ereaderMaintActive = true;
+      ereaderMaintState = info;
+      try { localStorage.setItem('sd_ereader_maint_state', JSON.stringify(info)); } catch (e) {}
+      updateEreaderMaintButtonUI_();
+      if (isReaderOpen()) closePdfReader();
+
+      const ov = document.getElementById('ereaderMaintOverlay');
+      if (!ov) return;
+      const msgEl = document.getElementById('erMaintMessage');
+      const countEl = document.getElementById('erMaintCountdown');
+      const lblEl = document.getElementById('erMaintTimerLbl');
+      const untilEl = document.getElementById('erMaintUntilAt');
+
+      if (msgEl) msgEl.textContent = info.message || DEFAULT_EREADER_MAINT_MSG_;
+
+      clearInterval(ereaderMaintTimerInterval);
+      ereaderMaintTimerInterval = null;
+      const untilIso = info.untilIso ? String(info.untilIso).trim() : '';
+      const untilDate = untilIso ? new Date(untilIso) : null;
+      const hasValidUntil = !!(untilDate && !isNaN(untilDate.getTime()));
+
+      if (hasValidUntil) {
+        const untilMs = untilDate.getTime();
+        if (lblEl) lblEl.textContent = 'Expected Back Online In';
+        if (untilEl) {
+          untilEl.textContent = `Scheduled return: ${untilDate.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })} IST — Quizzes & AI Guru stay open!`;
+        }
+        const tick = () => {
+          const left = untilMs - Date.now();
+          if (left <= 0) {
+            if (countEl) countEl.textContent = 'Any moment!';
+            if (lblEl) lblEl.textContent = 'Waiting for Admin Unlock';
+            return;
+          }
+          if (countEl) countEl.textContent = formatCountdown_(left);
+        };
+        tick();
+        ereaderMaintTimerInterval = setInterval(tick, 1000);
+      } else {
+        if (lblEl) lblEl.textContent = 'Status';
+        if (countEl) countEl.textContent = 'Under Maintenance';
+        if (untilEl) untilEl.textContent = 'Quizzes, AI Guru & Today\'s Notes remain available!';
+      }
+
+      ov.classList.remove('hidden');
+    }
+
+    function hideEreaderMaintOverlay_() {
+      clearInterval(ereaderMaintTimerInterval);
+      ereaderMaintTimerInterval = null;
+      document.getElementById('ereaderMaintOverlay')?.classList.add('hidden');
+    }
+
+    async function checkEreaderMaintStatus(btn) {
+      const restore = btn ? setBtnBusy_(btn, 'Checking...') : () => {};
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getEreaderMaintenanceStatus', token: '', payload: {} })
+        });
+        const data = await res.json();
+        if (data.ok && data.maintenance && data.maintenance.enabled) {
+          syncMaintenanceState_(data.maintenance);
+          return;
+        }
+        if (data.ok && data.ereaderMaintenance) {
+          const stillBlocked = syncEreaderMaintState_(data.ereaderMaintenance);
+          if (stillBlocked && btn) showToast('E-Reader is still under maintenance.');
+        }
+      } catch (e) {
+        if (btn) showToast('E-Reader is still under maintenance — please check again shortly.');
+      } finally {
+        restore();
+      }
+    }
+
+    // ---------------- APP-WIDE INVERT + SCRAMBLE ANTI-SCREENSHOT SHIELD ----------------
+    let appScrambleTimer_ = null;
+    let appScrambleActive_ = false;
+    let appScrambleFromBlur_ = false;
+
+    function populateAppScrambleGrid_(reason) {
+      const grid = document.getElementById('appScrambleGrid');
+      const meta = document.getElementById('appScrambleMeta');
+      const email = (profile && profile.email) ? profile.email : 'PROTECTED_USER';
+      const ts = new Date().toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      if (meta) meta.textContent = `${email} • ${ts} • ${reason || 'SCREENSHOT BLOCKED'}`;
+      if (!grid) return;
+      const modes = ['mir', 'inv', 'both'];
+      const phrases = [
+        'SCREENSHOT BLOCKED',
+        'CONTENT INVERTED',
+        'SAMUTKARSH DIGITAL',
+        email,
+        'DO NOT COPY',
+        'ANTI-PIRACY SHIELD'
+      ];
+      let html = '';
+      for (let i = 0; i < 48; i++) {
+        const cls = modes[i % 3];
+        const base = phrases[i % phrases.length];
+        const mixed = (i % 2 === 0) ? base.split('').reverse().join('') : scrambleString_(base);
+        html += `<div class="pdf-scramble-cell ${cls}">${mixed}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function engageAppScrambleShield_(reason, durationMs, fromBlur) {
+      if (maintenanceActive) return;
+      const veil = document.getElementById('appScrambleVeil');
+      if (!veil) return;
+      appScrambleActive_ = true;
+      appScrambleFromBlur_ = !!fromBlur;
+      populateAppScrambleGrid_(reason);
+      document.body.classList.add('app-ss-scrambled');
+      veil.classList.remove('hidden');
+      clearTimeout(appScrambleTimer_);
+      if (durationMs && durationMs > 0) {
+        appScrambleTimer_ = setTimeout(() => {
+          if (!document.hidden && document.hasFocus()) dismissAppScrambleShield_(true);
+        }, durationMs);
+      }
+    }
+
+    function dismissAppScrambleShield_(force) {
+      if (!force && (document.hidden || !document.hasFocus())) return;
+      clearTimeout(appScrambleTimer_);
+      appScrambleTimer_ = null;
+      appScrambleActive_ = false;
+      appScrambleFromBlur_ = false;
+      document.body.classList.remove('app-ss-scrambled');
+      document.getElementById('appScrambleVeil')?.classList.add('hidden');
+    }
+
+    function isEditableTarget_(el) {
+      if (!el || !el.tagName) return false;
+      const tag = el.tagName.toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    }
+
+    function initAppWideScreenshotShield_() {
+      document.body.classList.add('app-copy-guard');
+
+      // 1. Screenshot / Print / Save / Inspect keyboard shortcuts across ENTIRE app
+      window.addEventListener('keydown', (e) => {
+        if (isReaderOpen()) return; // Reader handler already runs strikes + scramble
+        const key = String(e.key || '');
+        const code = String(e.code || '');
+        const kc = Number(e.keyCode || 0);
+        const lower = key.toLowerCase();
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+        const isPrintScreen = key === 'PrintScreen' || code === 'PrintScreen' || key === 'Snapshot' || code === 'Snapshot' || kc === 44;
+        const isMacShot = e.metaKey && e.shiftKey && ['3', '4', '5'].includes(key);
+        const isWinSnip = e.metaKey && e.shiftKey && lower === 's';
+        const isF5 = key === 'F5' || code === 'F5' || kc === 116;
+        const isChromeOsShot = (e.ctrlKey && isF5) || (e.metaKey && e.shiftKey && isF5) || (e.altKey && e.shiftKey && key === '5') || (e.ctrlKey && e.shiftKey && lower === 's');
+        const isPrintOrSave = ctrlOrMeta && (lower === 'p' || lower === 's');
+        const isViewSrcOrDev = (ctrlOrMeta && lower === 'u') || key === 'F12' || kc === 123 || (ctrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(lower));
+        const isCopyShortcut = ctrlOrMeta && (lower === 'c' || lower === 'x') && !isEditableTarget_(e.target);
+
+        if (isPrintScreen || isMacShot || isWinSnip || isChromeOsShot || isPrintOrSave) {
+          e.preventDefault();
+          e.stopPropagation();
+          try { navigator.clipboard?.writeText('').catch(() => {}); } catch (err) {}
+          engageAppScrambleShield_(`Shortcut Blocked (${key || code || kc})`, 2800, false);
+          return;
+        }
+        if (isViewSrcOrDev || isCopyShortcut) {
+          e.preventDefault();
+          engageAppScrambleShield_('Copy / Inspect Blocked', 1800, false);
+        }
+      }, true);
+
+      window.addEventListener('keyup', (e) => {
+        if (isReaderOpen()) return;
+        const key = String(e.key || '');
+        const code = String(e.code || '');
+        const kc = Number(e.keyCode || 0);
+        if (key === 'PrintScreen' || code === 'PrintScreen' || key === 'Snapshot' || code === 'Snapshot' || kc === 44) {
+          try { navigator.clipboard?.writeText('').catch(() => {}); } catch (err) {}
+          engageAppScrambleShield_('PrintScreen Detected', 2800, false);
+        }
+      }, true);
+
+      // 2. OS screenshot overlay, app switcher, tab switch, or focus loss across ENTIRE app
+      // (Visual invert+scramble only outside E-Reader so students switching to GPay/WhatsApp aren't penalized with strikes!)
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          engageAppScrambleShield_('Screen Capture / App Switch Shield', 0, true);
+        } else if (appScrambleFromBlur_) {
+          clearTimeout(appScrambleTimer_);
+          appScrambleTimer_ = setTimeout(() => dismissAppScrambleShield_(true), 700);
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        if (isReaderOpen()) return;
+        engageAppScrambleShield_('Focus Loss Shield Active', 0, true);
+      });
+
+      window.addEventListener('focus', () => {
+        if (appScrambleActive_ && appScrambleFromBlur_) {
+          clearTimeout(appScrambleTimer_);
+          appScrambleTimer_ = setTimeout(() => dismissAppScrambleShield_(true), 650);
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        engageAppScrambleShield_('Screen Shield Active', 0, true);
+      });
+
+      window.addEventListener('beforeprint', (e) => {
+        if (e && e.preventDefault) e.preventDefault();
+        engageAppScrambleShield_('Printing Blocked', 2600, false);
+      });
+
+      // 3. Mobile 3-finger screenshot swipe heuristic across ENTIRE app
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length >= 3) {
+          engageAppScrambleShield_('Multi-touch Screenshot Gesture Detected', 2600, false);
+        }
+      }, { passive: true, capture: true });
+
+      // 4. Block right-click, drag, copy/cut outside editable inputs across ENTIRE app
+      document.addEventListener('contextmenu', (e) => {
+        if (!isEditableTarget_(e.target)) e.preventDefault();
+      });
+      document.addEventListener('dragstart', (e) => {
+        if (!isEditableTarget_(e.target)) e.preventDefault();
+      });
+      document.addEventListener('copy', (e) => {
+        if (!isEditableTarget_(e.target)) {
+          e.preventDefault();
+          engageAppScrambleShield_('Copy Blocked', 1400, false);
+        }
+      });
+      document.addEventListener('cut', (e) => {
+        if (!isEditableTarget_(e.target)) e.preventDefault();
+      });
     }
 
     // Fast polling: check every 3s while locked so turning Maintenance OFF restores the site almost instantly
@@ -5404,23 +5906,39 @@
       }, 3000);
     }
     startMaintWatch_();
-    window.addEventListener('focus', () => { if (maintenanceActive) checkMaintenanceStatus(null); });
-    window.addEventListener('online', () => { if (maintenanceActive) checkMaintenanceStatus(null); });
+    window.addEventListener('focus', () => {
+      if (maintenanceActive) checkMaintenanceStatus(null);
+      else if (ereaderMaintActive) checkEreaderMaintStatus(null);
+    });
+    window.addEventListener('online', () => {
+      if (maintenanceActive) checkMaintenanceStatus(null);
+      else if (ereaderMaintActive) checkEreaderMaintStatus(null);
+    });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && maintenanceActive) checkMaintenanceStatus(null);
+      if (!document.hidden) {
+        if (maintenanceActive) checkMaintenanceStatus(null);
+        else if (ereaderMaintActive) checkEreaderMaintStatus(null);
+      }
     });
 
     window.addEventListener('load', async () => {
       initPdfReaderEvents_();
-      // Fail-closed: if this device already saw Maintenance ON before refresh, lock immediately (zero button flash!)
+      initAppWideScreenshotShield_();
+      // Fail-closed: if this device already saw Maintenance or E-Reader Maintenance ON before refresh, apply immediately
       const cachedMaint = readCachedMaintState_();
       if (cachedMaint && cachedMaint.enabled) {
         showMaintenanceOverlay_(cachedMaint);
       }
+      const cachedErMaint = readCachedEreaderMaintState_();
+      if (cachedErMaint && cachedErMaint.enabled) {
+        ereaderMaintActive = true;
+        ereaderMaintState = cachedErMaint;
+        updateEreaderMaintButtonUI_();
+      }
       setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1200);
       const params = new URLSearchParams(window.location.search);
       const cfOrderId = params.get('cf_order_id');
-      // Always verify authoritative maintenance state with the server before showing any screen or button
+      // Always verify authoritative maintenance & e-reader state with the server before showing any screen or button
       try {
         const mRes = await fetch(API_URL, {
           method: 'POST',
@@ -5428,6 +5946,9 @@
           body: JSON.stringify({ action: 'getMaintenanceStatus', token: '', payload: {} })
         });
         const mData = await mRes.json();
+        if (mData.ok && mData.ereaderMaintenance) {
+          syncEreaderMaintState_(mData.ereaderMaintenance);
+        }
         if (mData.ok && mData.maintenance) {
           if (mData.maintenance.enabled) {
             showMaintenanceOverlay_(mData.maintenance);

@@ -690,42 +690,123 @@
       #authView { margin: 18px auto; padding: 24px 20px; }
     }
 
-    /* ---------------- LIVE TOP QUOTA STRIP ---------------- */
+    /* ---------------- COMPACT LIVE TOP QUOTA STRIP ---------------- */
     #topQuotaStrip {
-      max-width: 1200px; margin: 16px auto 0; padding: 0 24px;
+      max-width: 1200px; margin: 8px auto 0; padding: 0 24px;
     }
     @media (max-width: 768px) {
-      #topQuotaStrip { margin: 12px auto 0; padding: 0 14px; }
+      #topQuotaStrip { margin: 6px auto 0; padding: 0 12px; }
     }
     .quota-strip-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
     }
-    @media (max-width: 768px) { .quota-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+    @media (max-width: 768px) {
+      .quota-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    }
     .quota-chip {
       background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 14px;
-      display: flex; flex-direction: column; gap: 3px; min-width: 0;
-      box-shadow: var(--shadow-sm);
-      transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out), transform 0.12s var(--ease-out);
+      border-radius: 10px; padding: 5px 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0;
+      box-shadow: var(--shadow-xs, 0 1px 2px rgba(0,0,0,0.03));
+      transition: border-color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
+      cursor: pointer;
     }
-    .quota-chip.clickable { cursor: pointer; }
-    .quota-chip.clickable:hover { border-color: var(--accent); }
-    .quota-chip.clickable:active { transform: scale(0.98); }
+    .quota-chip:hover { border-color: var(--accent); }
     .quota-chip-lbl {
-      font-size: 0.72rem; font-weight: 600; color: var(--muted);
+      font-size: 0.69rem; font-weight: 600; color: var(--muted);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .quota-chip-val {
-      font-size: 0.96rem; font-weight: 700; color: var(--text);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-size: 0.78rem; font-weight: 800; color: var(--text);
+      white-space: nowrap; flex-shrink: 0;
     }
     .quota-chip-val.ok { color: var(--success); }
     .quota-chip-val.warn { color: var(--warn); }
     .quota-chip-val.low { color: var(--danger); }
-    .quota-chip-sub {
-      font-size: 0.72rem; color: var(--muted);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+
+    /* ---------------- BIG HOME SUBSCRIPTION BADGE & PROFILE ---------------- */
+    .home-hero-left { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .home-hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sub-hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 14px;
+      font-size: 1rem; font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; line-height: 1;
+      border: 1px solid transparent;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out);
     }
+    .sub-hero-badge:hover { transform: translateY(-1px); }
+    .sub-hero-badge.free {
+      background: linear-gradient(135deg, #475569, #334155);
+      color: #f8fafc;
+      border-color: rgba(148,163,184,0.35);
+    }
+    .sub-hero-badge.plus {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8 55%, #0ea5e9);
+      color: #ffffff;
+      border-color: rgba(147,197,253,0.45);
+      box-shadow: 0 8px 22px rgba(37,99,235,0.34);
+    }
+    .sub-hero-badge.pro {
+      background: linear-gradient(135deg, #b45309, #f59e0b 45%, #fde047 95%);
+      color: #422006;
+      border-color: rgba(254,240,138,0.85);
+      box-shadow: 0 8px 24px rgba(245,158,11,0.42);
+    }
+    .gemini-star-icon { width: 20px; height: 20px; flex-shrink: 0; display: inline-block; filter: drop-shadow(0 1px 2px rgba(120,53,15,0.35)); }
+    .sub-hero-badge.compact { padding: 6px 12px; font-size: 0.82rem; border-radius: 10px; gap: 6px; }
+    .sub-hero-badge.compact .gemini-star-icon { width: 15px; height: 15px; }
+
+    .profile-hdr-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--primary); color: #ffffff;
+      font-size: 0.78rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; overflow: hidden; cursor: pointer; flex-shrink: 0;
+      transition: transform 0.14s var(--ease-out), border-color 0.14s var(--ease-out);
+    }
+    .profile-hdr-btn:hover { transform: scale(1.05); border-color: var(--accent); }
+    .profile-hdr-btn.hidden { display: none !important; }
+    .profile-hdr-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .profile-hero {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 14px; border-radius: 14px;
+      background: var(--bg-soft, rgba(148,163,184,0.08));
+      border: 1px solid var(--border); margin-top: 8px;
+    }
+    .profile-avatar-lg {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; font-size: 1.55rem; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; border: 3px solid var(--card);
+      box-shadow: var(--shadow-sm); flex-shrink: 0;
+    }
+    .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-identity { flex: 1; min-width: 180px; }
+    .profile-identity h4 { font-size: 1.08rem; font-weight: 800; margin: 0; }
+    .profile-identity .p-meta { font-size: 0.82rem; color: var(--muted); margin-top: 2px; word-break: break-all; }
+    .profile-photo-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .profile-plan-card {
+      margin-top: 12px; padding: 14px; border-radius: 14px;
+      border: 1px solid var(--border-strong); background: var(--card);
+    }
+    .profile-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .profile-kv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 520px) { .profile-kv-grid { grid-template-columns: 1fr; } }
+    .profile-kv {
+      background: var(--bg-soft, rgba(148,163,184,0.08));
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    }
+    .profile-kv .k { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .profile-kv .v { font-size: 0.9rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+    .profile-kv .s { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+    .profile-actions-row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 
     /* ---------------- BACK LINK ---------------- */
     .back-link-btn {
@@ -1882,6 +1963,7 @@
     body.app-ss-scrambled > #topQuotaStrip,
     body.app-ss-scrambled > #mobileBottomNav,
     body.app-ss-scrambled > #plansModal,
+    body.app-ss-scrambled > #profileModal,
     body.app-ss-scrambled > #apkPromptModal,
     body.app-ss-scrambled > dialog#pdfReaderDialog {
       filter: invert(1) hue-rotate(180deg) contrast(2.2) saturate(2.4) blur(10px) !important;
@@ -2052,6 +2134,9 @@
         <button type="button" id="themeToggleBtn" class="icon-btn" onclick="toggleTheme()" title="Toggle Light/Dark Mode" aria-label="Toggle light or dark mode">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
+        <button type="button" id="profileHeaderBtn" class="profile-hdr-btn hidden" onclick="openProfileModal()" title="Student Profile" aria-label="Open Student Profile">
+          <span id="profileHeaderInitials">S</span>
+        </button>
         <button id="logoutBtn" class="btn btn-outline btn-sm desktop-logout hidden" onclick="logout()">Logout</button>
       </div>
     </div>
@@ -2059,25 +2144,21 @@
 
   <div id="topQuotaStrip" class="hidden no-print" aria-label="Remaining limits">
     <div class="quota-strip-grid">
-      <div class="quota-chip" id="qcTests">
-        <span class="quota-chip-lbl">35-Q Tests Today</span>
+      <div class="quota-chip" id="qcTests" onclick="openProfileModal()" title="Tap to view full plan & remaining limits">
+        <span class="quota-chip-lbl">Tests</span>
         <span class="quota-chip-val" id="qcTestsVal">—</span>
-        <span class="quota-chip-sub" id="qcTestsSub">—</span>
       </div>
-      <div class="quota-chip clickable" id="qcRefuel" onclick="openPlansModal()" title="View plans & extra 35-Q packs">
-        <span class="quota-chip-lbl">Extra 35-Q Refuel</span>
-        <span class="quota-chip-val" id="qcRefuelVal">—</span>
-        <span class="quota-chip-sub" id="qcRefuelSub">—</span>
-      </div>
-      <div class="quota-chip clickable" id="qcAi" onclick="openPlansModal()" title="AI Guru explanation quota">
-        <span class="quota-chip-lbl">AI Guru Answers</span>
+      <div class="quota-chip" id="qcAi" onclick="openProfileModal()" title="Tap to view AI Guru explanations left">
+        <span class="quota-chip-lbl">AI Guru</span>
         <span class="quota-chip-val" id="qcAiVal">—</span>
-        <span class="quota-chip-sub" id="qcAiSub">—</span>
       </div>
-      <div class="quota-chip clickable" id="qcPdf" onclick="openPlansModal()" title="Notes & Master Notes PDF status">
-        <span class="quota-chip-lbl">Notes &amp; PDFs</span>
+      <div class="quota-chip" id="qcNotes" onclick="openProfileModal()" title="Tap to view Today's Notes left">
+        <span class="quota-chip-lbl">Notes</span>
+        <span class="quota-chip-val" id="qcNotesVal">—</span>
+      </div>
+      <div class="quota-chip" id="qcPdf" onclick="openProfileModal()" title="Tap to view Master Notes PDF access">
+        <span class="quota-chip-lbl">PDFs</span>
         <span class="quota-chip-val" id="qcPdfVal">—</span>
-        <span class="quota-chip-sub" id="qcPdfSub">—</span>
       </div>
     </div>
   </div>
@@ -2108,11 +2189,27 @@
 
     <div id="homeView" class="hidden">
       <div class="card home-hero-card">
-        <div>
+        <div class="home-hero-left">
           <h3 id="welcomeUser">Hello!</h3>
           <p id="usageSummary" class="home-hero-sub"></p>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="openPlansModal()">Manage Plan</button>
+        <div class="home-hero-actions">
+          <button type="button" id="homePlanBadge" class="sub-hero-badge free" onclick="openProfileModal()" title="View subscription & profile">
+            <span id="homePlanBadgeText">FREE PREVIEW</span>
+            <svg id="homePlanGeminiIcon" class="gemini-star-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <defs>
+                <linearGradient id="gemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#4285f4"/>
+                  <stop offset="45%" stop-color="#9b72cb"/>
+                  <stop offset="100%" stop-color="#d96570"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#gemGrad)" d="M12 1.5C12.3 7.1 16.9 11.7 22.5 12C16.9 12.3 12.3 16.9 12 22.5C11.7 16.9 7.1 12.3 1.5 12C7.1 11.7 11.7 7.1 12 1.5Z"/>
+            </svg>
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="openProfileModal()">Profile</button>
+          <button class="btn btn-outline btn-sm" onclick="openPlansModal()">Manage Plan</button>
+        </div>
       </div>
       <div id="resumeBanner" class="card hidden" style="border:1px solid var(--accent); background:var(--accent-soft, rgba(124,58,237,0.08)); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div style="max-width:620px;">
@@ -2412,6 +2509,74 @@
       </div>
     </div>
   </dialog>
+
+  <!-- STUDENT PROFILE MODAL -->
+  <div id="profileModal" class="modal-bg hidden" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal" style="max-width:540px;">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <h3>Student Profile</h3>
+        <button class="icon-btn" onclick="closeProfileModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="profile-hero">
+        <div class="profile-avatar-lg" id="profileModalAvatar">S</div>
+        <div class="profile-identity">
+          <h4 id="pmName">Student</h4>
+          <div class="p-meta" id="pmEmail">—</div>
+          <div class="p-meta" id="pmPhone">—</div>
+          <div class="profile-photo-actions">
+            <input type="file" id="profilePhotoInput" accept="image/*" class="hidden" onchange="handleProfilePhotoChange_(this)" />
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('profilePhotoInput').click()">Upload Photo</button>
+            <button type="button" id="pmRemovePhotoBtn" class="btn btn-outline btn-sm hidden" onclick="removeProfilePhoto_()">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-plan-card">
+        <div class="profile-plan-top">
+          <div>
+            <div style="font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em;">Active Subscription</div>
+            <div id="pmPlanValidity" style="font-size:0.84rem; color:var(--muted); margin-top:3px;">—</div>
+          </div>
+          <span id="pmPlanBadge" class="sub-hero-badge compact free">
+            <span id="pmPlanBadgeText">FREE</span>
+            <svg id="pmPlanGeminiIcon" class="gemini-star-icon hidden" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="url(#gemGrad)" d="M12 1.5C12.3 7.1 16.9 11.7 22.5 12C16.9 12.3 12.3 16.9 12 22.5C11.7 16.9 7.1 12.3 1.5 12C7.1 11.7 11.7 7.1 12 1.5Z"/>
+            </svg>
+          </span>
+        </div>
+        <div id="pmAddonsRow" style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;"></div>
+        <div class="profile-kv-grid">
+          <div class="profile-kv">
+            <div class="k">35-Q Chapter Tests Left</div>
+            <div class="v" id="pmTestsVal">—</div>
+            <div class="s" id="pmTestsSub">—</div>
+          </div>
+          <div class="profile-kv">
+            <div class="k">AI Guru Explanations Left</div>
+            <div class="v" id="pmAiVal">—</div>
+            <div class="s" id="pmAiSub">—</div>
+          </div>
+          <div class="profile-kv">
+            <div class="k">Today's Revision Notes</div>
+            <div class="v" id="pmNotesVal">—</div>
+            <div class="s" id="pmNotesSub">—</div>
+          </div>
+          <div class="profile-kv">
+            <div class="k">PDFs &amp; Account Safety</div>
+            <div class="v" id="pmPdfVal">—</div>
+            <div class="s" id="pmStrikeSub">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-actions-row">
+        <button type="button" class="btn btn-primary" onclick="closeProfileModal(); openPlansModal();">Manage / Upgrade Plan</button>
+        <button type="button" class="btn btn-outline" onclick="closeProfileModal(); logout();">Log Out</button>
+      </div>
+    </div>
+  </div>
 
   <!-- PLANS MODAL -->
   <div id="plansModal" class="modal-bg hidden" onclick="if(event.target===this) closePlansModal()">
@@ -3298,86 +3463,280 @@
       }
     }
 
+    function getAvatarStorageKey_(email) {
+      const id = String(email || (profile && profile.email) || 'guest').toLowerCase().trim().replace(/[^a-z0-9@._-]/g, '_');
+      return `sd_avatar_${id}`;
+    }
+
+    function getStudentInitials_(name) {
+      const parts = String(name || 'S').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return 'S';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function getSavedAvatarDataUrl_() {
+      if (!profile || !profile.email) return '';
+      try { return localStorage.getItem(getAvatarStorageKey_(profile.email)) || ''; } catch (e) { return ''; }
+    }
+
+    function renderAvatarSlots_() {
+      if (!profile) return;
+      const dataUrl = getSavedAvatarDataUrl_();
+      const initials = getStudentInitials_(profile.name || profile.email);
+      const hdrBtn = document.getElementById('profileHeaderBtn');
+      if (hdrBtn) {
+        hdrBtn.innerHTML = dataUrl
+          ? `<img src="${dataUrl}" alt="${escapeHtmlSafe_(profile.name || 'Profile')}" />`
+          : `<span id="profileHeaderInitials">${escapeHtmlSafe_(initials)}</span>`;
+      }
+      const pmAv = document.getElementById('profileModalAvatar');
+      if (pmAv) {
+        pmAv.innerHTML = dataUrl
+          ? `<img src="${dataUrl}" alt="${escapeHtmlSafe_(profile.name || 'Profile')}" />`
+          : escapeHtmlSafe_(initials);
+      }
+      const rmBtn = document.getElementById('pmRemovePhotoBtn');
+      if (rmBtn) rmBtn.classList.toggle('hidden', !dataUrl);
+    }
+
+    function handleProfilePhotoChange_(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select an image file.');
+        input.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 180;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = Math.max(0, (img.width - minSide) / 2);
+          const sy = Math.max(0, (img.height - minSide) / 2);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const compressed = canvas.toDataURL('image/jpeg', 0.82);
+          try {
+            localStorage.setItem(getAvatarStorageKey_(profile.email), compressed);
+            renderAvatarSlots_();
+            showToast('Profile photo updated!');
+          } catch (e) {
+            showToast('Could not save photo — storage is full.');
+          }
+          input.value = '';
+        };
+        img.onerror = () => { showToast('Could not read that image.'); input.value = ''; };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProfilePhoto_() {
+      try { localStorage.removeItem(getAvatarStorageKey_(profile.email)); } catch (e) {}
+      renderAvatarSlots_();
+      showToast('Profile photo removed.');
+    }
+
+    function applyPlanBadgeStyle_(badgeEl, textEl, iconEl, planCode) {
+      if (!badgeEl || !textEl) return;
+      const code = String(planCode || 'FREE').toUpperCase();
+      badgeEl.classList.remove('free', 'plus', 'pro');
+      if (code === 'PRO') {
+        badgeEl.classList.add('pro');
+        textEl.textContent = 'PRO';
+        if (iconEl) iconEl.classList.remove('hidden');
+      } else if (code === 'PLUS') {
+        badgeEl.classList.add('plus');
+        textEl.textContent = 'PLUS';
+        if (iconEl) iconEl.classList.add('hidden');
+      } else {
+        badgeEl.classList.add('free');
+        textEl.textContent = 'FREE PREVIEW';
+        if (iconEl) iconEl.classList.add('hidden');
+      }
+    }
+
+    function formatExpiryShort_(iso) {
+      if (!iso) return 'No expiry (Free Preview)';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return 'Valid until ' + d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+    }
+
+    function populateProfileModal_() {
+      if (!profile) return;
+      renderAvatarSlots_();
+      const u = profile.usage || {};
+      const freshMax = Number(u.freshMcqDailyMax || 4);
+      const freshUsed = Number(u.freshMcqUsedToday || 0);
+      const freshLeft = Math.max(0, freshMax - freshUsed);
+      const aiFreshMax = Number(u.freshAiDailyMax || 15);
+      const aiFreshUsed = Number(u.freshAiUsedToday || 0);
+      const aiFreshLeft = Math.max(0, aiFreshMax - aiFreshUsed);
+      const notesLimit = (u.dailyNotesLimit !== undefined) ? Number(u.dailyNotesLimit) : (profile.plan === 'PRO' ? -1 : (profile.plan === 'PLUS' ? 5 : 1));
+      const notesUsed = Number(u.dailyNotesUsed || 0);
+      const notesLeft = notesLimit === -1 ? -1 : Math.max(0, notesLimit - notesUsed);
+
+      document.getElementById('pmName').textContent = profile.name || 'Student';
+      document.getElementById('pmEmail').textContent = profile.email || '—';
+      document.getElementById('pmPhone').textContent = profile.phone ? `Mobile: ${profile.phone}` : 'Mobile: Not provided';
+      document.getElementById('pmPlanValidity').textContent = profile.isSubscribed
+        ? `${profile.planName || profile.plan} • ${formatExpiryShort_(profile.planExpiry)}`
+        : 'Free Preview • 1 chapter/subject unlocked';
+      applyPlanBadgeStyle_(
+        document.getElementById('pmPlanBadge'),
+        document.getElementById('pmPlanBadgeText'),
+        document.getElementById('pmPlanGeminiIcon'),
+        profile.plan
+      );
+
+      const addons = [];
+      if (profile.plan === 'PRO') addons.push('Refuel & Full AI Guru included');
+      else {
+        if (profile.hasRefuel) addons.push(`Refuel Add-On (${Number(profile.refuelDaysLeft || 0)}d left)`);
+        if (profile.hasAiGuruAddon) addons.push(`AI Guru Add-On (${Number(profile.aiGuruAddonDaysLeft || 0)}d left)`);
+      }
+      document.getElementById('pmAddonsRow').textContent = addons.length ? `Included: ${addons.join(' • ')}` : 'Add-ons: None active';
+
+      const pmTestsVal = document.getElementById('pmTestsVal');
+      const pmTestsSub = document.getElementById('pmTestsSub');
+      if (u.dailyMcqLimit === -1) {
+        pmTestsVal.textContent = 'Unlimited cached';
+        pmTestsSub.textContent = `${freshLeft}/${freshMax} fresh AI sets left today (${Number(u.dailyMcqUsed || 0)} taken today)`;
+      } else {
+        const left = Math.max(0, Number(u.dailyMcqLimit || 0) - Number(u.dailyMcqUsed || 0));
+        pmTestsVal.textContent = `${left} of ${u.dailyMcqLimit} left`;
+        pmTestsSub.textContent = `${Number(u.dailyMcqUsed || 0)} used today • resets 12 AM IST`;
+      }
+
+      const pmAiVal = document.getElementById('pmAiVal');
+      const pmAiSub = document.getElementById('pmAiSub');
+      if (u.compAiLimit === -1) {
+        pmAiVal.textContent = `${aiFreshLeft}/${aiFreshMax} fresh today`;
+        pmAiSub.textContent = `Cached explanations: Unlimited (${Number(u.compAiUsed || 0)} viewed)`;
+      } else {
+        const left = Math.max(0, Number(u.compAiLimit || 0) - Number(u.compAiUsed || 0));
+        pmAiVal.textContent = `${left} of ${u.compAiLimit} left`;
+        pmAiSub.textContent = `${Number(u.compAiUsed || 0)} used total`;
+      }
+
+      const pmNotesVal = document.getElementById('pmNotesVal');
+      const pmNotesSub = document.getElementById('pmNotesSub');
+      if (notesLimit === -1) {
+        pmNotesVal.textContent = 'Unlimited';
+        pmNotesSub.textContent = `${notesUsed} generated today • ${getSolvedHistory_().length} MCQs tracked`;
+      } else {
+        pmNotesVal.textContent = `${notesLeft} of ${notesLimit} left`;
+        pmNotesSub.textContent = `${notesUsed} used today • resets 12 AM IST`;
+      }
+
+      document.getElementById('pmPdfVal').textContent = profile.allowPdfDownload ? 'All 56 PDFs (Download ON)' : 'View-Only E-Reader';
+      const sc = Number(profile.strikeCount || 0);
+      document.getElementById('pmStrikeSub').textContent = sc > 0 ? `Safety strikes: ${sc}/${STRIKE_LIMIT}` : 'Account status: Clean (0/2 strikes)';
+    }
+
+    function openProfileModal() {
+      if (!profile) return;
+      populateProfileModal_();
+      document.getElementById('profileModal')?.classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profileModal')?.classList.add('hidden');
+    }
+
     function updateHeaderAndUsage() {
       if (!profile) return;
       document.getElementById('planBadge').textContent = profile.plan;
-      ['planBadge', 'viewPlanBtn', 'logoutBtn'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+      ['planBadge', 'viewPlanBtn', 'logoutBtn', 'profileHeaderBtn'].forEach(id => document.getElementById(id)?.classList.remove('hidden'));
       document.getElementById('welcomeUser').textContent = 'Welcome, ' + profile.name;
       document.getElementById('planShowcaseBanner').classList.toggle('hidden', !!profile.isSubscribed);
+
+      applyPlanBadgeStyle_(
+        document.getElementById('homePlanBadge'),
+        document.getElementById('homePlanBadgeText'),
+        document.getElementById('homePlanGeminiIcon'),
+        profile.plan
+      );
+      renderAvatarSlots_();
+
       const u = profile.usage || {};
-      const testsTxt = u.dailyMcqLimit === -1 ? 'Unlimited tests' : `${u.dailyMcqUsed}/${u.dailyMcqLimit} tests today`;
+      const freshMax = Number(u.freshMcqDailyMax || 4);
+      const freshUsed = Number(u.freshMcqUsedToday || 0);
+      const freshLeft = Math.max(0, freshMax - freshUsed);
+      const aiFreshMax = Number(u.freshAiDailyMax || 15);
+      const aiFreshUsed = Number(u.freshAiUsedToday || 0);
+      const aiFreshLeft = Math.max(0, aiFreshMax - aiFreshUsed);
+      const notesLimit = (u.dailyNotesLimit !== undefined) ? Number(u.dailyNotesLimit) : (profile.plan === 'PRO' ? -1 : (profile.plan === 'PLUS' ? 5 : 1));
+      const notesUsed = Number(u.dailyNotesUsed || 0);
+      const notesLeft = notesLimit === -1 ? -1 : Math.max(0, notesLimit - notesUsed);
       const solvedCount = getSolvedHistory_().length;
-      const notesTxt = solvedCount > 0 ? `${solvedCount} solved MCQs tracked` : "Today's Notes free";
-      const aiTxt = u.compAiLimit === -1 ? 'Full AI Guru' : `${u.compAiUsed}/${u.compAiLimit} AI Guru used`;
-      document.getElementById('usageSummary').textContent = `${profile.planName}  •  ${testsTxt}  •  ${notesTxt}  •  ${aiTxt}`;
+
+      const testsTxt = u.dailyMcqLimit === -1 ? `∞ tests (${freshLeft}/${freshMax} fresh)` : `${Math.max(0, Number(u.dailyMcqLimit || 0) - Number(u.dailyMcqUsed || 0))}/${u.dailyMcqLimit} tests left`;
+      const aiTxt = u.compAiLimit === -1 ? `${aiFreshLeft}/${aiFreshMax} fresh AI Guru` : `${Math.max(0, Number(u.compAiLimit || 0) - Number(u.compAiUsed || 0))}/${u.compAiLimit} AI Guru left`;
+      const notesTxt = notesLimit === -1 ? `${solvedCount} MCQs tracked` : `${notesLeft}/${notesLimit} notes left`;
+      document.getElementById('usageSummary').textContent = `${profile.planName}  •  ${testsTxt}  •  ${aiTxt}  •  ${notesTxt}`;
       if (profile.upiId) document.getElementById('upiIdDisplay').textContent = profile.upiId;
 
-      // Update always-visible top quota strip
+      // Update compact live top quota strip
       const strip = document.getElementById('topQuotaStrip');
       const authVisible = !document.getElementById('authView').classList.contains('hidden');
       if (strip) strip.classList.toggle('hidden', authVisible);
 
       const tVal = document.getElementById('qcTestsVal');
-      const tSub = document.getElementById('qcTestsSub');
-      const freshMax = Number(u.freshMcqDailyMax || 12);
-      const freshUsed = Number(u.freshMcqUsedToday || 0);
-      const freshLeft = Math.max(0, freshMax - freshUsed);
-      if (u.dailyMcqLimit === -1) {
-        tVal.textContent = 'Unlimited';
-        tVal.className = 'quota-chip-val ok';
-        tSub.textContent = `${freshLeft}/${freshMax} fresh AI sets left`;
-      } else {
-        const left = Math.max(0, Number(u.dailyMcqLimit || 0) - Number(u.dailyMcqUsed || 0));
-        tVal.textContent = `${left} / ${u.dailyMcqLimit} left`;
-        tVal.className = `quota-chip-val ${left === 0 ? 'low' : (left === 1 ? 'warn' : 'ok')}`;
-        tSub.textContent = `${u.dailyMcqUsed} used today • resets 12 AM`;
-      }
-
-      const rVal = document.getElementById('qcRefuelVal');
-      const rSub = document.getElementById('qcRefuelSub');
-      if (profile.plan === 'PRO') {
-        rVal.textContent = 'Included';
-        rVal.className = 'quota-chip-val ok';
-        rSub.textContent = `${freshLeft}/${freshMax} fresh extra 35-Q left`;
-      } else if (profile.hasRefuel) {
-        const days = Number(profile.refuelDaysLeft || 0);
-        rVal.textContent = days > 0 ? `${days}d active` : 'Active';
-        rVal.className = 'quota-chip-val ok';
-        rSub.textContent = `${freshLeft}/${freshMax} fresh 35-Q left today`;
-      } else {
-        rVal.textContent = 'Not active';
-        rVal.className = 'quota-chip-val';
-        rSub.textContent = 'Tap for 7d/30d extra 35-Qs';
+      if (tVal) {
+        if (u.dailyMcqLimit === -1) {
+          tVal.textContent = `∞ • ${freshLeft}/${freshMax}`;
+          tVal.className = `quota-chip-val ${freshLeft === 0 ? 'warn' : 'ok'}`;
+        } else {
+          const left = Math.max(0, Number(u.dailyMcqLimit || 0) - Number(u.dailyMcqUsed || 0));
+          tVal.textContent = `${left}/${u.dailyMcqLimit}`;
+          tVal.className = `quota-chip-val ${left === 0 ? 'low' : (left === 1 ? 'warn' : 'ok')}`;
+        }
       }
 
       const aVal = document.getElementById('qcAiVal');
-      const aSub = document.getElementById('qcAiSub');
-      const aiFreshMax = Number(u.freshAiDailyMax || 40);
-      const aiFreshUsed = Number(u.freshAiUsedToday || 0);
-      const aiFreshLeft = Math.max(0, aiFreshMax - aiFreshUsed);
-      if (u.compAiLimit === -1) {
-        aVal.textContent = `${aiFreshLeft}/${aiFreshMax} fresh`;
-        aVal.className = `quota-chip-val ${aiFreshLeft === 0 ? 'warn' : 'ok'}`;
-        aSub.textContent = profile.hasAiGuruAddon && profile.plan !== 'PRO' && profile.aiGuruAddonDaysLeft
-          ? `Add-On: ${profile.aiGuruAddonDaysLeft}d • Cached ∞`
-          : 'Cached answers: Unlimited';
-      } else {
-        const aiLeft = Math.max(0, Number(u.compAiLimit || 0) - Number(u.compAiUsed || 0));
-        aVal.textContent = `${aiLeft} / ${u.compAiLimit} left`;
-        aVal.className = `quota-chip-val ${aiLeft === 0 ? 'low' : (aiLeft <= 2 ? 'warn' : 'ok')}`;
-        aSub.textContent = `${u.compAiUsed} used total • ${profile.plan}`;
+      if (aVal) {
+        if (u.compAiLimit === -1) {
+          aVal.textContent = `${aiFreshLeft}/${aiFreshMax}`;
+          aVal.className = `quota-chip-val ${aiFreshLeft === 0 ? 'warn' : 'ok'}`;
+        } else {
+          const aiLeft = Math.max(0, Number(u.compAiLimit || 0) - Number(u.compAiUsed || 0));
+          aVal.textContent = `${aiLeft}/${u.compAiLimit}`;
+          aVal.className = `quota-chip-val ${aiLeft === 0 ? 'low' : (aiLeft <= 2 ? 'warn' : 'ok')}`;
+        }
+      }
+
+      const nVal = document.getElementById('qcNotesVal');
+      if (nVal) {
+        if (notesLimit === -1) {
+          nVal.textContent = '∞';
+          nVal.className = 'quota-chip-val ok';
+        } else {
+          nVal.textContent = `${notesLeft}/${notesLimit}`;
+          nVal.className = `quota-chip-val ${notesLeft === 0 ? 'low' : (notesLeft === 1 ? 'warn' : 'ok')}`;
+        }
       }
 
       const pVal = document.getElementById('qcPdfVal');
-      const pSub = document.getElementById('qcPdfSub');
-      if (profile.allowPdfDownload) {
-        pVal.textContent = 'All 56 PDFs';
-        pVal.className = 'quota-chip-val ok';
-        pSub.textContent = 'Notes Report: Free & ∞';
-      } else {
-        pVal.textContent = 'View-Only';
-        pVal.className = 'quota-chip-val warn';
-        pSub.textContent = 'Notes Report: Free • PDF on Pro';
+      if (pVal) {
+        if (profile.allowPdfDownload) {
+          pVal.textContent = 'All 56';
+          pVal.className = 'quota-chip-val ok';
+        } else {
+          pVal.textContent = 'View-Only';
+          pVal.className = 'quota-chip-val warn';
+        }
+      }
+
+      if (!document.getElementById('profileModal')?.classList.contains('hidden')) {
+        populateProfileModal_();
       }
     }
 
@@ -3746,6 +4105,7 @@
 
       hideSuspendedLock_();
       closePlansModal();
+      closeProfileModal();
 
       // Clear all in-memory student state
       token = ''; profile = null; chaptersData = [];
@@ -3761,7 +4121,7 @@
       ['cwQuestionsList', 'cwPaletteGrid', 'compQuestionsList', 'compPaletteGrid', 'notesBody', 'cwSubject', 'cwChapter'].forEach(id => {
         const el = document.getElementById(id); if (el) el.innerHTML = '';
       });
-      ['cwMcqWrap', 'compQuestionsWrap', 'todaysNotesWrap', 'resumeBanner', 'planBadge', 'viewPlanBtn', 'logoutBtn', 'topQuotaStrip', 'desktopNav', 'mobileBottomNav'].forEach(id => {
+      ['cwMcqWrap', 'compQuestionsWrap', 'todaysNotesWrap', 'resumeBanner', 'planBadge', 'viewPlanBtn', 'logoutBtn', 'profileHeaderBtn', 'topQuotaStrip', 'desktopNav', 'mobileBottomNav'].forEach(id => {
         document.getElementById(id)?.classList.add('hidden');
       });
       const cwSc = document.getElementById('cwScore'); if (cwSc) cwSc.textContent = 'Score: 0 / 0';
@@ -4153,8 +4513,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v43`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v43`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v45`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v45`;
       }
     }
 
@@ -4261,8 +4621,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v43`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v43`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v45`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v45`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -4571,8 +4931,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v43`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v43`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v45`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v45`;
       }
     }
 

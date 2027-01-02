@@ -4134,8 +4134,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v41`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v41`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v42`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v42`;
       }
     }
 
@@ -4242,8 +4242,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v41`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v41`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v42`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v42`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -4552,8 +4552,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v41`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v41`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v42`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v42`;
       }
     }
 
@@ -6902,21 +6902,146 @@
     let mrRenderSeq_ = 0;
     let lastMrTranslateError_ = '';
     let mrErrorAlertedAt_ = 0;
+    let mrBackendMissing_ = false;
+    let mrActiveEngineLabel_ = 'Zero AI Translator';
 
     function hasDevanagari_(text) {
       return /[\u0900-\u097F]/.test(String(text || ''));
     }
 
+    function decodeHtmlEntitiesClient_(str) {
+      const s = String(str || '');
+      if (!s.includes('&')) return s;
+      const el = document.createElement('textarea');
+      el.innerHTML = s;
+      return el.value;
+    }
+
+    function maskMathAndTagsClient_(raw) {
+      const tokens = [];
+      const masked = String(raw || '').replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|<[^>]+>/g, (match) => {
+        const idx = tokens.length;
+        tokens.push(match);
+        return `__SDTOK${idx}__`;
+      });
+      return { masked, tokens };
+    }
+
+    function unmaskMathAndTagsClient_(translated, tokens) {
+      let out = decodeHtmlEntitiesClient_(translated);
+      for (let i = 0; i < tokens.length; i++) {
+        out = out.replace(new RegExp(`__\\s*SDTOK\\s*${i}\\s*__`, 'gi'), tokens[i]);
+      }
+      return out;
+    }
+
+    function splitLongTextForMyMemory_(text, maxLen) {
+      const s = String(text || '').trim();
+      if (s.length <= maxLen) return [s];
+      const parts = s.split(/(?<=[.!?])\s+/);
+      const chunks = [];
+      let cur = '';
+      for (const p of parts) {
+        if (!cur) {
+          if (p.length <= maxLen) cur = p;
+          else {
+            for (let i = 0; i < p.length; i += maxLen) chunks.push(p.slice(i, i + maxLen));
+          }
+        } else if (cur.length + 1 + p.length <= maxLen) {
+          cur += ' ' + p;
+        } else {
+          chunks.push(cur);
+          if (p.length <= maxLen) cur = p;
+          else {
+            for (let i = 0; i < p.length; i += maxLen) chunks.push(p.slice(i, i + maxLen));
+            cur = '';
+          }
+        }
+      }
+      if (cur) chunks.push(cur);
+      return chunks;
+    }
+
+    async function myMemoryTranslateSingle_(maskedText) {
+      const q = String(maskedText || '').trim();
+      if (!q) return '';
+      const chunks = splitLongTextForMyMemory_(q, 420);
+      const outParts = [];
+      for (const ch of chunks) {
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=en|mr`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.quotaFinished) {
+          throw new Error('Daily free translation limit reached temporarily. Please try again tomorrow.');
+        }
+        const rawTr = data && data.responseData && typeof data.responseData.translatedText === 'string'
+          ? data.responseData.translatedText
+          : '';
+        if (!rawTr || /MYMEMORY WARNING/i.test(rawTr)) {
+          throw new Error(rawTr || 'Free translation service quota reached.');
+        }
+        outParts.push(decodeHtmlEntitiesClient_(rawTr).trim());
+      }
+      return outParts.join(' ');
+    }
+
+    async function translateBatchViaMyMemory_(texts) {
+      const results = new Array(texts.length);
+      let cursor = 0;
+
+      while (cursor < texts.length) {
+        const group = [];
+        let len = 0;
+        while (cursor < texts.length && group.length < 8) {
+          const orig = String(texts[cursor] || '');
+          if (!orig.trim()) { results[cursor] = ''; cursor++; continue; }
+          const m = maskMathAndTagsClient_(orig);
+          // Very long text translates solo so sentence boundaries stay crisp
+          if (m.masked.length > 260) {
+            if (group.length > 0) break;
+            const trSolo = await myMemoryTranslateSingle_(m.masked);
+            results[cursor] = unmaskMathAndTagsClient_(trSolo, m.tokens);
+            cursor++;
+            break;
+          }
+          const nextLen = len + m.masked.length + (group.length > 0 ? 1 : 0);
+          if (group.length > 0 && nextLen > 420) break;
+          group.push({ idx: cursor, orig, masked: m.masked, tokens: m.tokens });
+          len = nextLen;
+          cursor++;
+        }
+        if (!group.length) continue;
+
+        if (group.length === 1) {
+          const g = group[0];
+          const trOne = await myMemoryTranslateSingle_(g.masked);
+          results[g.idx] = unmaskMathAndTagsClient_(trOne, g.tokens);
+          continue;
+        }
+
+        const joined = group.map(g => g.masked.replace(/\n+/g, ' ')).join('\n');
+        const trJoined = await myMemoryTranslateSingle_(joined);
+        const lines = String(trJoined || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+        if (lines.length === group.length) {
+          for (let i = 0; i < group.length; i++) {
+            results[group[i].idx] = unmaskMathAndTagsClient_(lines[i], group[i].tokens);
+          }
+        } else {
+          // Safe parallel fallback if the API collapsed a newline
+          await Promise.all(group.map(async (g) => {
+            const trOne = await myMemoryTranslateSingle_(g.masked);
+            results[g.idx] = unmaskMathAndTagsClient_(trOne, g.tokens);
+          }));
+        }
+      }
+      return results;
+    }
+
     function formatMrTranslateError_(rawMsg) {
       const msg = String(rawMsg || '').trim();
-      if (/unknown action:\s*translateBatch/i.test(msg)) {
-        return 'Backend not updated yet: paste latest Code.gs in Google Apps Script and Deploy → Manage deployments → New version.';
-      }
-      if (/permission|authoriz|languageapp/i.test(msg)) {
-        return 'Apps Script permission needed: open Code.gs, run testMarathiTranslator() once, and approve Google Translate access.';
-      }
       if (/too many times|quota|limit/i.test(msg)) {
-        return 'Free Google Translate daily limit reached temporarily. Please try again later.';
+        return 'Free Marathi translator daily limit reached temporarily. Please try again later.';
       }
       return msg ? `Marathi translation error: ${msg}` : 'Translation unavailable right now — showing English.';
     }
@@ -7051,35 +7176,64 @@
         lastMrTranslateError_ = '';
         return out;
       }
+      let backendFailed = mrBackendMissing_;
       let partialErrMsg = '';
       let hadFailure = false;
 
-      try {
-        for (let start = 0; start < missingUnique.length; start += 45) {
-          const chunk = missingUnique.slice(start, start + 45);
-          const res = await apiCall('translateBatch', { texts: chunk, sourceLang: 'en', targetLang: 'mr' });
-          if (res.partialError) partialErrMsg = String(res.partialError);
-          const trs = Array.isArray(res.translations) ? res.translations : chunk;
-          for (let j = 0; j < chunk.length; j++) {
-            const orig = chunk[j];
-            const val = String(trs[j] || orig);
+      // Engine 1: Try Google Apps Script LanguageApp (shared 3-tier Sheet cache) if available
+      if (!mrBackendMissing_) {
+        try {
+          for (let start = 0; start < missingUnique.length; start += 45) {
+            const chunk = missingUnique.slice(start, start + 45);
+            const res = await apiCall('translateBatch', { texts: chunk, sourceLang: 'en', targetLang: 'mr' });
+            if (res.partialError) partialErrMsg = String(res.partialError);
+            const trs = Array.isArray(res.translations) ? res.translations : chunk;
+            for (let j = 0; j < chunk.length; j++) {
+              const orig = chunk[j];
+              const val = decodeHtmlEntitiesClient_(String(trs[j] || orig));
+              if (val && val !== orig && hasDevanagari_(val)) mrLocalCache_[orig] = val;
+              (missingMap[orig] || []).forEach(idx => { out[idx] = val; });
+            }
+          }
+          if (partialErrMsg && !missingUnique.some(orig => hasDevanagari_(out[missingMap[orig][0]]))) {
+            backendFailed = true;
+          } else {
+            mrActiveEngineLabel_ = 'Google Translate (Zero AI)';
+            saveMrLocalCache_();
+            lastMrTranslateError_ = '';
+            return out;
+          }
+        } catch (e) {
+          const msg = String(e && e.message || '');
+          if (/unknown action|permission|authoriz|languageapp/i.test(msg)) {
+            mrBackendMissing_ = true;
+          }
+          backendFailed = true;
+        }
+      }
+
+      // Engine 2: Zero-setup MyMemory client fallback (works immediately from GitHub Pages with no Apps Script deploy!)
+      if (backendFailed) {
+        try {
+          const stillMissing = missingUnique.filter(orig => !hasDevanagari_(out[missingMap[orig][0]]));
+          const toRun = stillMissing.length ? stillMissing : missingUnique;
+          const trs = await translateBatchViaMyMemory_(toRun);
+          for (let j = 0; j < toRun.length; j++) {
+            const orig = toRun[j];
+            const val = String(trs[j] || orig).trim();
             if (val && val !== orig && hasDevanagari_(val)) mrLocalCache_[orig] = val;
             (missingMap[orig] || []).forEach(idx => { out[idx] = val; });
           }
-        }
-        saveMrLocalCache_();
-        if (partialErrMsg) {
-          hadFailure = true;
-          notifyMrError_(partialErrMsg, !silent);
-        } else {
+          mrActiveEngineLabel_ = 'Instant Marathi Translate (Zero AI)';
+          saveMrLocalCache_();
           lastMrTranslateError_ = '';
+        } catch (e2) {
+          hadFailure = true;
+          missingUnique.forEach(orig => {
+            (missingMap[orig] || []).forEach(idx => { if (!out[idx]) out[idx] = orig; });
+          });
+          notifyMrError_(e2 && e2.message ? e2.message : (partialErrMsg || 'Translation unavailable'), !silent);
         }
-      } catch (e) {
-        hadFailure = true;
-        missingUnique.forEach(orig => {
-          (missingMap[orig] || []).forEach(idx => { out[idx] = orig; });
-        });
-        notifyMrError_(e && e.message ? e.message : String(e), !silent);
       }
       if (!hadFailure) lastMrTranslateError_ = '';
       return out;
@@ -7397,7 +7551,8 @@
 
       const cacheKey = `${currentChapterKey}|${num}`;
       const renderParagraphs = (paras, sourceTag) => {
-        const badgeLbl = sourceTag === 'OCR' ? 'OCR + Google Translate (Zero AI)' : 'Google Translate (Zero AI)';
+        const engLbl = mrActiveEngineLabel_ || 'Marathi Translate (Zero AI)';
+        const badgeLbl = sourceTag === 'OCR' ? `OCR + ${engLbl}` : engLbl;
         panel.innerHTML = `
           <div class="pdf-mr-head">
             <span>📖 पान ${num} / ${pdfDoc.numPages} • मराठी वाचन मोड</span>
@@ -7414,30 +7569,22 @@
         delete readerMrPageCache_[cacheKey];
       }
 
-      // 2. Shared server Sheet cache (0 OCR wait if ANY student already translated this page!)
-      setPdfMrProgress_(true, 'कॅशे तपासत आहे...', `Checking saved Marathi page ${num}...`, 8);
-      try {
-        const cached = await apiCall('getCachedPdfPageMr', { chapterKey: currentChapterKey, pageNum: num });
-        if (mySeq !== mrRenderSeq_) return;
-        if (cached && cached.found && Array.isArray(cached.paragraphs) && cached.paragraphs.length && hasDevanagari_(cached.paragraphs.join(' '))) {
-          readerMrPageCache_[cacheKey] = { paragraphs: cached.paragraphs, source: cached.source || 'CACHE' };
-          setPdfMrProgress_(false);
-          renderParagraphs(cached.paragraphs, cached.source || 'CACHE');
-          return;
-        }
-      } catch (e) {
-        if (/unknown action/i.test(String(e && e.message || ''))) {
-          setPdfMrProgress_(false);
-          const friendly = notifyMrError_(e.message, true);
-          panel.innerHTML = `
-            <div class="pdf-mr-head"><span>📖 पान ${num} / ${pdfDoc.numPages}</span></div>
-            <div class="pdf-mr-notice">
-              <strong>मराठी भाषांतर सेवा सुरू झालेली नाही.</strong><br/>
-              ${escapeHtmlSafe_(friendly)}<br/><br/>
-              <button type="button" class="btn btn-primary btn-sm" onclick="renderPdfMarathiPage_(${num})">पुन्हा प्रयत्न करा</button>
-              <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="togglePdfMarathiMode()">मूळ PDF पहा</button>
-            </div>`;
-          return;
+      // 2. Shared server Sheet cache (skip automatically if backend lacks the endpoint)
+      if (!mrBackendMissing_) {
+        setPdfMrProgress_(true, 'कॅशे तपासत आहे...', `Checking saved Marathi page ${num}...`, 8);
+        try {
+          const cached = await apiCall('getCachedPdfPageMr', { chapterKey: currentChapterKey, pageNum: num });
+          if (mySeq !== mrRenderSeq_) return;
+          if (cached && cached.found && Array.isArray(cached.paragraphs) && cached.paragraphs.length && hasDevanagari_(cached.paragraphs.join(' '))) {
+            readerMrPageCache_[cacheKey] = { paragraphs: cached.paragraphs, source: cached.source || 'CACHE' };
+            setPdfMrProgress_(false);
+            renderParagraphs(cached.paragraphs, cached.source || 'CACHE');
+            return;
+          }
+        } catch (e) {
+          if (/unknown action/i.test(String(e && e.message || ''))) {
+            mrBackendMissing_ = true;
+          }
         }
       }
 
@@ -7487,13 +7634,15 @@
         renderParagraphs(mrParas, extracted.source);
         setPdfMrProgress_(false);
 
-        // Save in background so future students never wait for OCR (only real Marathi translations!)
-        apiCall('saveCachedPdfPageMr', {
-          chapterKey: currentChapterKey,
-          pageNum: num,
-          paragraphs: mrParas,
-          source: extracted.source
-        }).catch(() => {});
+        // Save in background so future students never wait for OCR (only when backend supports it)
+        if (!mrBackendMissing_) {
+          apiCall('saveCachedPdfPageMr', {
+            chapterKey: currentChapterKey,
+            pageNum: num,
+            paragraphs: mrParas,
+            source: extracted.source
+          }).catch(() => {});
+        }
       } catch (e) {
         if (mySeq !== mrRenderSeq_) return;
         setPdfMrProgress_(false);

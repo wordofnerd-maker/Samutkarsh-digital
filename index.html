@@ -1345,11 +1345,129 @@
       .ai-reveal, .ai-section-reveal, .view-enter { opacity: 1 !important; transform: none !important; animation: none !important; }
     }
 
+    /* ---------------- A4 OFFICIAL HEADER & NOTE-STYLE WORKBOOK ---------------- */
+    .pdf-official-header {
+      border: 1.5px solid #27305a;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: var(--card);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .pdf-brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, #27305a 0%, #3b4785 100%);
+      color: #fff;
+    }
+    .pdf-brand-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .pdf-brand-logo {
+      width: 50px; height: 50px; border-radius: 11px; object-fit: cover;
+      background: #fff; padding: 2px; border: 1.5px solid rgba(255,255,255,0.65); flex-shrink: 0;
+    }
+    .pdf-classes-name {
+      font-size: 1.24rem; font-weight: 800; letter-spacing: 0.01em; line-height: 1.15; color: #fff;
+    }
+    .pdf-classes-sub {
+      font-size: 0.74rem; font-weight: 500; color: rgba(255,255,255,0.86); margin-top: 2px;
+    }
+    .pdf-doc-badge {
+      display: inline-block; padding: 5px 11px; border-radius: 999px;
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+      background: #f59e0b; color: #1e1b4b; white-space: nowrap;
+    }
+    .pdf-doc-badge.comp { background: #38bdf8; color: #082f49; }
+    .pdf-doc-badge.report { background: #34d399; color: #052e16; }
+    .pdf-doc-badge.daily { background: #e879f9; color: #2e1065; }
+    .pdf-student-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid #cbd5e1;
+      border-bottom: 1px solid #cbd5e1;
+      background: var(--bg-subtle);
+    }
+    @media (max-width: 680px) { .pdf-student-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pdf-student-cell {
+      padding: 8px 12px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+    .pdf-student-cell:last-child { border-right: none; }
+    .pdf-stu-lbl { font-size: 0.64rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .pdf-stu-val { font-size: 0.79rem; font-weight: 700; color: var(--text); margin-top: 2px; word-break: break-word; }
+    .pdf-doc-title-strip {
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pdf-doc-title { font-size: 1.06rem; font-weight: 800; color: var(--text); }
+    .pdf-doc-ref { font-size: 0.71rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    /* Handwritten-style note cards (replaces raw MCQ dumps inside PDFs) */
+    .note-entry {
+      border: 1px solid var(--border);
+      border-left: 4px solid #3b4785;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+      background: var(--card);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .note-entry.wrong { border-left-color: #dc2626; background: color-mix(in srgb, #fef2f2 24%, var(--card)); }
+    .note-entry.right { border-left-color: #16a34a; }
+    .note-entry-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 0.72rem; color: var(--muted); margin-bottom: 5px;
+    }
+    .note-num-pill { font-weight: 800; color: #27305a; }
+    body.dark .note-num-pill { color: #c7d2fe; }
+    .note-topic-heading {
+      font-size: 0.94rem; font-weight: 700; line-height: 1.44; color: var(--text); margin-bottom: 7px;
+    }
+    .note-key-fact {
+      display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
+      padding: 7px 11px; border-radius: 8px; margin-bottom: 7px;
+      background: rgba(22, 163, 74, 0.1); border: 1px solid rgba(22, 163, 74, 0.28);
+      font-size: 0.85rem; line-height: 1.44; color: var(--text);
+    }
+    .note-key-fact strong.kf-lbl { color: #15803d; font-size: 0.77rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    body.dark .note-key-fact strong.kf-lbl { color: #86efac; }
+    .note-body-exp {
+      font-size: 0.84rem; line-height: 1.58; color: var(--text-soft);
+      padding: 8px 11px; border-radius: 8px;
+      background: repeating-linear-gradient(transparent, transparent 22px, rgba(148,163,184,0.16) 23px);
+      border: 1px dashed var(--border-strong);
+    }
+    .note-mistake-callout {
+      margin-top: 7px; padding: 6px 10px; border-radius: 8px;
+      background: rgba(220, 38, 38, 0.08); border-left: 3px solid #dc2626;
+      font-size: 0.8rem; line-height: 1.46; color: var(--text);
+    }
+    .note-tip-callout {
+      margin-top: 7px; padding: 6px 10px; border-radius: 8px;
+      background: rgba(245, 158, 11, 0.1); border-left: 3px solid #d97706;
+      font-size: 0.8rem; line-height: 1.46; color: var(--text);
+    }
+    .note-status-chip { font-size: 0.69rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .note-status-chip.right { background: rgba(22, 163, 74, 0.13); color: #15803d; }
+    .note-status-chip.wrong { background: rgba(220, 38, 38, 0.12); color: #b91c1c; }
+
     /* ---------------- A4 PRINT ISOLATION ---------------- */
-    @page { size: A4; margin: 13mm 12mm 14mm 12mm; }
+    @page { size: A4 portrait; margin: 11mm 12mm 13mm 12mm; }
     @media print {
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       header, #mobileBottomNav, .no-print, #topProgressBar, #globalLoader, #appScrambleVeil, #maintenanceOverlay, #ereaderMaintOverlay { display: none !important; }
-      body { background: #fff !important; color: #1a2033 !important; letter-spacing: 0 !important; overflow: visible !important; }
+      body { background: #fff !important; color: #1a2033 !important; letter-spacing: 0 !important; overflow: visible !important; font-size: 10.5pt !important; }
       .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
       body.printing-notes > *:not(#todaysNotesWrap) { display: none !important; }
       body.printing-notes #todaysNotesWrap {
@@ -1363,18 +1481,31 @@
         border-radius: 0 !important; overflow: visible !important;
       }
       body.printing-notes .glass-report-body {
-        padding: 0 !important; overflow: visible !important; max-height: none !important;
+        padding: 0 !important; overflow: visible !important; max-height: none !important; font-size: 10pt !important; line-height: 1.48 !important;
       }
-      .report-hero, .coach-box, .coach-mini, .rpt-q-card, .report-stat, .rpt-opt-item, .rpt-why-box, .rpt-table-wrap, .rpt-lined-notes, .study-meta-box {
+      .pdf-official-header { border: 1.5px solid #27305a !important; background: #fff !important; }
+      .pdf-brand-bar { background: #27305a !important; color: #fff !important; }
+      .pdf-student-grid { background: #f8fafc !important; }
+      .pdf-stu-lbl { color: #475569 !important; }
+      .pdf-stu-val, .pdf-doc-title { color: #0f172a !important; }
+      .pdf-doc-ref { color: #475569 !important; }
+      .note-entry { background: #fff !important; border-color: #cbd5e1 !important; border-left-width: 4px !important; }
+      .note-entry.wrong { background: #fffafa !important; border-left-color: #dc2626 !important; }
+      .note-entry.right { border-left-color: #16a34a !important; }
+      .note-num-pill { color: #27305a !important; }
+      .note-topic-heading { color: #0f172a !important; }
+      .note-key-fact { background: #f0fdf4 !important; border-color: #86efac !important; color: #0f172a !important; }
+      .note-key-fact strong.kf-lbl { color: #15803d !important; }
+      .note-body-exp { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
+      .note-mistake-callout { background: #fef2f2 !important; color: #7f1d1d !important; }
+      .note-tip-callout { background: #fffbeb !important; color: #78350f !important; }
+      .report-hero, .coach-box, .coach-mini, .rpt-q-card, .report-stat, .rpt-opt-item, .rpt-why-box, .rpt-table-wrap, .rpt-lined-notes, .study-meta-box, .notes-takeaway-card {
         background: #fff !important; color: #1a2033 !important; box-shadow: none !important; border-color: #cbd5e1 !important;
       }
       .report-hero { background: #f6f7fb !important; border: 1.5px solid #27305a !important; }
       .coach-box { background: #fffbeb !important; border: 1px solid #d97706 !important; }
       .coach-mini { background: #fff !important; border: 1px solid #fcd34d !important; }
       .coach-mini-head { color: #b45309 !important; }
-      .rpt-opt-item.opt-right { background: #f0fdf4 !important; border-color: #86efac !important; }
-      .rpt-opt-item.opt-wrong { background: #fef2f2 !important; border-color: #fca5a5 !important; }
-      .rpt-why-box { background: #f8fafc !important; border-color: #cbd5e1 !important; }
       .rpt-table th { background: #f1f5f9 !important; color: #334155 !important; }
       .rpt-table td { border-color: #cbd5e1 !important; color: #1a2033 !important; }
       .report-brand { color: #27305a !important; }
@@ -2018,7 +2149,7 @@
             <strong id="compHeading">Comprehensive Round</strong>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
               <button type="button" id="compSubmitBtn" class="btn btn-accent btn-sm" onclick="submitCompRound(this)">Submit Round &amp; Unlock PDF</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="openSolvedReportFromComp(this)">Preview Report</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openCompPerformanceReport(this)">Round Report</button>
             </div>
           </div>
           <div class="quiz-progress-head" style="margin-top:12px; margin-bottom:0;">
@@ -2535,16 +2666,11 @@
           <span>🔒 Save / Download PDF stays locked until you submit your test.</span>
           <button type="button" class="btn btn-accent btn-xs" onclick="submitActiveTestFromModal()">Submit Test Now</button>
         </div>
-        <div id="reportFilterBar" class="report-filter-bar" style="margin-top:10px; margin-bottom:0;">
-          <button type="button" class="report-pill active" data-scope="chapter" onclick="switchReportScope('chapter', this)">This Chapter</button>
-          <button type="button" class="report-pill" data-scope="today" onclick="switchReportScope('today', this)">Today (All)</button>
-          <button type="button" class="report-pill" data-scope="wrong" onclick="switchReportScope('wrong', this)">Mistakes Only</button>
-          <button type="button" class="report-pill" data-scope="all" onclick="switchReportScope('all', this)">All Recent</button>
-        </div>
+        <div id="reportFilterBar" class="report-filter-bar" style="margin-top:10px; margin-bottom:0;"></div>
       </div>
       <div class="glass-report-body">
         <div id="notesBody"></div>
-        <div class="report-print-footer">Samutkarsh Digital (Hari's Edutech) • Personal Solved MCQ Revision Workbook • SSC 2027</div>
+        <div id="reportPrintFooter" class="report-print-footer">Samutkarsh Classes • Samutkarsh Digital (Hari's Edutech) • SSC 2027 Study Notes</div>
       </div>
     </div>
   </div>
@@ -2561,7 +2687,8 @@
     let cwCurrentIdx = 0, cwAnswerMap = {}, cwChosenMap = {};
     let currentCompQuestions = [], currentCompMeta = { subject: '', roundNum: 0 };
     let compCurrentIdx = 0, compAnswerMap = {}, compChosenMap = {}, compAiMap = {};
-    let activeReportScope = 'chapter';
+    let activeReportScope = 'cw_notes';
+    let lastReportFileTitle = 'Samutkarsh_Classes_Study_Notes';
     let currentViewId = 'authView', savedProgressData = null, lastPdfMeta = { chapterKey: '', fileName: '', page: 1, numPages: 0 };
     let progressSaveTimer = null, isRestoringProgress = false, sessionKickedOut = false, lastStateVersion = 0, liveSyncInFlight = false;
 
@@ -3878,8 +4005,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v38`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v38`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v39`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v39`;
       }
     }
 
@@ -3986,8 +4113,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v38`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v38`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v39`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v39`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -4282,8 +4409,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v38`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v38`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v39`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v39`;
       }
     }
 
@@ -4993,15 +5120,97 @@
       }
     }
 
+    function getCwSessionItems_() {
+      const chSel = document.getElementById('cwChapter');
+      const chapterKey = currentCwMeta.chapterKey || chSel?.value || '';
+      const chapterName = currentCwMeta.chapterName || chSel?.options[chSel.selectedIndex]?.dataset?.name || '';
+      const subject = currentCwMeta.subject || document.getElementById('cwSubject')?.value || '';
+      const live = [];
+      if (currentCwQuestions.length) {
+        currentCwQuestions.forEach((q, idx) => {
+          if (cwChosenMap[idx] === undefined) return;
+          const chosen = Number(cwChosenMap[idx]);
+          const correct = Number(q.correctIndex);
+          live.push({
+            mode: 'CHAPTER',
+            subject,
+            chapterKey,
+            chapterName,
+            setLabel: currentCwMeta.batchNumber ? `Set #${currentCwMeta.batchNumber}` : 'Chapter Test',
+            q: q.q,
+            options: q.options || [],
+            selectedIndex: chosen,
+            correctIndex: correct,
+            isCorrect: chosen === correct,
+            pyqTag: q.pyqTag || '',
+            explanation: q.aiGuruExplanation || '',
+            examTip: q.examTip || '',
+            solvedAt: new Date().toISOString()
+          });
+        });
+      }
+      if (live.length > 0) return live;
+      return getSolvedHistory_().filter(x => x.mode === 'CHAPTER' && (!chapterKey || x.chapterKey === chapterKey));
+    }
+
+    function getCompSessionItems_() {
+      const subject = currentCompMeta.subject || document.getElementById('compSubject')?.value || '';
+      const roundNum = Number(currentCompMeta.roundNum || 0);
+      const setLabel = roundNum ? `Round ${roundNum}` : '';
+      const live = [];
+      if (currentCompQuestions.length) {
+        currentCompQuestions.forEach((q, idx) => {
+          if (compChosenMap[idx] === undefined) return;
+          const chosen = Number(compChosenMap[idx]);
+          const correct = Number(q.correctIndex);
+          const aiExp = compAiMap[idx] || {};
+          const parts = [];
+          if (aiExp.summary) parts.push(aiExp.summary);
+          if (aiExp.optionBreakdown) parts.push(aiExp.optionBreakdown);
+          live.push({
+            mode: 'COMP',
+            subject: q.subject || subject,
+            chapterKey: '',
+            chapterName: '',
+            setLabel: setLabel || 'Comprehensive Round',
+            q: q.q,
+            options: q.options || [],
+            selectedIndex: chosen,
+            correctIndex: correct,
+            isCorrect: chosen === correct,
+            pyqTag: q.pyqTag || '',
+            explanation: parts.join(' '),
+            examTip: aiExp.examTip || '',
+            solvedAt: new Date().toISOString()
+          });
+        });
+      }
+      if (live.length > 0) return live;
+      return getSolvedHistory_().filter(x =>
+        x.mode === 'COMP' &&
+        (!subject || String(x.subject || '').toLowerCase() === subject.toLowerCase()) &&
+        (!setLabel || x.setLabel === setLabel)
+      );
+    }
+
     function filterReportItems_(allItems, scope, chapterKey) {
       const todayStr = new Date().toISOString().slice(0, 10);
-      if (scope === 'chapter' && chapterKey) {
-        return allItems.filter(x => x.chapterKey === chapterKey);
+      if (scope === 'cw_notes' || scope === 'chapter') {
+        return getCwSessionItems_();
+      }
+      if (scope === 'comp_notes' || scope === 'comp_report') {
+        return getCompSessionItems_();
       }
       if (scope === 'today') {
         return allItems.filter(x => String(x.solvedAt || '').slice(0, 10) === todayStr);
       }
       if (scope === 'wrong') {
+        if (currentViewId === 'compView' && currentCompQuestions.length > 0) {
+          return getCompSessionItems_().filter(x => !x.isCorrect);
+        }
+        if (currentViewId === 'chapterView' && currentCwQuestions.length > 0) {
+          return getCwSessionItems_().filter(x => !x.isCorrect);
+        }
         return allItems.filter(x => !x.isCorrect);
       }
       return allItems;
@@ -5097,216 +5306,369 @@
       return { total, correct, wrong: wrong.length, acc, pyqTotal: pyqs.length, pyqRight: pyqs.length - pyqWrong.length, breakdown, tips, gradeBadge, priorityGap, patternDiagnosis, actionPlan };
     }
 
-    function renderReportQCard_(item, idx, isWrong) {
-      const opts = item.options || [];
-      const label = [item.subject, item.chapterName || item.setLabel].filter(Boolean).join(' • ');
-      const pickedLetter = opts[item.selectedIndex] !== undefined ? String.fromCharCode(65 + item.selectedIndex) : '—';
-      const rightLetter = opts[item.correctIndex] !== undefined ? String.fromCharCode(65 + item.correctIndex) : '—';
+    function escapeHtmlSafe_(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
 
-      const optionsHtml = opts.length
-        ? `<div class="rpt-opts-list">${opts.map((opt, oi) => {
-            const isRightOpt = oi === item.correctIndex;
-            const isPickedWrong = isWrong && oi === item.selectedIndex;
-            const cls = isRightOpt ? 'opt-right' : (isPickedWrong ? 'opt-wrong' : '');
-            const tag = isRightOpt
-              ? '<span class="rpt-opt-tag right">✓ Correct</span>'
-              : (isPickedWrong ? '<span class="rpt-opt-tag wrong">✗ Your Pick</span>' : '');
-            return `<div class="rpt-opt-item ${cls}"><span><strong>${String.fromCharCode(65 + oi)}.</strong> ${opt}</span>${tag}</div>`;
-          }).join('')}</div>`
+    function sanitizeFilenamePart_(str) {
+      return String(str || 'Notes').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || 'Notes';
+    }
+
+    function mcqToNoteHeading_(qText, rightAnswer) {
+      let s = String(qText || '').trim();
+      const ans = String(rightAnswer || '').trim();
+      // Turn fill-in-the-blank questions straight into readable study statements
+      if (/_{2,}/.test(s) && ans) {
+        return s.replace(/_{2,}/g, `<span style="text-decoration:underline; text-underline-offset:3px; color:#15803d; font-weight:800;">${escapeHtmlSafe_(ans)}</span>`);
+      }
+      s = s.replace(/\s*\?\s*$/, '');
+      s = s.replace(/^which\s+of\s+the\s+following\s+(is|are|was|were)\s+/i, '');
+      s = s.replace(/^which\s+(of\s+these\s+)?(is|are|was|were|one)\s+/i, '');
+      s = s.replace(/^what\s+(is|are|was|were)\s+/i, '');
+      s = s.replace(/^(choose|select|identify)\s+the\s+(correct|incorrect|right|wrong)\s+(option|statement|answer)\s*(for|about|from|:)?\s*/i, '');
+      s = s.trim();
+      if (!s) return 'Key Study Concept';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function cleanNoteExplanation_(rawText, opts, correctIndex) {
+      let t = String(rawText || '').trim();
+      if (!t) return '';
+      const rightText = String((opts || [])[correctIndex] || '').trim();
+      if (rightText) {
+        t = t.replace(/\b(Option|option)\s+([A-D])\b/g, (m, w, letter) => {
+          const i = letter.charCodeAt(0) - 65;
+          const val = (opts || [])[i];
+          return val ? `"${val}"` : m;
+        });
+      }
+      return t;
+    }
+
+    function renderStudyNoteCard_(item, idx, isWrong) {
+      const opts = item.options || [];
+      const rightText = String(opts[item.correctIndex] ?? '').trim() || 'See textbook concept';
+      const pickedText = String(opts[item.selectedIndex] ?? '').trim();
+      const label = [item.subject, item.chapterName || item.setLabel].filter(Boolean).join(' • ');
+      const headingHtml = mcqToNoteHeading_(item.q, rightText);
+      const cleanedExp = cleanNoteExplanation_(item.explanation, opts, item.correctIndex);
+
+      let explanationHtml = '';
+      if (cleanedExp) {
+        explanationHtml = `<div class="note-body-exp"><strong>📝 Explanation &amp; Note:</strong> ${cleanedExp}</div>`;
+      } else {
+        explanationHtml = `<div class="note-body-exp"><strong>📝 Study Note:</strong> Remember that for <em>${escapeHtmlSafe_(String(item.q || '').replace(/\s*\?\s*$/, ''))}</em>, the verified SSC board answer is <strong>${escapeHtmlSafe_(rightText)}</strong>.${item.mode === 'COMP' ? ' <em>(Tip: tap ✨ Ask AI Guru Explanation inside Comprehensive Study to pull a detailed step-by-step derivation into this note.)</em>' : ''}</div>`;
+      }
+
+      const mistakeHtml = (isWrong && pickedText && pickedText !== rightText)
+        ? `<div class="note-mistake-callout"><strong>⚠ Mistake Note (Do Not Repeat):</strong> You initially thought <em>“${escapeHtmlSafe_(pickedText)}”</em>. Revise why <strong>${escapeHtmlSafe_(rightText)}</strong> is the accurate concept instead.</div>`
         : '';
 
-      let whyHtml = '';
-      if (item.explanation) {
-        whyHtml = `<strong>${isWrong ? 'Concept &amp; Detailed Solution:' : 'Concept &amp; Quick Recap:'}</strong> ${item.explanation}`;
-      } else if (isWrong) {
-        whyHtml = `<strong>Solution Guide:</strong> You selected <strong>Option ${pickedLetter}</strong>, while the correct board answer is <strong>Option ${rightLetter}</strong>. Re-check the key difference between ${pickedLetter} and ${rightLetter} in your textbook, or tap <em>Ask AI Guru Explanation</em> inside the Comprehensive round to auto-save a step-by-step solution here.`;
-      } else {
-        whyHtml = `<strong>Correct Recall!</strong> You picked <strong>Option ${rightLetter}</strong> accurately — mark it confident and move on.`;
-      }
-      if (item.examTip) {
-        whyHtml += `<div class="rpt-tip-line"><strong>💡 Board Exam Tip:</strong> ${item.examTip}</div>`;
-      }
+      const tipHtml = item.examTip
+        ? `<div class="note-tip-callout"><strong>💡 Quick Exam Tip:</strong> ${item.examTip}</div>`
+        : '';
 
       return `
-        <div class="rpt-q-card ${isWrong ? 'wrong' : 'right'}">
-          <div class="rpt-q-head">
-            <span><strong>Q${idx + 1}.</strong> ${label ? `• ${label}` : ''}</span>
-            <span>${item.pyqTag ? `<span class="badge badge-pyq">${item.pyqTag}</span>` : ''} ${isWrong ? '<strong style="color:#dc2626;">✗ Needs Revision</strong>' : '<strong style="color:#16a34a;">✓ Mastered</strong>'}</span>
+        <div class="note-entry ${isWrong ? 'wrong' : 'right'}">
+          <div class="note-entry-head">
+            <span><span class="note-num-pill">Note ${idx + 1}</span>${label ? ` • ${escapeHtmlSafe_(label)}` : ''}</span>
+            <span style="display:inline-flex; align-items:center; gap:5px;">
+              ${item.pyqTag ? `<span class="badge badge-pyq">${escapeHtmlSafe_(item.pyqTag)}</span>` : ''}
+              <span class="note-status-chip ${isWrong ? 'wrong' : 'right'}">${isWrong ? '★ Revise Again' : '✓ Mastered'}</span>
+            </span>
           </div>
-          <div class="rpt-q-text">${item.q || ''}</div>
-          ${optionsHtml}
-          <div class="rpt-why-box">${whyHtml}</div>
-          <div class="rpt-check-row">
-            <span>Your Pick: <strong>${pickedLetter}</strong> &nbsp;|&nbsp; Correct Answer: <strong>${rightLetter}</strong></span>
-            ${isWrong ? '<span class="rpt-checkbox"><span class="rpt-checkbox-sq"></span>Revised &amp; Understood</span>' : '<span>Confidence: High</span>'}
+          <div class="note-topic-heading">${headingHtml}</div>
+          <div class="note-key-fact"><strong class="kf-lbl">📌 Key Fact:</strong> <span><strong>${escapeHtmlSafe_(rightText)}</strong></span></div>
+          ${explanationHtml}
+          ${mistakeHtml}
+          ${tipHtml}
+        </div>`;
+    }
+
+    function renderOfficialPdfHeader_(docBadgeText, badgeClass, docTitle, refCode, createdDisplay) {
+      const stuName = escapeHtmlSafe_(profile?.name || 'Student');
+      const stuPhone = escapeHtmlSafe_(profile?.phone || 'Not provided');
+      const stuEmail = escapeHtmlSafe_(profile?.email || 'Not provided');
+      return `
+        <div class="pdf-official-header">
+          <div class="pdf-brand-bar">
+            <div class="pdf-brand-left">
+              <img src="./assets/samutkarsh_app_icon.png" alt="Samutkarsh Classes Logo" class="pdf-brand-logo" onerror="this.style.display='none'" />
+              <div>
+                <div class="pdf-classes-name">Samutkarsh Classes</div>
+                <div class="pdf-classes-sub">Samutkarsh Digital (Hari's Edutech) • Maharashtra SSC Class 10 • A4 Study Edition</div>
+              </div>
+            </div>
+            <span class="pdf-doc-badge ${badgeClass || ''}">${escapeHtmlSafe_(docBadgeText)}</span>
+          </div>
+          <div class="pdf-student-grid">
+            <div class="pdf-student-cell">
+              <div class="pdf-stu-lbl">Student Name</div>
+              <div class="pdf-stu-val">${stuName}</div>
+            </div>
+            <div class="pdf-student-cell">
+              <div class="pdf-stu-lbl">Mobile Number</div>
+              <div class="pdf-stu-val">${stuPhone}</div>
+            </div>
+            <div class="pdf-student-cell">
+              <div class="pdf-stu-lbl">Email ID</div>
+              <div class="pdf-stu-val">${stuEmail}</div>
+            </div>
+            <div class="pdf-student-cell">
+              <div class="pdf-stu-lbl">PDF Created On</div>
+              <div class="pdf-stu-val">${escapeHtmlSafe_(createdDisplay)}</div>
+            </div>
+          </div>
+          <div class="pdf-doc-title-strip">
+            <div class="pdf-doc-title">${escapeHtmlSafe_(docTitle)}</div>
+            <div class="pdf-doc-ref">Ref: ${escapeHtmlSafe_(refCode)}</div>
           </div>
         </div>`;
     }
 
+    function renderReportFilterPills_(activeScope) {
+      const bar = document.getElementById('reportFilterBar');
+      if (!bar) return;
+      const isComp = currentViewId === 'compView' || activeScope === 'comp_notes' || activeScope === 'comp_report';
+      const tabs = isComp
+        ? [
+            { scope: 'comp_notes', label: 'Round Notes PDF' },
+            { scope: 'comp_report', label: 'Round Performance Report' },
+            { scope: 'wrong', label: 'Mistakes Notes' },
+            { scope: 'today', label: "Today's Summary" }
+          ]
+        : [
+            { scope: 'cw_notes', label: 'Chapter Notes PDF' },
+            { scope: 'wrong', label: 'Mistakes Notes' },
+            { scope: 'today', label: "Today's Summary" }
+          ];
+      bar.innerHTML = tabs.map(t =>
+        `<button type="button" class="report-pill ${t.scope === activeScope ? 'active' : ''}" data-scope="${t.scope}" onclick="switchReportScope('${t.scope}', this)">${t.label}</button>`
+      ).join('');
+    }
+
     function switchReportScope(scope, btn) {
       activeReportScope = scope;
-      document.querySelectorAll('#reportFilterBar .report-pill').forEach(p => {
-        p.classList.toggle('active', p.dataset.scope === scope);
-      });
       renderSolvedNotesReport_(scope);
     }
 
     function renderSolvedNotesReport_(scope) {
+      const normalizedScope = scope === 'chapter' ? 'cw_notes' : (scope || 'cw_notes');
+      activeReportScope = normalizedScope;
+      renderReportFilterPills_(normalizedScope);
+
       const chSel = document.getElementById('cwChapter');
-      const chapterKey = chSel?.value || '';
-      const chapterName = chSel?.options[chSel.selectedIndex]?.dataset?.name || '';
+      const cwChapterName = currentCwMeta.chapterName || chSel?.options[chSel.selectedIndex]?.dataset?.name || '';
+      const cwSubject = currentCwMeta.subject || document.getElementById('cwSubject')?.value || '';
+      const compSubject = currentCompMeta.subject || document.getElementById('compSubject')?.value || '';
+      const compRound = currentCompMeta.roundNum ? `Round ${currentCompMeta.roundNum}` : 'Comprehensive Round';
+
       const allItems = getSolvedHistory_();
-      const filtered = filterReportItems_(allItems, scope, chapterKey);
+      const filtered = filterReportItems_(allItems, normalizedScope, currentCwMeta.chapterKey || chSel?.value || '');
+      const nowObj = new Date();
+      const createdDisplay = nowObj.toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+      }) + ' IST';
+      const dateFileTag = nowObj.toISOString().slice(0, 10);
+      const stuName = profile?.name || 'Student';
+      const stuEmail = profile?.email || '';
+      const stuPhone = profile?.phone || '';
 
-      const scopeTitleMap = {
-        chapter: chapterName ? `${chapterName} — Revision Workbook` : 'Chapter Solved MCQ Workbook',
-        today: "Today's Solved MCQs (All Subjects)",
-        wrong: 'Priority Mistakes Workbook (All Wrong MCQs)',
-        all: 'Complete Solved MCQ Revision Workbook'
-      };
-      document.getElementById('notesTitle').innerHTML = `${scopeTitleMap[scope] || "Today's Solved MCQ Report"} <span class="ai-prepared-tag">0-Token Report</span>`;
+      let docBadge = 'CHAPTER-WISE STUDY NOTES';
+      let badgeClass = '';
+      let docTitle = cwChapterName ? `${cwSubject ? cwSubject + ' — ' : ''}${cwChapterName} (Revision Notes)` : 'Chapter-Wise Revision Notes';
+      let refCode = `SD-CW-${dateFileTag}`;
+      lastReportFileTitle = `Samutkarsh_Classes_Chapter_Notes_${sanitizeFilenamePart_(cwChapterName || cwSubject)}_${dateFileTag}`;
 
-      document.querySelectorAll('#reportFilterBar .report-pill').forEach(p => {
-        p.classList.toggle('active', p.dataset.scope === scope);
-      });
+      if (normalizedScope === 'comp_notes') {
+        docBadge = 'COMPREHENSIVE MOCK NOTES';
+        badgeClass = 'comp';
+        docTitle = `${compSubject || 'SSC'} — ${compRound} (Answer Explanation Notes)`;
+        refCode = `SD-COMP-NOTES-${dateFileTag}`;
+        lastReportFileTitle = `Samutkarsh_Classes_Comprehensive_Notes_${sanitizeFilenamePart_(compSubject + '_' + compRound)}_${dateFileTag}`;
+      } else if (normalizedScope === 'comp_report') {
+        docBadge = 'COMPREHENSIVE PERFORMANCE REPORT';
+        badgeClass = 'report';
+        docTitle = `${compSubject || 'SSC'} — ${compRound} (Analytics & Improvement Report)`;
+        refCode = `SD-COMP-RPT-${dateFileTag}`;
+        lastReportFileTitle = `Samutkarsh_Classes_Comprehensive_Report_${sanitizeFilenamePart_(compSubject + '_' + compRound)}_${dateFileTag}`;
+      } else if (normalizedScope === 'today') {
+        docBadge = 'DAILY STUDY SUMMARY';
+        badgeClass = 'daily';
+        docTitle = `Daily Revision Summary — All Topics Studied Today`;
+        refCode = `SD-DAILY-${dateFileTag}`;
+        lastReportFileTitle = `Samutkarsh_Classes_Daily_Notes_${dateFileTag}`;
+      } else if (normalizedScope === 'wrong') {
+        docBadge = 'MISTAKES REVISION NOTES';
+        badgeClass = '';
+        docTitle = (currentViewId === 'compView' && compSubject)
+          ? `${compSubject} (${compRound}) — Mistakes & Clarifications`
+          : (cwChapterName ? `${cwChapterName} — Mistakes & Clarifications` : 'Priority Mistakes & Explanations');
+        refCode = `SD-ERR-${dateFileTag}`;
+        lastReportFileTitle = `Samutkarsh_Classes_Mistakes_Notes_${dateFileTag}`;
+      }
+
+      const titleEl = document.getElementById('notesTitle');
+      if (titleEl) titleEl.innerHTML = `${escapeHtmlSafe_(docTitle)} <span class="ai-prepared-tag">A4 Notes</span>`;
+
+      const pdfUnlocked = isReportPdfUnlocked_();
+      const headMeta = document.getElementById('reportStudentMeta');
+      if (headMeta) {
+        headMeta.textContent = `${stuName}${stuPhone ? ' • ' + stuPhone : ''}${stuEmail ? ' • ' + stuEmail : ''} • ${pdfUnlocked ? 'A4 PDF Ready ✓' : 'Draft Preview (Submit to Unlock PDF)'}`;
+      }
+
+      const printFoot = document.getElementById('reportPrintFooter');
+      if (printFoot) {
+        printFoot.textContent = `Samutkarsh Classes • Samutkarsh Digital (Hari's Edutech) • Prepared for ${stuName}${stuPhone ? ' | ' + stuPhone : ''}${stuEmail ? ' | ' + stuEmail : ''} • Created ${createdDisplay}`;
+      }
 
       const bodyEl = document.getElementById('notesBody');
+      const headerHtml = renderOfficialPdfHeader_(docBadge, badgeClass, docTitle, refCode, createdDisplay);
+
       if (!filtered.length) {
-        const hint = allItems.length > 0
-          ? 'No MCQs match this filter yet — try switching to <strong>Today (All)</strong>, <strong>Mistakes Only</strong>, or <strong>All Recent</strong> above!'
-          : 'Solve a few questions in a <strong>35-Q Chapter Test</strong> or <strong>Comprehensive Round</strong> first — every question you answer is saved here automatically (using <strong>0 AI tokens</strong>) to build your personal revision workbook PDF.';
-        bodyEl.innerHTML = `<div class="rpt-empty">${hint}</div>`;
+        const emptyMsg = normalizedScope === 'cw_notes'
+          ? 'Solve questions in this <strong>Chapter-Wise Test</strong> first to build chapter-specific explanation notes.'
+          : (normalizedScope === 'comp_notes' || normalizedScope === 'comp_report')
+            ? 'Solve questions in this <strong>Comprehensive Round</strong> first to generate this round\'s unique notes &amp; performance report.'
+            : 'No matching solved items yet — complete a few questions and come right back!';
+        bodyEl.innerHTML = `${headerHtml}<div class="rpt-empty">${emptyMsg}</div>`;
+        updateReportPdfButtonUI_();
         return;
       }
 
       const stats = buildImprovementInsights_(filtered);
       const wrongItems = filtered.filter(x => !x.isCorrect);
       const rightItems = filtered.filter(x => x.isCorrect);
-      const todayDisplay = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
-      const stuName = profile?.name || 'Student';
-      const stuEmail = profile?.email || '';
-      const subjectsStudied = [...new Set(filtered.map(x => x.subject).filter(Boolean))];
-      const topicsStudied = [...new Set(filtered.map(x => x.chapterName || x.setLabel).filter(Boolean))];
-      const pdfUnlocked = isReportPdfUnlocked_();
-      const headMeta = document.getElementById('reportStudentMeta');
-      if (headMeta) {
-        headMeta.textContent = `${stuName}${stuEmail ? ' • ' + stuEmail : ''} • ${todayDisplay} • ${pdfUnlocked ? 'Submitted ✓ (PDF Ready)' : 'Draft Preview (Submit Test to Unlock PDF)'}`;
-      }
-
-      // Auto-build detailed key revision notes & formulas from what the student actually studied
-      const formulaRegex = /\$|\\frac|\\sqrt|\^|_|[=×÷%]|\b\d{4}\b/;
-      const formulaConcepts = filtered
-        .filter(x => formulaRegex.test(String(x.q || '') + ' ' + String((x.options || [])[x.correctIndex] || '') + ' ' + String(x.explanation || '')))
-        .slice(0, 6)
-        .map(x => {
-          const ans = (x.options || [])[x.correctIndex] || '';
-          const qShort = String(x.q || '').slice(0, 80) + (String(x.q || '').length > 80 ? '…' : '');
-          return `<li><strong>${qShort}</strong> → <span style="color:var(--success); font-weight:700;">${ans}</span></li>`;
-        }).join('');
-      const keyConceptTakeaways = (wrongItems.length ? wrongItems : rightItems)
-        .slice(0, 6)
-        .map(x => {
-          const ans = (x.options || [])[x.correctIndex] || '';
-          const tip = x.examTip || x.explanation || `Remember the verified board answer: ${ans}`;
-          return `<li><strong>${x.chapterName || x.subject || 'Key Point'}:</strong> ${String(tip).slice(0, 150)}${String(tip).length > 150 ? '…' : ''}</li>`;
-        }).join('');
-      const studiedChipsHtml = [...subjectsStudied, ...topicsStudied].slice(0, 14)
-        .map(lbl => `<span class="study-chip">${lbl}</span>`).join('');
+      const topicsStudied = [...new Set(filtered.map(x => [x.subject, x.chapterName || x.setLabel].filter(Boolean).join(' — ')).filter(Boolean))];
+      const studiedChipsHtml = topicsStudied.slice(0, 12).map(lbl => `<span class="study-chip">${escapeHtmlSafe_(lbl)}</span>`).join('');
 
       const breakdownHtml = stats.breakdown.length > 0
-        ? `<div class="ch-breakdown">${stats.breakdown.slice(0, 8).map(g => {
+        ? `<div class="ch-breakdown">${stats.breakdown.slice(0, 10).map(g => {
             const cls = g.pct >= 80 ? 'good' : (g.pct >= 55 ? 'mid' : '');
-            const statusLbl = g.pct >= 80 ? 'Strong' : (g.pct >= 55 ? 'Developing' : 'Weak');
+            const statusLbl = g.pct >= 80 ? 'Strong' : (g.pct >= 55 ? 'Developing' : 'Needs Focus');
             return `<div class="ch-row">
-              <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${g.label}">${g.label}</span>
+              <span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtmlSafe_(g.label)}">${escapeHtmlSafe_(g.label)}</span>
               <div class="ch-bar-track"><div class="ch-bar-fill ${cls}" style="width:${Math.max(4, g.pct)}%;"></div></div>
               <span style="font-family:'JetBrains Mono',monospace; font-weight:700;">${g.right}/${g.total} (${g.pct}% · ${statusLbl})</span>
             </div>`;
           }).join('')}</div>`
         : '';
 
-      const cheatTableHtml = wrongItems.length
-        ? `<div class="ai-section-reveal" style="animation-delay:280ms;">
-            <div class="report-sec-title"><span>⚡ Morning-of-Exam Error Cheat Table</span><span class="badge badge-pyq">${wrongItems.length} Key Checks</span></div>
-            <div class="rpt-table-wrap">
-              <table class="rpt-table">
-                <thead><tr><th>#</th><th>Topic &amp; Question</th><th>Your Pick</th><th>Right Ans</th><th>Done</th></tr></thead>
-                <tbody>
-                  ${wrongItems.map((it, i) => {
-                    const opts = it.options || [];
-                    const topic = it.chapterName || it.subject || 'Practice';
-                    const qShort = String(it.q || '').slice(0, 95) + (String(it.q || '').length > 95 ? '…' : '');
-                    const picked = opts[it.selectedIndex] !== undefined ? `${String.fromCharCode(65 + it.selectedIndex)}` : '—';
-                    const right = opts[it.correctIndex] !== undefined ? `${String.fromCharCode(65 + it.correctIndex)}. ${opts[it.correctIndex]}` : '—';
-                    return `<tr><td><strong>${i + 1}</strong></td><td><div style="font-size:0.68rem; opacity:0.7; font-weight:700;">${topic}</div>${qShort}</td><td style="color:#dc2626; font-weight:700;">${picked}</td><td style="color:#16a34a; font-weight:700;">${right}</td><td><span class="rpt-checkbox-sq"></span></td></tr>`;
-                  }).join('')}
-                </tbody>
-              </table>
+      const statsStripHtml = `
+        <div class="report-stats-grid" style="margin-bottom:12px;">
+          <div class="report-stat"><div class="report-stat-val">${stats.total}</div><div class="report-stat-lbl">Topics Covered</div></div>
+          <div class="report-stat"><div class="report-stat-val" style="color:${stats.acc >= 75 ? 'var(--success)' : (stats.acc >= 50 ? 'var(--warn)' : 'var(--danger)')};">${stats.acc}%</div><div class="report-stat-lbl">Accuracy Rate</div></div>
+          <div class="report-stat"><div class="report-stat-val" style="color:var(--danger);">${stats.wrong}</div><div class="report-stat-lbl">Points to Revise</div></div>
+          <div class="report-stat"><div class="report-stat-val">${stats.pyqTotal ? `${stats.pyqRight}/${stats.pyqTotal}` : stats.correct}</div><div class="report-stat-lbl">${stats.pyqTotal ? 'Board PYQ Score' : 'Mastered Points'}</div></div>
+        </div>`;
+
+      // DISTINCT LAYOUT #1: Comprehensive Performance Report (Diagnostic & Action Sheet — NOT a duplicate of Notes!)
+      if (normalizedScope === 'comp_report') {
+        const weakTableHtml = wrongItems.length
+          ? `<div class="ai-section-reveal" style="animation-delay:140ms;">
+              <div class="report-sec-title"><span>📋 Weak Concepts Summary Table (Quick Board Recap)</span><span class="badge badge-pyq">${wrongItems.length} Gaps</span></div>
+              <div class="rpt-table-wrap">
+                <table class="rpt-table">
+                  <thead><tr><th>#</th><th>Concept Topic</th><th>What You Confused</th><th>Correct Fact to Remember</th><th>Revised</th></tr></thead>
+                  <tbody>
+                    ${wrongItems.map((it, i) => {
+                      const opts = it.options || [];
+                      const topicShort = escapeHtmlSafe_(String(it.q || '').replace(/\s*\?\s*$/, '').slice(0, 75));
+                      const wrongFact = escapeHtmlSafe_(String(opts[it.selectedIndex] ?? '—'));
+                      const rightFact = escapeHtmlSafe_(String(opts[it.correctIndex] ?? '—'));
+                      return `<tr><td><strong>${i + 1}</strong></td><td>${topicShort}</td><td style="color:#b91c1c;">${wrongFact}</td><td style="color:#15803d; font-weight:700;">${rightFact}</td><td><span class="rpt-checkbox-sq"></span></td></tr>`;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>`
+          : `<div class="rpt-empty" style="margin-top:12px;">🎉 Zero weak concepts in this Comprehensive Round! You scored 100% on the attempted questions.</div>`;
+
+        bodyEl.innerHTML = `
+          ${headerHtml}
+          ${statsStripHtml}
+          <div class="coach-box ai-section-reveal" style="animation-delay:60ms;">
+            <div class="coach-title">🎯 Comprehensive Round Diagnosis &amp; Score Coach (${escapeHtmlSafe_(stats.gradeBadge)})</div>
+            <div class="coach-grid">
+              <div class="coach-mini"><div class="coach-mini-head">1. Priority Weak Area</div>${stats.priorityGap}</div>
+              <div class="coach-mini"><div class="coach-mini-head">2. Mistake Pattern</div>${stats.patternDiagnosis}</div>
+              <div class="coach-mini"><div class="coach-mini-head">3. 7-Day Improvement Plan</div>${stats.actionPlan}</div>
             </div>
-          </div>`
-        : '';
+            ${breakdownHtml}
+          </div>
+          ${weakTableHtml}
+          ${wrongItems.length ? `
+            <div class="ai-section-reveal" style="animation-delay:210ms;">
+              <div class="report-sec-title"><span>🧠 Explanation Notes for Weak Concepts Only</span><span class="badge badge-pyq">${wrongItems.length} Notes</span></div>
+              ${wrongItems.map((it, i) => renderStudyNoteCard_(it, i, true)).join('')}
+            </div>` : ''}
+          <div class="rpt-lined-notes ai-section-reveal" style="animation-delay:280ms;">
+            <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">✍️ ${escapeHtmlSafe_(stuName)}'s Next-Round Goals &amp; Action Notes</div>
+            <div class="rpt-lined-row"></div>
+            <div class="rpt-lined-row"></div>
+            <div class="rpt-lined-row"></div>
+            <div class="rpt-lined-row"></div>
+          </div>`;
+
+        renderMath(bodyEl);
+        updateReportPdfButtonUI_();
+        return;
+      }
+
+      // DISTINCT LAYOUT #2: Study Notes Workbook (Chapter Notes / Comprehensive Round Notes / Daily Summary / Mistakes)
+      const formulaRegex = /\$|\\frac|\\sqrt|\^|_|[=×÷%]|\b\d{4}\b/;
+      const formulaConcepts = filtered
+        .filter(x => formulaRegex.test(String(x.q || '') + ' ' + String((x.options || [])[x.correctIndex] || '') + ' ' + String(x.explanation || '')))
+        .slice(0, 6)
+        .map(x => {
+          const ans = (x.options || [])[x.correctIndex] || '';
+          const qShort = String(x.q || '').replace(/\s*\?\s*$/, '').slice(0, 72);
+          return `<li><strong>${escapeHtmlSafe_(qShort)}</strong> → <span style="color:var(--success); font-weight:700;">${escapeHtmlSafe_(ans)}</span></li>`;
+        }).join('');
+
+      const keyPointsSummary = (wrongItems.length ? wrongItems : rightItems)
+        .slice(0, 6)
+        .map(x => {
+          const ans = (x.options || [])[x.correctIndex] || '';
+          const tip = x.examTip || cleanNoteExplanation_(x.explanation, x.options, x.correctIndex) || `Key verified fact: ${ans}`;
+          return `<li>${String(tip).slice(0, 145)}${String(tip).length > 145 ? '…' : ''}</li>`;
+        }).join('');
 
       bodyEl.innerHTML = `
-        <div class="report-hero ai-section-reveal" style="animation-delay:0ms;">
-          <div class="report-hero-top">
-            <div>
-              <div class="report-brand">Samutkarsh Digital • SSC 2027 Detailed Revision Notes &amp; Report</div>
-              <div style="font-size:1.15rem; font-weight:800; margin-top:3px;">${scopeTitleMap[scope] || 'Revision Workbook'}</div>
-              <div class="report-meta">
-                Student: <strong>${stuName}</strong>${stuEmail ? ` (${stuEmail})` : ''} &nbsp;•&nbsp; Date: ${todayDisplay} &nbsp;•&nbsp; Status: <strong>${pdfUnlocked ? 'Submitted ✓' : 'In Progress'}</strong>
-              </div>
-            </div>
-            <span class="badge ${stats.acc >= 75 ? 'badge-pro' : 'badge-pyq'}">${stats.gradeBadge}</span>
-          </div>
-          <div class="report-stats-grid">
-            <div class="report-stat"><div class="report-stat-val">${stats.total}</div><div class="report-stat-lbl">Questions Solved</div></div>
-            <div class="report-stat"><div class="report-stat-val" style="color:${stats.acc >= 75 ? 'var(--success)' : (stats.acc >= 50 ? 'var(--warn)' : 'var(--danger)')};">${stats.acc}%</div><div class="report-stat-lbl">Accuracy Rate</div></div>
-            <div class="report-stat"><div class="report-stat-val" style="color:var(--danger);">${stats.wrong}</div><div class="report-stat-lbl">Wrong / To Revise</div></div>
-            <div class="report-stat"><div class="report-stat-val">${stats.pyqTotal ? `${stats.pyqRight}/${stats.pyqTotal}` : stats.correct}</div><div class="report-stat-lbl">${stats.pyqTotal ? 'Board PYQ Score' : 'Correct Answers'}</div></div>
-          </div>
-        </div>
+        ${headerHtml}
+        ${statsStripHtml}
 
-        <div class="study-meta-box ai-section-reveal" style="animation-delay:55ms;">
-          <div style="font-size:0.84rem; font-weight:800;">📚 What ${stuName} Studied</div>
-          <div class="study-chip-row">${studiedChipsHtml || '<span class="study-chip">SSC 2027 Practice</span>'}</div>
+        <div class="study-meta-box ai-section-reveal" style="animation-delay:45ms;">
+          <div style="font-size:0.84rem; font-weight:800;">📚 Topics Covered in These Notes</div>
+          <div class="study-chip-row">${studiedChipsHtml || '<span class="study-chip">SSC 2027 Study Notes</span>'}</div>
           <div class="notes-takeaway-grid">
             <div class="notes-takeaway-card">
-              <h4>Key Concepts &amp; Takeaways</h4>
-              <ul>${keyConceptTakeaways || '<li>Complete a quiz to auto-generate personalized chapter takeaways.</li>'}</ul>
+              <h4>Quick Revision Highlights</h4>
+              <ul>${keyPointsSummary || '<li>Solve questions to build structured revision highlights.</li>'}</ul>
             </div>
             <div class="notes-takeaway-card">
-              <h4>Formulas, Numbers &amp; Dates Spotted</h4>
-              <ul>${formulaConcepts || '<li>No formula/date questions in this view yet — keep practicing across chapters!</li>'}</ul>
+              <h4>Formulas, Values &amp; Dates</h4>
+              <ul>${formulaConcepts || '<li>Key numerical values and formulas appear here automatically.</li>'}</ul>
             </div>
           </div>
-        </div>
-
-        <div class="coach-box ai-section-reveal" style="animation-delay:90ms;">
-          <div class="coach-title">🎯 Personal Performance Diagnosis &amp; Improvement Coach</div>
-          <div class="coach-grid">
-            <div class="coach-mini"><div class="coach-mini-head">1. Priority Gap</div>${stats.priorityGap}</div>
-            <div class="coach-mini"><div class="coach-mini-head">2. Mistake Pattern</div>${stats.patternDiagnosis}</div>
-            <div class="coach-mini"><div class="coach-mini-head">3. 7-Day Action Plan</div>${stats.actionPlan}</div>
-          </div>
-          ${breakdownHtml}
         </div>
 
         ${wrongItems.length ? `
-          <div class="ai-section-reveal" style="animation-delay:180ms;">
-            <div class="report-sec-title"><span>✗ Section A — Priority Revision Booklet (Wrong Questions)</span><span class="badge badge-pyq">${wrongItems.length} Qs</span></div>
-            ${wrongItems.map((it, i) => renderReportQCard_(it, i, true)).join('')}
+          <div class="ai-section-reveal" style="animation-delay:120ms;">
+            <div class="report-sec-title"><span>★ Section A — Important Notes to Revise Again</span><span class="badge badge-pyq">${wrongItems.length} Notes</span></div>
+            ${wrongItems.map((it, i) => renderStudyNoteCard_(it, i, true)).join('')}
           </div>` : ''}
-
-        ${cheatTableHtml}
 
         ${rightItems.length ? `
-          <div class="ai-section-reveal" style="animation-delay:320ms;">
-            <div class="report-sec-title"><span>✓ Section B — Quick Recap (Questions You Got Right)</span><span class="badge badge-pro">${rightItems.length} Qs</span></div>
-            ${rightItems.map((it, i) => renderReportQCard_(it, i, false)).join('')}
+          <div class="ai-section-reveal" style="animation-delay:200ms;">
+            <div class="report-sec-title"><span>✓ Section B — Mastered Concept Notes</span><span class="badge badge-pro">${rightItems.length} Notes</span></div>
+            ${rightItems.map((it, i) => renderStudyNoteCard_(it, i, false)).join('')}
           </div>` : ''}
 
-        <div class="rpt-lined-notes ai-section-reveal" style="animation-delay:380ms;">
-          <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">✍️ ${stuName}'s Rough Notes / Formulas to Remember Before Exams</div>
+        <div class="rpt-lined-notes ai-section-reveal" style="animation-delay:260ms;">
+          <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">✍️ ${escapeHtmlSafe_(stuName)}'s Own Margin Notes &amp; Formulas</div>
           <div class="rpt-lined-row"></div>
           <div class="rpt-lined-row"></div>
           <div class="rpt-lined-row"></div>
@@ -5384,8 +5746,8 @@
       cwTestSubmitted = true;
       updateSubmitButtonsUI_();
       renderCwNavigator_();
-      showToast(`Test submitted! (${cwScore}/${currentCwQuestions.length} right) — PDF unlocked!`);
-      await generateNotes(btn || document.getElementById('btnTodaysNotes'), 'chapter');
+      showToast(`Chapter test submitted! (${cwScore}/${currentCwQuestions.length} right) — Chapter Notes PDF unlocked!`);
+      await generateNotes(btn || document.getElementById('btnTodaysNotes'), 'cw_notes');
     }
 
     async function submitCompRound(btn) {
@@ -5396,8 +5758,8 @@
       updateSubmitButtonsUI_();
       renderCompNavigator_();
       const rightCount = Object.values(compAnswerMap).filter(v => v === 'right').length;
-      showToast(`Round submitted! (${rightCount}/${currentCompQuestions.length} right) — PDF unlocked!`);
-      await openSolvedReportFromComp(btn);
+      showToast(`Round submitted! (${rightCount}/${currentCompQuestions.length} right) — Round Notes PDF unlocked!`);
+      await generateNotes(btn, 'comp_notes');
     }
 
     function submitActiveTestFromModal() {
@@ -5411,42 +5773,36 @@
     }
 
     async function generateNotes(btn, forcedScope) {
-      const chSel = document.getElementById('cwChapter');
-      const chapterKey = chSel?.value || '';
-      const allItems = getSolvedHistory_();
-
-      let scope = forcedScope || (chapterKey ? 'chapter' : 'today');
-      if (!forcedScope && scope === 'chapter' && filterReportItems_(allItems, 'chapter', chapterKey).length === 0) {
-        if (filterReportItems_(allItems, 'today', chapterKey).length > 0) scope = 'today';
-        else if (allItems.length > 0) scope = 'all';
-      }
+      const scope = forcedScope || (currentViewId === 'compView' ? 'comp_notes' : 'cw_notes');
       activeReportScope = scope;
 
       await runLockedAction_(
         'notes_report',
         btn || document.getElementById('btnTodaysNotes'),
-        'Building Report...',
+        'Building A4 Notes...',
         {
           overlay: true,
-          overlayTitle: 'Collecting your solved MCQs...',
-          overlaySub: 'Creating your detailed notes & improvement sheet.',
-          inlineBoxId: 'cwInlineStatus',
-          inlineTextId: 'cwInlineStatusText',
-          disableControls: ['cwSubject', 'cwChapter', 'btnMasterNotes', 'btnStartTest', 'btnTodaysNotes', 'btnRegenTest']
+          overlayTitle: scope === 'comp_report' ? 'Building Comprehensive Report...' : 'Preparing your A4 Study Notes...',
+          overlaySub: 'Converting solved answers into clear explanation notes.',
+          inlineBoxId: currentViewId === 'compView' ? 'compInlineStatus' : 'cwInlineStatus',
+          inlineTextId: currentViewId === 'compView' ? 'compInlineStatusText' : 'cwInlineStatusText',
+          disableControls: currentViewId === 'compView'
+            ? ['compSubject']
+            : ['cwSubject', 'cwChapter', 'btnMasterNotes', 'btnStartTest', 'btnTodaysNotes', 'btnRegenTest']
         },
         async () => {
           const startedAt = Date.now();
           const pacer = await paceWithStages_(
             startedAt,
-            1050,
+            900,
             [
-              { step: 'Smart Report • Step 1/3', title: 'Collecting your solved MCQs...', sub: 'Matching your answers with correct keys.', pct: 32 },
-              { step: 'Smart Report • Step 2/3', title: 'Building detailed revision notes...', sub: 'Extracting key concepts, formulas & PYQs.', pct: 70 },
-              { step: 'Smart Report • Step 3/3', title: 'Opening frosted-glass report...', sub: 'Ready to review & save as PDF!', pct: 94 }
+              { step: 'Samutkarsh Classes • Step 1/3', title: 'Isolating this page\'s session...', sub: 'Keeping Chapter, Comprehensive & Report separate.', pct: 34 },
+              { step: 'Samutkarsh Classes • Step 2/3', title: 'Writing explanation-style notes...', sub: 'Removing raw MCQ format & formatting key facts.', pct: 72 },
+              { step: 'Samutkarsh Classes • Step 3/3', title: 'Formatting A4 sheet & student header...', sub: 'Ready to review & save as PDF!', pct: 95 }
             ],
             (st) => {
               updateLoaderStage_(st.title, st.sub, st.pct, st.step);
-              const inlineText = document.getElementById('cwInlineStatusText');
+              const inlineText = document.getElementById(currentViewId === 'compView' ? 'compInlineStatusText' : 'cwInlineStatusText');
               if (inlineText) inlineText.textContent = st.title;
             }
           );
@@ -5459,10 +5815,12 @@
       );
     }
 
+    async function openCompPerformanceReport(btn) {
+      await generateNotes(btn, 'comp_report');
+    }
+
     async function openSolvedReportFromComp(btn) {
-      const allItems = getSolvedHistory_();
-      const scope = allItems.some(x => !x.isCorrect) ? 'wrong' : 'today';
-      await generateNotes(btn, scope);
+      await generateNotes(btn, 'comp_report');
     }
 
     function printNotesOrMock() {
@@ -5471,15 +5829,20 @@
       }
       if (!profile || !profile.allowPdfDownload) {
         openPlansModal();
-        return showToast('Saving & printing PDFs unlocks on Pro Pass (₹349). Viewing here is free!');
+        return showToast('Saving & printing A4 PDFs unlocks on Pro Pass (₹349). Viewing here is free!');
       }
+      const prevTitle = document.title;
+      document.title = lastReportFileTitle || 'Samutkarsh_Classes_Study_Notes';
       document.body.classList.add('printing-notes');
-      const cleanup = () => document.body.classList.remove('printing-notes');
+      const cleanup = () => {
+        document.body.classList.remove('printing-notes');
+        document.title = prevTitle;
+      };
       window.addEventListener('afterprint', cleanup, { once: true });
       setTimeout(() => {
         window.print();
-        setTimeout(cleanup, 1200);
-      }, 60);
+        setTimeout(cleanup, 1400);
+      }, 80);
     }
     function openComprehensive() { showView('compView'); }
 
@@ -5695,7 +6058,9 @@
       }
     }
 
-    function exportCompMockPdf() { if (!profile || !profile.allowPdfDownload) { openPlansModal(); return showToast('Mock PDF export unlocks on Pro (₹349).'); } window.print(); }
+    async function exportCompMockPdf() {
+      await generateNotes(document.getElementById('compSubmitBtn'), 'comp_notes');
+    }
 
     /* ---------------- PLANS & CASHFREE v3 ---------------- */
     function openPlansModal() {

@@ -1348,19 +1348,24 @@
     /* ---------------- A4 PRINT ISOLATION ---------------- */
     @page { size: A4; margin: 13mm 12mm 14mm 12mm; }
     @media print {
-      header, #mobileBottomNav, .no-print, #topProgressBar, #globalLoader { display: none !important; }
-      body { background: #fff !important; color: #1a2033 !important; letter-spacing: 0 !important; }
+      header, #mobileBottomNav, .no-print, #topProgressBar, #globalLoader, #appScrambleVeil, #maintenanceOverlay, #ereaderMaintOverlay { display: none !important; }
+      body { background: #fff !important; color: #1a2033 !important; letter-spacing: 0 !important; overflow: visible !important; }
       .container { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
-      body.printing-notes #cwMcqWrap,
-      body.printing-notes #compView,
-      body.printing-notes #homeView,
-      body.printing-notes #authView { display: none !important; }
-      body.printing-notes #chapterView { display: block !important; }
+      body.printing-notes > *:not(#todaysNotesWrap) { display: none !important; }
       body.printing-notes #todaysNotesWrap {
-        display: block !important; border: none !important; box-shadow: none !important;
-        background: #fff !important; padding: 0 !important; margin: 0 !important;
+        position: static !important; inset: auto !important; display: block !important;
+        background: #fff !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        padding: 0 !important; margin: 0 !important; overflow: visible !important;
       }
-      .report-hero, .coach-box, .coach-mini, .rpt-q-card, .report-stat, .rpt-opt-item, .rpt-why-box, .rpt-table-wrap, .rpt-lined-notes {
+      body.printing-notes .glass-report-dialog {
+        max-width: 100% !important; max-height: none !important; height: auto !important;
+        border: none !important; box-shadow: none !important; background: #fff !important;
+        border-radius: 0 !important; overflow: visible !important;
+      }
+      body.printing-notes .glass-report-body {
+        padding: 0 !important; overflow: visible !important; max-height: none !important;
+      }
+      .report-hero, .coach-box, .coach-mini, .rpt-q-card, .report-stat, .rpt-opt-item, .rpt-why-box, .rpt-table-wrap, .rpt-lined-notes, .study-meta-box {
         background: #fff !important; color: #1a2033 !important; box-shadow: none !important; border-color: #cbd5e1 !important;
       }
       .report-hero { background: #f6f7fb !important; border: 1.5px solid #27305a !important; }
@@ -1383,6 +1388,155 @@
         content: "Printing Master Notes is disabled on Samutkarsh Digital. Pro members can use the Save PDF button inside the reader.";
         display: block; padding: 40px; text-align: center; font-size: 16px; font-weight: 700; color: #111;
       }
+    }
+
+    /* ---------------- FROSTED-GLASS REPORT & NOTES POPUP OVERLAY ---------------- */
+    .glass-report-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9400;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(14, 10, 26, 0.54);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      animation: glassFadeIn 0.2s ease-out;
+    }
+    .glass-report-backdrop.hidden { display: none !important; }
+    .glass-report-dialog {
+      width: 100%;
+      max-width: 960px;
+      max-height: calc(100vh - 32px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+    body.dark .glass-report-dialog {
+      background: rgba(24, 18, 38, 0.92);
+      border-color: rgba(196, 181, 253, 0.28);
+    }
+    .glass-report-head {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 86%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .glass-report-head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .glass-report-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .glass-report-body {
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+      line-height: 1.58;
+      font-size: 0.94rem;
+    }
+    .pdf-lock-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #b45309;
+    }
+    body.dark .pdf-lock-banner { color: #fde68a; }
+    .btn.is-pdf-locked,
+    .btn.is-pdf-locked:disabled {
+      opacity: 0.48 !important;
+      filter: grayscale(0.85);
+      cursor: not-allowed !important;
+      pointer-events: auto !important;
+    }
+    .study-meta-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface, rgba(124, 58, 237, 0.05));
+    }
+    .study-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .study-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(124, 58, 237, 0.12);
+      border: 1px solid rgba(124, 58, 237, 0.28);
+      color: var(--primary);
+    }
+    .notes-takeaway-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .notes-takeaway-card {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .notes-takeaway-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+    .notes-takeaway-card ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+    .notes-takeaway-card li { margin-bottom: 4px; }
+    body.glass-report-open { overflow: hidden !important; }
+    @keyframes glassFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @media (max-width: 640px) {
+      .glass-report-backdrop { padding: 8px; }
+      .glass-report-dialog { max-height: calc(100vh - 16px); border-radius: 18px; }
+      .glass-report-head { padding: 12px 14px; }
+      .glass-report-body { padding: 14px; }
     }
 
     /* ---------------- ANIMATED MAINTENANCE WORKSHOP SCENE ---------------- */
@@ -1794,28 +1948,14 @@
           <span id="cwInlineStatusText">Loading...</span>
         </div>
       </div>
-      <div id="todaysNotesWrap" class="card hidden">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-          <h3 id="notesTitle">Today's Solved MCQ Report</h3>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" class="no-print">
-            <button class="btn btn-outline btn-xs" onclick="clearSolvedHistory()" title="Reset saved MCQ history">Reset History</button>
-            <button class="btn btn-primary btn-sm" onclick="printNotesOrMock()">⬇ Save / Print PDF</button>
-          </div>
-        </div>
-        <div id="reportFilterBar" class="report-filter-bar no-print">
-          <button type="button" class="report-pill active" data-scope="chapter" onclick="switchReportScope('chapter', this)">This Chapter</button>
-          <button type="button" class="report-pill" data-scope="today" onclick="switchReportScope('today', this)">Today (All)</button>
-          <button type="button" class="report-pill" data-scope="wrong" onclick="switchReportScope('wrong', this)">Mistakes Only</button>
-          <button type="button" class="report-pill" data-scope="all" onclick="switchReportScope('all', this)">All Recent</button>
-        </div>
-        <div id="notesBody" style="line-height:1.58; font-size:0.94rem;"></div>
-        <div class="report-print-footer">Samutkarsh Digital (Hari's Edutech) • Personal Solved MCQ Revision Report • SSC 2027</div>
-      </div>
       <div id="cwMcqWrap" class="hidden">
         <div class="card no-print">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div><strong id="cwTestHeading">Chapter Test</strong><span id="cwScore" class="badge" style="margin-left:8px;">Score: 0 / 35</span></div>
-            <button id="btnRegenTest" class="btn btn-outline btn-sm" onclick="startChapterTest(true, this)">Generate 35 Fresh Questions</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" id="cwSubmitBtn" class="btn btn-accent btn-sm" onclick="submitChapterTest(this)">Submit Test &amp; Unlock PDF</button>
+              <button id="btnRegenTest" class="btn btn-outline btn-sm" onclick="startChapterTest(true, this)">Generate 35 Fresh Questions</button>
+            </div>
           </div>
           <div class="quiz-progress-head" style="margin-top:12px; margin-bottom:0;">
             <span id="cwQPosLabel">Question 1 of 35</span>
@@ -1876,9 +2016,9 @@
         <div class="card no-print">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <strong id="compHeading">Comprehensive Round</strong>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-outline btn-sm" onclick="openSolvedReportFromComp(this)">My Mistakes Report</button>
-              <button class="btn btn-accent btn-sm" onclick="exportCompMockPdf()">Save Mock PDF</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button type="button" id="compSubmitBtn" class="btn btn-accent btn-sm" onclick="submitCompRound(this)">Submit Round &amp; Unlock PDF</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openSolvedReportFromComp(this)">Preview Report</button>
             </div>
           </div>
           <div class="quiz-progress-head" style="margin-top:12px; margin-bottom:0;">
@@ -2373,6 +2513,39 @@
         PROTECTED CONTENT
       </div>
       <button type="button" class="btn btn-primary btn-sm" style="background:#dc2626; border-color:#ef4444;" onclick="dismissAppScrambleShield_(true)">Tap to Resume App</button>
+    </div>
+  </div>
+
+  <!-- FROSTED-GLASS REPORT & DETAILED REVISION NOTES POPUP -->
+  <div id="todaysNotesWrap" class="glass-report-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notesTitle" onclick="closeReportModal()">
+    <div class="glass-report-dialog" onclick="event.stopPropagation()">
+      <div class="glass-report-head no-print">
+        <div class="glass-report-head-top">
+          <div style="min-width:0;">
+            <h3 id="notesTitle" style="margin:0; font-size:1.08rem;">Detailed Revision Report &amp; Notes</h3>
+            <div id="reportStudentMeta" style="font-size:0.75rem; color:var(--muted); margin-top:2px;">Student Workbook</div>
+          </div>
+          <div class="glass-report-actions">
+            <button type="button" id="reportPdfDownloadBtn" class="btn btn-primary btn-sm is-pdf-locked" disabled onclick="printNotesOrMock()">🔒 Submit Test to Save PDF</button>
+            <button type="button" class="btn btn-outline btn-xs" onclick="clearSolvedHistory()" title="Reset saved MCQ history">Reset History</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeReportModal()" aria-label="Close report popup">✕ Close</button>
+          </div>
+        </div>
+        <div id="reportPdfLockHint" class="pdf-lock-banner hidden">
+          <span>🔒 Save / Download PDF stays locked until you submit your test.</span>
+          <button type="button" class="btn btn-accent btn-xs" onclick="submitActiveTestFromModal()">Submit Test Now</button>
+        </div>
+        <div id="reportFilterBar" class="report-filter-bar" style="margin-top:10px; margin-bottom:0;">
+          <button type="button" class="report-pill active" data-scope="chapter" onclick="switchReportScope('chapter', this)">This Chapter</button>
+          <button type="button" class="report-pill" data-scope="today" onclick="switchReportScope('today', this)">Today (All)</button>
+          <button type="button" class="report-pill" data-scope="wrong" onclick="switchReportScope('wrong', this)">Mistakes Only</button>
+          <button type="button" class="report-pill" data-scope="all" onclick="switchReportScope('all', this)">All Recent</button>
+        </div>
+      </div>
+      <div class="glass-report-body">
+        <div id="notesBody"></div>
+        <div class="report-print-footer">Samutkarsh Digital (Hari's Edutech) • Personal Solved MCQ Revision Workbook • SSC 2027</div>
+      </div>
     </div>
   </div>
 
@@ -3705,8 +3878,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v36`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v36`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v37`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v37`;
       }
     }
 
@@ -3813,8 +3986,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v36`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v36`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v37`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v37`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -4107,8 +4280,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v36`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v36`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v37`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v37`;
       }
     }
 
@@ -4626,8 +4799,11 @@
             cwCurrentIdx = 0;
             cwAnswerMap = {};
             cwChosenMap = {};
+            cwTestSubmitted = false;
             currentCwQuestions = res.questions || [];
             currentCwMeta = { subject: subj, chapterKey, chapterName, batchNumber: res.batchNumber || 1 };
+            closeReportModal();
+            updateSubmitButtonsUI_();
             document.getElementById('cwTestHeading').innerHTML = `${chapterName} (Set #${res.batchNumber}) <span class="ai-prepared-tag">✨ AI Guru Set</span>`;
             document.getElementById('cwScore').textContent = `Score: 0 / ${currentCwQuestions.length}`;
             document.getElementById('cwMcqWrap').classList.remove('hidden');
@@ -4673,7 +4849,7 @@
       const nextBtn = document.getElementById('cwNextBtn');
       prevBtn.disabled = cwCurrentIdx === 0;
       if (cwCurrentIdx === total - 1) {
-        nextBtn.textContent = 'Finish & View Report 📝';
+        nextBtn.textContent = cwTestSubmitted ? 'Open Report & PDF →' : 'Submit Test & Report ✓';
       } else {
         nextBtn.textContent = 'Next Question →';
       }
@@ -4701,7 +4877,8 @@
       const total = currentCwQuestions.length;
       if (!total) return;
       if (delta > 0 && cwCurrentIdx === total - 1) {
-        generateNotes(document.getElementById('btnTodaysNotes'), 'chapter');
+        if (cwTestSubmitted) generateNotes(document.getElementById('btnTodaysNotes'), 'chapter');
+        else submitChapterTest(document.getElementById('cwSubmitBtn'));
         return;
       }
       cwCurrentIdx = Math.max(0, Math.min(total - 1, cwCurrentIdx + delta));
@@ -4990,8 +5167,36 @@
       const stats = buildImprovementInsights_(filtered);
       const wrongItems = filtered.filter(x => !x.isCorrect);
       const rightItems = filtered.filter(x => x.isCorrect);
-      const todayDisplay = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      const todayDisplay = new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
       const stuName = profile?.name || 'Student';
+      const stuEmail = profile?.email || '';
+      const subjectsStudied = [...new Set(filtered.map(x => x.subject).filter(Boolean))];
+      const topicsStudied = [...new Set(filtered.map(x => x.chapterName || x.setLabel).filter(Boolean))];
+      const pdfUnlocked = isReportPdfUnlocked_();
+      const headMeta = document.getElementById('reportStudentMeta');
+      if (headMeta) {
+        headMeta.textContent = `${stuName}${stuEmail ? ' • ' + stuEmail : ''} • ${todayDisplay} • ${pdfUnlocked ? 'Submitted ✓ (PDF Ready)' : 'Draft Preview (Submit Test to Unlock PDF)'}`;
+      }
+
+      // Auto-build detailed key revision notes & formulas from what the student actually studied
+      const formulaRegex = /\$|\\frac|\\sqrt|\^|_|[=×÷%]|\b\d{4}\b/;
+      const formulaConcepts = filtered
+        .filter(x => formulaRegex.test(String(x.q || '') + ' ' + String((x.options || [])[x.correctIndex] || '') + ' ' + String(x.explanation || '')))
+        .slice(0, 6)
+        .map(x => {
+          const ans = (x.options || [])[x.correctIndex] || '';
+          const qShort = String(x.q || '').slice(0, 80) + (String(x.q || '').length > 80 ? '…' : '');
+          return `<li><strong>${qShort}</strong> → <span style="color:var(--success); font-weight:700;">${ans}</span></li>`;
+        }).join('');
+      const keyConceptTakeaways = (wrongItems.length ? wrongItems : rightItems)
+        .slice(0, 6)
+        .map(x => {
+          const ans = (x.options || [])[x.correctIndex] || '';
+          const tip = x.examTip || x.explanation || `Remember the verified board answer: ${ans}`;
+          return `<li><strong>${x.chapterName || x.subject || 'Key Point'}:</strong> ${String(tip).slice(0, 150)}${String(tip).length > 150 ? '…' : ''}</li>`;
+        }).join('');
+      const studiedChipsHtml = [...subjectsStudied, ...topicsStudied].slice(0, 14)
+        .map(lbl => `<span class="study-chip">${lbl}</span>`).join('');
 
       const breakdownHtml = stats.breakdown.length > 0
         ? `<div class="ch-breakdown">${stats.breakdown.slice(0, 8).map(g => {
@@ -5030,9 +5235,11 @@
         <div class="report-hero ai-section-reveal" style="animation-delay:0ms;">
           <div class="report-hero-top">
             <div>
-              <div class="report-brand">Samutkarsh Digital • SSC 2027 Coaching Revision Workbook</div>
-              <div style="font-size:1.12rem; font-weight:800; margin-top:3px;">${scopeTitleMap[scope] || 'Revision Workbook'}</div>
-              <div class="report-meta">Student: <strong>${stuName}</strong> &nbsp;•&nbsp; Date: ${todayDisplay} &nbsp;•&nbsp; Personal Mistake &amp; Mastery Sheet</div>
+              <div class="report-brand">Samutkarsh Digital • SSC 2027 Detailed Revision Notes &amp; Report</div>
+              <div style="font-size:1.15rem; font-weight:800; margin-top:3px;">${scopeTitleMap[scope] || 'Revision Workbook'}</div>
+              <div class="report-meta">
+                Student: <strong>${stuName}</strong>${stuEmail ? ` (${stuEmail})` : ''} &nbsp;•&nbsp; Date: ${todayDisplay} &nbsp;•&nbsp; Status: <strong>${pdfUnlocked ? 'Submitted ✓' : 'In Progress'}</strong>
+              </div>
             </div>
             <span class="badge ${stats.acc >= 75 ? 'badge-pro' : 'badge-pyq'}">${stats.gradeBadge}</span>
           </div>
@@ -5041,6 +5248,21 @@
             <div class="report-stat"><div class="report-stat-val" style="color:${stats.acc >= 75 ? 'var(--success)' : (stats.acc >= 50 ? 'var(--warn)' : 'var(--danger)')};">${stats.acc}%</div><div class="report-stat-lbl">Accuracy Rate</div></div>
             <div class="report-stat"><div class="report-stat-val" style="color:var(--danger);">${stats.wrong}</div><div class="report-stat-lbl">Wrong / To Revise</div></div>
             <div class="report-stat"><div class="report-stat-val">${stats.pyqTotal ? `${stats.pyqRight}/${stats.pyqTotal}` : stats.correct}</div><div class="report-stat-lbl">${stats.pyqTotal ? 'Board PYQ Score' : 'Correct Answers'}</div></div>
+          </div>
+        </div>
+
+        <div class="study-meta-box ai-section-reveal" style="animation-delay:55ms;">
+          <div style="font-size:0.84rem; font-weight:800;">📚 What ${stuName} Studied</div>
+          <div class="study-chip-row">${studiedChipsHtml || '<span class="study-chip">SSC 2027 Practice</span>'}</div>
+          <div class="notes-takeaway-grid">
+            <div class="notes-takeaway-card">
+              <h4>Key Concepts &amp; Takeaways</h4>
+              <ul>${keyConceptTakeaways || '<li>Complete a quiz to auto-generate personalized chapter takeaways.</li>'}</ul>
+            </div>
+            <div class="notes-takeaway-card">
+              <h4>Formulas, Numbers &amp; Dates Spotted</h4>
+              <ul>${formulaConcepts || '<li>No formula/date questions in this view yet — keep practicing across chapters!</li>'}</ul>
+            </div>
           </div>
         </div>
 
@@ -5069,7 +5291,7 @@
           </div>` : ''}
 
         <div class="rpt-lined-notes ai-section-reveal" style="animation-delay:380ms;">
-          <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">✍️ My Rough Notes / Formulas to Remember Before Exams</div>
+          <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">✍️ ${stuName}'s Rough Notes / Formulas to Remember Before Exams</div>
           <div class="rpt-lined-row"></div>
           <div class="rpt-lined-row"></div>
           <div class="rpt-lined-row"></div>
@@ -5077,6 +5299,100 @@
         </div>`;
 
       renderMath(bodyEl);
+      updateReportPdfButtonUI_();
+    }
+
+    // ---------------- SUBMIT-FIRST GATE & FROSTED-GLASS REPORT POPUP ----------------
+    let cwTestSubmitted = false;
+    let compTestSubmitted = false;
+
+    function isReportPdfUnlocked_() {
+      if (currentViewId === 'compView' && currentCompQuestions.length > 0) return compTestSubmitted;
+      if (currentViewId === 'chapterView' && currentCwQuestions.length > 0) return cwTestSubmitted;
+      // Outside an active unsubmitted test, unlock only if student actually solved & has history
+      return (cwTestSubmitted || compTestSubmitted || getSolvedHistory_().length > 0);
+    }
+
+    function updateSubmitButtonsUI_() {
+      const cwBtn = document.getElementById('cwSubmitBtn');
+      if (cwBtn) {
+        cwBtn.textContent = cwTestSubmitted ? '✓ Submitted — Open Report & PDF' : 'Submit Test & Unlock PDF';
+        cwBtn.classList.toggle('btn-primary', cwTestSubmitted);
+        cwBtn.classList.toggle('btn-accent', !cwTestSubmitted);
+      }
+      const compBtn = document.getElementById('compSubmitBtn');
+      if (compBtn) {
+        compBtn.textContent = compTestSubmitted ? '✓ Submitted — Open Report & PDF' : 'Submit Round & Unlock PDF';
+        compBtn.classList.toggle('btn-primary', compTestSubmitted);
+        compBtn.classList.toggle('btn-accent', !compTestSubmitted);
+      }
+      updateReportPdfButtonUI_();
+    }
+
+    function updateReportPdfButtonUI_() {
+      const btn = document.getElementById('reportPdfDownloadBtn');
+      const hint = document.getElementById('reportPdfLockHint');
+      const unlocked = isReportPdfUnlocked_();
+      if (btn) {
+        btn.disabled = !unlocked;
+        btn.classList.toggle('is-pdf-locked', !unlocked);
+        btn.textContent = unlocked ? '⬇ Save / Download PDF' : '🔒 Submit Test to Save PDF';
+        btn.title = unlocked ? 'Save or print your detailed revision workbook as PDF' : 'Submit your test first to unlock PDF download';
+      }
+      if (hint) hint.classList.toggle('hidden', unlocked);
+    }
+
+    function openReportModal() {
+      const wrap = document.getElementById('todaysNotesWrap');
+      if (!wrap) return;
+      wrap.classList.remove('hidden');
+      document.body.classList.add('glass-report-open');
+      updateReportPdfButtonUI_();
+    }
+
+    function closeReportModal() {
+      const wrap = document.getElementById('todaysNotesWrap');
+      if (wrap) wrap.classList.add('hidden');
+      document.body.classList.remove('glass-report-open');
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const wrap = document.getElementById('todaysNotesWrap');
+        if (wrap && !wrap.classList.contains('hidden')) closeReportModal();
+      }
+    });
+
+    async function submitChapterTest(btn) {
+      if (!currentCwQuestions.length) return showToast('Start a Chapter Test first.');
+      const answered = Object.keys(cwAnswerMap).length;
+      if (answered === 0) return showToast('Please answer at least 1 question before submitting.');
+      cwTestSubmitted = true;
+      updateSubmitButtonsUI_();
+      renderCwNavigator_();
+      showToast(`Test submitted! (${cwScore}/${currentCwQuestions.length} right) — PDF unlocked!`);
+      await generateNotes(btn || document.getElementById('btnTodaysNotes'), 'chapter');
+    }
+
+    async function submitCompRound(btn) {
+      if (!currentCompQuestions.length) return showToast('Start a Comprehensive Round first.');
+      const answered = Object.keys(compAnswerMap).length;
+      if (answered === 0) return showToast('Please answer at least 1 question before submitting.');
+      compTestSubmitted = true;
+      updateSubmitButtonsUI_();
+      renderCompNavigator_();
+      const rightCount = Object.values(compAnswerMap).filter(v => v === 'right').length;
+      showToast(`Round submitted! (${rightCount}/${currentCompQuestions.length} right) — PDF unlocked!`);
+      await openSolvedReportFromComp(btn);
+    }
+
+    function submitActiveTestFromModal() {
+      if (currentViewId === 'compView' && currentCompQuestions.length > 0 && !compTestSubmitted) {
+        submitCompRound(document.getElementById('compSubmitBtn'));
+      } else if (currentCwQuestions.length > 0 && !cwTestSubmitted) {
+        submitChapterTest(document.getElementById('cwSubmitBtn'));
+      } else {
+        updateReportPdfButtonUI_();
+      }
     }
 
     async function generateNotes(btn, forcedScope) {
@@ -5098,7 +5414,7 @@
         {
           overlay: true,
           overlayTitle: 'Collecting your solved MCQs...',
-          overlaySub: 'Creating your organized mistake & improvement sheet.',
+          overlaySub: 'Creating your detailed notes & improvement sheet.',
           inlineBoxId: 'cwInlineStatus',
           inlineTextId: 'cwInlineStatusText',
           disableControls: ['cwSubject', 'cwChapter', 'btnMasterNotes', 'btnStartTest', 'btnTodaysNotes', 'btnRegenTest']
@@ -5107,11 +5423,11 @@
           const startedAt = Date.now();
           const pacer = await paceWithStages_(
             startedAt,
-            1350,
+            1050,
             [
-              { step: 'Smart Report • Step 1/3', title: 'Collecting your solved MCQs...', sub: 'Matching your answers with correct keys.', pct: 30 },
-              { step: 'Smart Report • Step 2/3', title: 'Finding where you can improve...', sub: 'Checking weak topics, PYQs & patterns.', pct: 68 },
-              { step: 'Smart Report • Step 3/3', title: 'Formatting your printable sheet...', sub: 'Ready to revise & save as PDF!', pct: 92 }
+              { step: 'Smart Report • Step 1/3', title: 'Collecting your solved MCQs...', sub: 'Matching your answers with correct keys.', pct: 32 },
+              { step: 'Smart Report • Step 2/3', title: 'Building detailed revision notes...', sub: 'Extracting key concepts, formulas & PYQs.', pct: 70 },
+              { step: 'Smart Report • Step 3/3', title: 'Opening frosted-glass report...', sub: 'Ready to review & save as PDF!', pct: 94 }
             ],
             (st) => {
               updateLoaderStage_(st.title, st.sub, st.pct, st.step);
@@ -5122,21 +5438,22 @@
           try {
             await pacer.finish();
             renderSolvedNotesReport_(scope);
-            document.getElementById('todaysNotesWrap').classList.remove('hidden');
-            document.getElementById('todaysNotesWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            openReportModal();
           } catch (e) { pacer.cancel(); showToast(e.message); }
         }
       );
     }
 
     async function openSolvedReportFromComp(btn) {
-      showView('chapterView');
       const allItems = getSolvedHistory_();
       const scope = allItems.some(x => !x.isCorrect) ? 'wrong' : 'today';
       await generateNotes(btn, scope);
     }
 
     function printNotesOrMock() {
+      if (!isReportPdfUnlocked_()) {
+        return showToast('Please submit your test first to unlock Save / Download PDF.');
+      }
       if (!profile || !profile.allowPdfDownload) {
         openPlansModal();
         return showToast('Saving & printing PDFs unlocks on Pro Pass (₹349). Viewing here is free!');
@@ -5194,6 +5511,9 @@
             compAnswerMap = {};
             compChosenMap = {};
             compAiMap = {};
+            compTestSubmitted = false;
+            closeReportModal();
+            updateSubmitButtonsUI_();
             document.getElementById('compHeading').innerHTML = `${subject} — Round ${roundNum} (${currentCompQuestions.length} Qs) <span class="ai-prepared-tag">Ready</span>`;
             document.querySelectorAll('#compRoundBar button[data-round]').forEach(rb => {
               rb.classList.toggle('is-in-use', Number(rb.dataset.round) === Number(roundNum));
@@ -5241,7 +5561,7 @@
 
       document.getElementById('compPrevBtn').disabled = compCurrentIdx === 0;
       document.getElementById('compNextBtn').textContent = compCurrentIdx === total - 1
-        ? 'Finish & View Report 📝'
+        ? (compTestSubmitted ? 'Open Report & PDF →' : 'Submit Round & Report ✓')
         : 'Next Question →';
 
       const pal = document.getElementById('compPaletteGrid');
@@ -5266,7 +5586,8 @@
       const total = currentCompQuestions.length;
       if (!total) return;
       if (delta > 0 && compCurrentIdx === total - 1) {
-        openSolvedReportFromComp(document.getElementById('compNextBtn'));
+        if (compTestSubmitted) openSolvedReportFromComp(document.getElementById('compNextBtn'));
+        else submitCompRound(document.getElementById('compSubmitBtn'));
         return;
       }
       compCurrentIdx = Math.max(0, Math.min(total - 1, compCurrentIdx + delta));
@@ -5484,6 +5805,7 @@
         flushProgressNow_(false, true);
       }
       if (isReaderOpen()) closePdfReader();
+      closeReportModal();
       closePlansModal();
       document.getElementById('apkPromptModal')?.classList.add('hidden');
       document.getElementById('suspendedOverlay')?.classList.add('hidden');
@@ -5863,6 +6185,9 @@
       });
 
       window.addEventListener('beforeprint', (e) => {
+        if (document.body.classList.contains('printing-notes') && isReportPdfUnlocked_() && profile && profile.allowPdfDownload) {
+          return; // Allow authorized printing of submitted report workbook PDF
+        }
         if (e && e.preventDefault) e.preventDefault();
         engageAppScrambleShield_('Printing Blocked', 2600, false);
       });

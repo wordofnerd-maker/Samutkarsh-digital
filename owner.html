@@ -516,6 +516,15 @@
       border-color: rgba(245, 158, 11, 0.58);
       background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--card) 62%);
     }
+    .maint-card.is-ereader-blocked {
+      border-color: rgba(239, 68, 68, 0.62);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.09), var(--card) 62%);
+    }
+    .maint-pill.blocked {
+      background: rgba(239, 68, 68, 0.16);
+      color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    body.dark .maint-pill.blocked { color: #f87171; }
     .maint-top {
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
     }
@@ -725,6 +734,47 @@
         </details>
       </div>
 
+      <!-- E-READER MAINTENANCE CONTROL CARD (BLOCK MASTER NOTES ONLY) -->
+      <div id="ereaderMaintCard" class="card maint-card">
+        <div class="maint-top">
+          <div style="min-width:0; flex:1;">
+            <div class="maint-title-row">
+              <h3 style="font-size:1rem; margin:0;">E-Reader Maintenance (Master Notes Only)</h3>
+              <span id="ereaderMaintStatusPill" class="maint-pill live">E-Reader Live</span>
+            </div>
+            <p id="ereaderMaintStatusSub" style="font-size:0.79rem; color:var(--muted); margin-top:3px;">
+              Turn ON to block ONLY the E-Reader PDF notes under maintenance (Quizzes, AI Guru &amp; Today's Notes stay open). Shows the screenshot-copying warning message.
+            </p>
+          </div>
+          <label class="sd-switch switch-danger" title="Block or unblock Master Notes E-Reader" style="transform:scale(1.1); transform-origin:right center;">
+            <input id="ereaderMaintToggleInput" type="checkbox" onchange="onEreaderMaintToggle(this)" />
+            <span class="sd-slider"></span>
+          </label>
+        </div>
+
+        <div class="maint-time-row">
+          <div>
+            <label for="ereaderMaintUntilInput" style="display:block; margin-bottom:5px;">Blocked Until (Optional Time Slot)</label>
+            <input id="ereaderMaintUntilInput" type="datetime-local" style="margin-top:0;" />
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="maint-presets">
+              <button type="button" class="maint-chip" onclick="setEreaderMaintPreset(30)">+30 min</button>
+              <button type="button" class="maint-chip" onclick="setEreaderMaintPreset(60)">+1 hour</button>
+              <button type="button" class="maint-chip" onclick="setEreaderMaintPreset(120)">+2 hours</button>
+              <button type="button" class="maint-chip" onclick="clearEreaderMaintTime()">Clear Time</button>
+              <button type="button" id="ereaderMaintSaveBtn" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="saveEreaderMaintSettings(this)">Save E-Reader Message</button>
+            </div>
+            <div id="ereaderMaintPreviewHint" style="font-size:0.75rem; color:var(--muted);"></div>
+          </div>
+        </div>
+
+        <details class="maint-msg-wrap" open>
+          <summary>Block screen message shown to students</summary>
+          <textarea id="ereaderMaintMessageInput" maxlength="480" placeholder="Master Notes E-Reader is temporarily under maintenance because multiple students tried to copy content using screenshots..."></textarea>
+        </details>
+      </div>
+
       <!-- KPI GRID -->
       <div class="stats-grid">
         <div class="stat-card" onclick="switchTab('students'); setFilter('ALL');">
@@ -899,7 +949,13 @@
     const OWNER_EMAIL = 'khagendrakadam@gmail.com';
 
     let token = localStorage.getItem('sd_owner_token') || '';
-    let state = { students: [], payments: [], pendingGrants: [], maintenance: { enabled: false, untilIso: '', message: '', defaultMessage: '' } };
+    let state = {
+      students: [],
+      payments: [],
+      pendingGrants: [],
+      maintenance: { enabled: false, untilIso: '', message: '', defaultMessage: '' },
+      ereaderMaintenance: { enabled: false, untilIso: '', message: '', defaultMessage: '' }
+    };
     let activeTab = 'students';
 
     // ---------------- THEME & 4-PALETTE SWITCHER (SYNCED WITH MAIN APP) ----------------
@@ -1146,7 +1202,9 @@
           state.payments = res.payments || [];
           state.pendingGrants = res.pendingGrants || [];
           if (res.maintenance) state.maintenance = res.maintenance;
+          if (res.ereaderMaintenance) state.ereaderMaintenance = res.ereaderMaintenance;
           renderMaintenanceCard_();
+          renderEreaderMaintCard_();
           updateStats();
           renderStudents();
           renderPending();
@@ -1626,6 +1684,109 @@
           if (res.maintenance) state.maintenance = res.maintenance;
           renderMaintenanceCard_();
           showToast(untilIso ? `Maintenance return time saved (${fmtTimeIst_(untilIso)} IST)!` : 'Maintenance settings saved!');
+        } catch (e) {
+          showToast(e.message);
+        }
+      });
+    }
+
+    // ---------------- E-READER MAINTENANCE (BLOCK MASTER NOTES ONLY) ----------------
+    const DEFAULT_EREADER_MAINT_MSG_ = "Master Notes E-Reader is temporarily under maintenance because multiple students tried to copy content using screenshots. We are upgrading screenshot protection to keep all study notes safe. You can still use Quizzes, AI Guru tests, and Today's Notes — the E-Reader will be back shortly!";
+
+    function readEreaderMaintUntilIso_() {
+      const raw = document.getElementById('ereaderMaintUntilInput')?.value.trim() || '';
+      if (!raw) return '';
+      const d = new Date(raw);
+      return isNaN(d.getTime()) ? '' : d.toISOString();
+    }
+
+    function renderEreaderMaintCard_() {
+      const m = state.ereaderMaintenance || {};
+      const on = !!m.enabled;
+      const card = document.getElementById('ereaderMaintCard');
+      const pill = document.getElementById('ereaderMaintStatusPill');
+      const sub = document.getElementById('ereaderMaintStatusSub');
+      const toggle = document.getElementById('ereaderMaintToggleInput');
+      const untilInput = document.getElementById('ereaderMaintUntilInput');
+      const msgInput = document.getElementById('ereaderMaintMessageInput');
+      const hint = document.getElementById('ereaderMaintPreviewHint');
+
+      if (card) card.classList.toggle('is-ereader-blocked', on);
+      if (toggle) toggle.checked = on;
+      if (pill) {
+        pill.className = 'maint-pill ' + (on ? 'blocked' : 'live');
+        pill.textContent = on ? 'Blocked • Maintenance ON' : 'E-Reader Live';
+      }
+      const untilTxt = m.untilIso ? fmtTimeIst_(m.untilIso) : '';
+      if (sub) {
+        sub.textContent = on
+          ? (untilTxt ? `Master Notes E-Reader is BLOCKED for students until ${untilTxt} IST. Other features stay online.` : 'Master Notes E-Reader is BLOCKED until you turn this switch OFF. Other features stay online.')
+          : 'Turn ON to block ONLY the E-Reader PDF notes under maintenance (Quizzes, AI Guru & Today\'s Notes stay open). Shows the screenshot-copying warning message.';
+      }
+      if (untilInput && document.activeElement !== untilInput) {
+        untilInput.value = toLocalDatetimeInputVal_(m.untilIso);
+      }
+      if (msgInput && document.activeElement !== msgInput) {
+        msgInput.value = m.message || m.defaultMessage || DEFAULT_EREADER_MAINT_MSG_;
+      }
+      if (hint) {
+        hint.textContent = untilTxt
+          ? `Students will see expected return: ${untilTxt} IST (never auto-unlocks until you toggle OFF).`
+          : 'Leave empty to keep E-Reader blocked until you toggle it OFF.';
+      }
+    }
+
+    function setEreaderMaintPreset(mins) {
+      const d = new Date(Date.now() + Number(mins || 30) * 60000);
+      const inp = document.getElementById('ereaderMaintUntilInput');
+      if (inp) inp.value = toLocalDatetimeInputVal_(d.toISOString());
+      const hint = document.getElementById('ereaderMaintPreviewHint');
+      if (hint) hint.textContent = `Ready to save: ${fmtTimeIst_(d.toISOString())} IST — toggle ON or click Save E-Reader Message.`;
+    }
+
+    function clearEreaderMaintTime() {
+      const inp = document.getElementById('ereaderMaintUntilInput');
+      if (inp) inp.value = '';
+      const hint = document.getElementById('ereaderMaintPreviewHint');
+      if (hint) hint.textContent = 'Time cleared — click Save E-Reader Message to apply.';
+    }
+
+    async function onEreaderMaintToggle(checkbox) {
+      const desired = !!checkbox.checked;
+      const untilIso = readEreaderMaintUntilIso_();
+      const message = document.getElementById('ereaderMaintMessageInput')?.value.trim() || DEFAULT_EREADER_MAINT_MSG_;
+      checkbox.disabled = true;
+      await runOwnerAction_(
+        'owner_ereader_maint_toggle',
+        null,
+        '',
+        desired ? 'Blocking E-Reader (Maintenance)...' : 'Re-opening E-Reader...',
+        async () => {
+          try {
+            const res = await apiCall('ownerSetEreaderMaintenance', { enabled: desired, untilIso, message });
+            if (res.ereaderMaintenance) state.ereaderMaintenance = res.ereaderMaintenance;
+            renderEreaderMaintCard_();
+            showToast(desired ? 'E-Reader BLOCKED — Master Notes under maintenance!' : 'E-Reader LIVE again!');
+          } catch (e) {
+            checkbox.checked = !desired;
+            showToast(e.message);
+          } finally {
+            checkbox.disabled = false;
+          }
+        }
+      );
+    }
+
+    async function saveEreaderMaintSettings(btn) {
+      const enabled = !!document.getElementById('ereaderMaintToggleInput')?.checked;
+      const untilIso = readEreaderMaintUntilIso_();
+      const message = document.getElementById('ereaderMaintMessageInput')?.value.trim() || DEFAULT_EREADER_MAINT_MSG_;
+      await runOwnerAction_('owner_ereader_maint_save', btn, 'Saving...', 'Updating E-Reader Maintenance Message...', async () => {
+        try {
+          const res = await apiCall('ownerSetEreaderMaintenance', { enabled, untilIso, message });
+          if (res.ereaderMaintenance) state.ereaderMaintenance = res.ereaderMaintenance;
+          renderEreaderMaintCard_();
+          showToast('E-Reader Maintenance message saved!');
         } catch (e) {
           showToast(e.message);
         }

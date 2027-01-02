@@ -506,6 +506,61 @@
     }
     .stu-footer-left, .stu-footer-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
+    /* ---------------- SITE MAINTENANCE CONTROL CARD ---------------- */
+    .maint-card {
+      margin-bottom: 16px;
+      border: 1.5px solid var(--border);
+      transition: border-color 0.2s var(--ease-out), background-color 0.2s var(--ease-out);
+    }
+    .maint-card.is-active {
+      border-color: rgba(245, 158, 11, 0.58);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--card) 62%);
+    }
+    .maint-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    }
+    .maint-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .maint-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .maint-pill.live {
+      background: var(--success-soft, rgba(16, 185, 129, 0.14));
+      color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .maint-pill.on {
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706; border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    body.dark .maint-pill.on { color: #fbbf24; }
+    .maint-time-row {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: 12px; align-items: end;
+    }
+    @media (max-width: 720px) {
+      .maint-time-row { grid-template-columns: 1fr; }
+    }
+    .maint-presets {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    }
+    .maint-chip {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text);
+      border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 700;
+      cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
+    }
+    .maint-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .maint-msg-wrap { margin-top: 10px; }
+    .maint-msg-wrap summary {
+      font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .maint-msg-wrap textarea {
+      width: 100%; margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border-strong); background: var(--input-bg); color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.84rem; resize: vertical; min-height: 68px;
+    }
+
     /* ---------------- TABLES ---------------- */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
@@ -574,7 +629,7 @@
         <img src="./assets/samutkarsh_app_icon.png" alt="Logo" onerror="this.style.display='none'" />
         <div class="brand-text">
           <div class="brand-title">Owner Console</div>
-          <div class="brand-sub"><span class="status-dot"></span><span>Samutkarsh Digital • v30</span></div>
+          <div class="brand-sub"><span class="status-dot"></span><span>Samutkarsh Digital • v32</span></div>
         </div>
       </div>
 
@@ -628,6 +683,47 @@
 
     <!-- DASHBOARD -->
     <div id="dashView" class="hidden">
+
+      <!-- SITE MAINTENANCE CONTROL CARD -->
+      <div id="maintCard" class="card maint-card">
+        <div class="maint-top">
+          <div style="min-width:0; flex:1;">
+            <div class="maint-title-row">
+              <h3 style="font-size:1rem; margin:0;">Site Maintenance Mode</h3>
+              <span id="maintStatusPill" class="maint-pill live">Live • Students Online</span>
+            </div>
+            <p id="maintStatusSub" style="font-size:0.79rem; color:var(--muted); margin-top:3px;">
+              Turn ON to block everything on the main app &amp; APK with a friendly wait screen while you work on updates.
+            </p>
+          </div>
+          <label class="sd-switch switch-danger" title="Turn Site Maintenance Mode ON or OFF" style="transform:scale(1.1); transform-origin:right center;">
+            <input id="maintToggleInput" type="checkbox" onchange="onMaintenanceToggle(this)" />
+            <span class="sd-slider"></span>
+          </label>
+        </div>
+
+        <div class="maint-time-row">
+          <div>
+            <label for="maintUntilInput" style="display:block; margin-bottom:5px;">Under Maintenance Until (Optional Time Slot)</label>
+            <input id="maintUntilInput" type="datetime-local" style="margin-top:0;" />
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="maint-presets">
+              <button type="button" class="maint-chip" onclick="setMaintPreset(30)">+30 min</button>
+              <button type="button" class="maint-chip" onclick="setMaintPreset(60)">+1 hour</button>
+              <button type="button" class="maint-chip" onclick="setMaintPreset(120)">+2 hours</button>
+              <button type="button" class="maint-chip" onclick="clearMaintTime()">Clear Time</button>
+              <button type="button" id="maintSaveBtn" class="btn btn-primary btn-sm" style="margin-left:auto;" onclick="saveMaintenanceSettings(this)">Save Time &amp; Message</button>
+            </div>
+            <div id="maintPreviewHint" style="font-size:0.75rem; color:var(--muted);"></div>
+          </div>
+        </div>
+
+        <details class="maint-msg-wrap">
+          <summary>Customize positive wait message (optional)</summary>
+          <textarea id="maintMessageInput" maxlength="420" placeholder="We're tuning up Samutkarsh Digital to make your Class 10 SSC 2027 preparation even smoother..."></textarea>
+        </details>
+      </div>
 
       <!-- KPI GRID -->
       <div class="stats-grid">
@@ -803,7 +899,7 @@
     const OWNER_EMAIL = 'khagendrakadam@gmail.com';
 
     let token = localStorage.getItem('sd_owner_token') || '';
-    let state = { students: [], payments: [], pendingGrants: [] };
+    let state = { students: [], payments: [], pendingGrants: [], maintenance: { enabled: false, untilIso: '', message: '', defaultMessage: '' } };
     let activeTab = 'students';
 
     // ---------------- THEME & 4-PALETTE SWITCHER (SYNCED WITH MAIN APP) ----------------
@@ -1049,6 +1145,8 @@
           state.students = res.students || [];
           state.payments = res.payments || [];
           state.pendingGrants = res.pendingGrants || [];
+          if (res.maintenance) state.maintenance = res.maintenance;
+          renderMaintenanceCard_();
           updateStats();
           renderStudents();
           renderPending();
@@ -1422,6 +1520,115 @@
           showToast(`Removed pending ${itemCode} grant for ${email}`);
           await loadOwnerData();
         } catch (e) { showToast(e.message); }
+      });
+    }
+
+    // ---------------- SITE MAINTENANCE CONTROLS ----------------
+    function toLocalDatetimeInputVal_(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function readMaintUntilIso_() {
+      const raw = document.getElementById('maintUntilInput')?.value.trim() || '';
+      if (!raw) return '';
+      const d = new Date(raw);
+      return isNaN(d.getTime()) ? '' : d.toISOString();
+    }
+
+    function renderMaintenanceCard_() {
+      const m = state.maintenance || {};
+      const on = !!m.enabled;
+      const card = document.getElementById('maintCard');
+      const pill = document.getElementById('maintStatusPill');
+      const sub = document.getElementById('maintStatusSub');
+      const toggle = document.getElementById('maintToggleInput');
+      const untilInput = document.getElementById('maintUntilInput');
+      const msgInput = document.getElementById('maintMessageInput');
+      const hint = document.getElementById('maintPreviewHint');
+
+      if (card) card.classList.toggle('is-active', on);
+      if (toggle) toggle.checked = on;
+      if (pill) {
+        pill.className = 'maint-pill ' + (on ? 'on' : 'live');
+        pill.textContent = on ? 'Maintenance ON • Site Blocked' : 'Live • Students Online';
+      }
+      const untilTxt = m.untilIso ? fmtTimeIst_(m.untilIso) : '';
+      if (sub) {
+        sub.textContent = on
+          ? (untilTxt ? `Site & APK are blocked for students until ${untilTxt} IST.` : 'Site & APK are blocked for students until you turn this switch OFF.')
+          : 'Turn ON to block everything on the main app & APK with a friendly wait screen while you work on updates.';
+      }
+      if (untilInput && document.activeElement !== untilInput) {
+        untilInput.value = toLocalDatetimeInputVal_(m.untilIso);
+      }
+      if (msgInput && document.activeElement !== msgInput) {
+        msgInput.value = m.message || m.defaultMessage || '';
+      }
+      if (hint) {
+        hint.textContent = untilTxt
+          ? `Students will see: "Expected back at ${untilTxt} IST" with a live countdown.`
+          : 'Leave empty to show "We\'ll be back online shortly!" without a fixed deadline.';
+      }
+    }
+
+    function setMaintPreset(mins) {
+      const d = new Date(Date.now() + Number(mins || 30) * 60000);
+      const inp = document.getElementById('maintUntilInput');
+      if (inp) inp.value = toLocalDatetimeInputVal_(d.toISOString());
+      const hint = document.getElementById('maintPreviewHint');
+      if (hint) hint.textContent = `Ready to save: ${fmtTimeIst_(d.toISOString())} IST — toggle ON or click Save Time & Message.`;
+    }
+
+    function clearMaintTime() {
+      const inp = document.getElementById('maintUntilInput');
+      if (inp) inp.value = '';
+      const hint = document.getElementById('maintPreviewHint');
+      if (hint) hint.textContent = 'Time cleared — click Save Time & Message to apply.';
+    }
+
+    async function onMaintenanceToggle(checkbox) {
+      const desired = !!checkbox.checked;
+      const untilIso = readMaintUntilIso_();
+      const message = document.getElementById('maintMessageInput')?.value.trim() || '';
+      checkbox.disabled = true;
+      await runOwnerAction_(
+        'owner_maint_toggle',
+        null,
+        '',
+        desired ? 'Enabling Maintenance Mode...' : 'Re-opening Site for Students...',
+        async () => {
+          try {
+            const res = await apiCall('ownerSetMaintenance', { enabled: desired, untilIso, message });
+            if (res.maintenance) state.maintenance = res.maintenance;
+            renderMaintenanceCard_();
+            showToast(desired ? 'Maintenance ON — site & APK blocked for all students!' : 'Maintenance OFF — site is live again!');
+          } catch (e) {
+            checkbox.checked = !desired;
+            showToast(e.message);
+          } finally {
+            checkbox.disabled = false;
+          }
+        }
+      );
+    }
+
+    async function saveMaintenanceSettings(btn) {
+      const enabled = !!document.getElementById('maintToggleInput')?.checked;
+      const untilIso = readMaintUntilIso_();
+      const message = document.getElementById('maintMessageInput')?.value.trim() || '';
+      await runOwnerAction_('owner_maint_save', btn, 'Saving...', 'Updating Maintenance Schedule...', async () => {
+        try {
+          const res = await apiCall('ownerSetMaintenance', { enabled, untilIso, message });
+          if (res.maintenance) state.maintenance = res.maintenance;
+          renderMaintenanceCard_();
+          showToast(untilIso ? `Maintenance return time saved (${fmtTimeIst_(untilIso)} IST)!` : 'Maintenance settings saved!');
+        } catch (e) {
+          showToast(e.message);
+        }
       });
     }
 

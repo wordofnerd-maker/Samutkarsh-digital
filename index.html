@@ -1384,6 +1384,116 @@
         display: block; padding: 40px; text-align: center; font-size: 16px; font-weight: 700; color: #111;
       }
     }
+
+    /* ---------------- ANIMATED MAINTENANCE WORKSHOP SCENE ---------------- */
+    .maint-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      border: 1px solid rgba(167,139,250,0.34);
+      background:
+        radial-gradient(circle at 50% 34%, rgba(139,92,246,0.34), transparent 58%),
+        radial-gradient(circle at 82% 76%, rgba(251,191,36,0.16), transparent 46%),
+        radial-gradient(rgba(196,181,253,0.14) 1px, transparent 1px),
+        linear-gradient(180deg, #1b142d 0%, #140f22 100%);
+      background-size: 100% 100%, 100% 100%, 18px 18px, 100% 100%;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 12px 30px rgba(0,0,0,0.32);
+    }
+    .maint-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 185px;
+    }
+    .maint-caution-track {
+      height: 8px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #f59e0b 0px,
+        #f59e0b 12px,
+        #231b38 12px,
+        #231b38 24px
+      );
+      background-size: 34px 34px;
+      animation: maintStripeScroll 1.1s linear infinite;
+      border-top: 1px solid rgba(251,191,36,0.35);
+    }
+    .maint-gear-cw { transform-box: view-box; transform-origin: 62px 66px; animation: maintSpinCw 8s linear infinite; }
+    .maint-gear-ccw { transform-box: view-box; transform-origin: 94px 86px; animation: maintSpinCcw 6s linear infinite; }
+    .maint-bob { transform-box: view-box; transform-origin: 176px 133px; animation: maintBob 2.4s ease-in-out infinite; }
+    .maint-wrench { transform-box: view-box; transform-origin: 202px 92px; animation: maintWrenchSwing 1.35s ease-in-out infinite; }
+    .maint-bolt { transform-box: view-box; transform-origin: 234px 99px; animation: maintBoltPulse 1.35s ease-in-out infinite; }
+    .maint-spark { transform-box: view-box; transform-origin: 234px 98px; animation: maintSparkPop 1.35s ease-out infinite; }
+    .maint-blink { transform-box: view-box; transform-origin: 176px 57px; animation: maintEyeBlink 4.2s ease-in-out infinite; }
+    .maint-beacon { animation: maintBeaconGlow 1.1s ease-in-out infinite; }
+    .maint-steam { animation: maintSteamRise 2.6s ease-in-out infinite; }
+    .maint-steam-2 { animation-delay: 0.7s; }
+    .maint-steam-3 { animation-delay: 1.4s; }
+    .maint-cone { transform-box: view-box; transform-origin: 287px 132px; animation: maintConeWobble 3.2s ease-in-out infinite; }
+    .maint-twinkle { transform-box: fill-box; transform-origin: center; animation: maintTwinkle 2.5s ease-in-out infinite; }
+    .maint-twinkle-2 { animation-delay: 0.8s; }
+    .maint-twinkle-3 { animation-delay: 1.6s; }
+    .maint-status-dot { animation: maintStatusBounce 1.2s ease-in-out infinite; }
+    .maint-status-dot:nth-child(2) { animation-delay: 0.2s; }
+    .maint-status-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes maintSpinCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes maintSpinCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+    @keyframes maintBob { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes maintWrenchSwing {
+      0%, 100% { transform: rotate(-22deg); }
+      38% { transform: rotate(16deg); }
+      52% { transform: rotate(10deg); }
+      68% { transform: rotate(18deg); }
+    }
+    @keyframes maintBoltPulse {
+      0%, 34%, 100% { transform: scale(1); }
+      44%, 72% { transform: scale(1.16); }
+    }
+    @keyframes maintSparkPop {
+      0%, 30% { opacity: 0; transform: scale(0.45); }
+      42% { opacity: 1; transform: scale(1.1); }
+      72% { opacity: 0.85; transform: scale(1.25); }
+      100% { opacity: 0; transform: scale(1.4); }
+    }
+    @keyframes maintEyeBlink {
+      0%, 44%, 50%, 92%, 98%, 100% { transform: scaleY(1); }
+      47%, 95% { transform: scaleY(0.12); }
+    }
+    @keyframes maintBeaconGlow {
+      0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 2px #fbbf24); }
+      50% { opacity: 1; filter: drop-shadow(0 0 9px #fbbf24); }
+    }
+    @keyframes maintSteamRise {
+      0% { opacity: 0; transform: translateY(3px) translateX(0px); }
+      30% { opacity: 0.78; }
+      100% { opacity: 0; transform: translateY(-14px) translateX(3px); }
+    }
+    @keyframes maintConeWobble {
+      0%, 100% { transform: rotate(-1.5deg); }
+      50% { transform: rotate(1.8deg); }
+    }
+    @keyframes maintTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.8); }
+      50% { opacity: 0.95; transform: scale(1.15); }
+    }
+    @keyframes maintStripeScroll {
+      from { background-position: 0 0; }
+      to { background-position: 34px 0; }
+    }
+    @keyframes maintStatusBounce {
+      0%, 80%, 100% { transform: translateY(0px); opacity: 0.5; }
+      40% { transform: translateY(-3px); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .maint-caution-track, .maint-gear-cw, .maint-gear-ccw, .maint-bob,
+      .maint-wrench, .maint-bolt, .maint-spark, .maint-blink, .maint-beacon,
+      .maint-steam, .maint-cone, .maint-twinkle, .maint-status-dot {
+        animation: none !important;
+      }
+    }
   </style>
 <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body>
@@ -1909,6 +2019,185 @@
     </div>
   </div>
 
+  <!-- ONE-TIME ANDROID APP DOWNLOAD MODAL (shown only once on Android browsers when ANDROID_APK_URL is set) -->
+  <div id="apkPromptModal" class="suspended-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="apkPromptTitle">
+    <div class="suspended-card" style="border-color: rgba(124,58,237,0.45);">
+      <div class="susp-icon">📱</div>
+      <div class="susp-pill" style="background: rgba(124,58,237,0.22); border-color: rgba(167,139,250,0.55); color: #ede9fe;">OFFICIAL ANDROID APP</div>
+      <h2 id="apkPromptTitle">Read Master Notes in the Official App</h2>
+      <p class="susp-msg">
+        When you tap <strong>OK — Download App</strong>, the official <strong>Samutkarsh Digital APK</strong> will start downloading. After you install it once, every time you open Master Notes it will open inside our smooth <strong>3D animated book reader</strong> with built-in OS screenshot protection.
+      </p>
+      <div class="susp-footer-btns" style="margin-top:18px; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button type="button" id="apkPromptOkBtn" class="btn btn-primary btn-sm" onclick="confirmApkDownloadAndContinue()">OK — Download App</button>
+        <button type="button" class="btn btn-outline btn-sm" style="color:#d5cedc; border-color:rgba(255,255,255,0.22); background:transparent;" onclick="dismissApkPromptAndRead()">Continue in Browser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN UPLIFTING SITE MAINTENANCE SCREEN (blocks everything when Owner turns Maintenance ON) -->
+  <div id="maintenanceOverlay" class="suspended-overlay hidden" role="alertdialog" aria-modal="true" aria-labelledby="maintTitle" style="z-index:10050; background:radial-gradient(circle at 20% 15%, rgba(124,58,237,0.38), rgba(17,13,27,0.97) 58%);">
+    <div class="suspended-card" style="border-color:rgba(167,139,250,0.48); background:rgba(28,22,44,0.96); max-width:480px; padding:20px 22px;">
+      <div class="maint-stage" aria-hidden="true">
+        <svg viewBox="0 0 360 156" xmlns="http://www.w3.org/2000/svg">
+          <!-- Twinkling ambient sparkles -->
+          <circle class="maint-twinkle" cx="34" cy="28" r="2" fill="#c4b5fd" />
+          <circle class="maint-twinkle maint-twinkle-2" cx="128" cy="22" r="2.2" fill="#fde68a" />
+          <circle class="maint-twinkle maint-twinkle-3" cx="256" cy="26" r="1.8" fill="#c4b5fd" />
+          <circle class="maint-twinkle maint-twinkle-2" cx="326" cy="36" r="2.3" fill="#fde68a" />
+          <path class="maint-twinkle maint-twinkle-3" d="M298 18 l1.8 4.2 4.2 1.8 -4.2 1.8 -1.8 4.2 -1.8-4.2 -4.2-1.8 4.2-1.8z" fill="#a78bfa" />
+
+          <!-- Subtle workbench line -->
+          <rect x="18" y="132" width="324" height="5" rx="2.5" fill="rgba(167,139,250,0.22)" />
+
+          <!-- Interlocking gears (left) -->
+          <g class="maint-gear-cw">
+            <g transform="translate(62,66)">
+              <path d="M-4,-26 L4,-26 L5.5,-20 A20,20 0 0,1 10.5,-17.8 L15.7,-21 L21.4,-15.3 L18.2,-10.1 A20,20 0 0,1 20,-5.5 L26,-4 L26,4 L20,5.5 A20,20 0 0,1 18.2,10.1 L21.4,15.3 L15.7,21 L10.5,17.8 A20,20 0 0,1 5.5,20 L4,26 L-4,26 L-5.5,20 A20,20 0 0,1 -10.5,17.8 L-15.7,21 L-21.4,15.3 L-18.2,10.1 A20,20 0 0,1 -20,5.5 L-26,4 L-26,-4 L-20,-5.5 A20,20 0 0,1 -18.2,-10.1 L-21.4,-15.3 L-15.7,-21 L-10.5,-17.8 A20,20 0 0,1 -5.5,-20 Z" fill="#7c3aed" stroke="#c4b5fd" stroke-width="1.4" stroke-linejoin="round" />
+              <circle r="10.5" fill="#1b142d" stroke="#a78bfa" stroke-width="1.8" />
+              <circle r="4" fill="#c4b5fd" />
+            </g>
+          </g>
+          <g class="maint-gear-ccw">
+            <g transform="translate(94,86)">
+              <path d="M-3,-17 L3,-17 L4.2,-12.6 A12.5,12.5 0 0,1 9,-10 L13.4,-11.8 L16.4,-6.6 L13,-3.4 A12.5,12.5 0 0,1 13,3.4 L16.4,6.6 L13.4,11.8 L9,10 A12.5,12.5 0 0,1 4.2,12.6 L3,17 L-3,17 L-4.2,12.6 A12.5,12.5 0 0,1 -9,10 L-13.4,11.8 L-16.4,6.6 L-13,3.4 A12.5,12.5 0 0,1 -13,-3.4 L-16.4,-6.6 L-13.4,-11.8 L-9,-10 A12.5,12.5 0 0,1 -4.2,-12.6 Z" fill="#f59e0b" stroke="#fde68a" stroke-width="1.2" stroke-linejoin="round" />
+              <circle r="6" fill="#1b142d" stroke="#fde68a" stroke-width="1.4" />
+              <circle r="2.2" fill="#fde68a" />
+            </g>
+          </g>
+
+          <!-- Tiny floating wrench tool badge under left gears -->
+          <rect x="34" y="109" width="38" height="17" rx="8.5" fill="rgba(124,58,237,0.28)" stroke="rgba(196,181,253,0.4)" stroke-width="1" />
+          <g fill="#fde68a">
+            <circle class="maint-status-dot" cx="46" cy="117.5" r="2.3" />
+            <circle class="maint-status-dot" cx="53" cy="117.5" r="2.3" />
+            <circle class="maint-status-dot" cx="60" cy="117.5" r="2.3" />
+          </g>
+
+          <!-- Center cute owl-engineer mascot -->
+          <g class="maint-bob">
+            <!-- Ground shadow -->
+            <ellipse cx="176" cy="133" rx="28" ry="4.5" fill="rgba(0,0,0,0.42)" />
+            <!-- Feet -->
+            <rect x="160" y="124" width="12" height="8" rx="4" fill="#f59e0b" />
+            <rect x="180" y="124" width="12" height="8" rx="4" fill="#f59e0b" />
+            <!-- Body -->
+            <rect x="150" y="80" width="52" height="48" rx="22" fill="#6d28d9" stroke="#a78bfa" stroke-width="1.6" />
+            <!-- Belly overalls -->
+            <rect x="158" y="92" width="36" height="32" rx="13" fill="#2e1065" />
+            <rect x="161" y="83" width="6" height="16" rx="2" fill="#f59e0b" />
+            <rect x="185" y="83" width="6" height="16" rx="2" fill="#f59e0b" />
+            <circle cx="164" cy="96" r="2" fill="#fde68a" />
+            <circle cx="188" cy="96" r="2" fill="#fde68a" />
+            <rect x="168" y="106" width="16" height="9" rx="3" fill="rgba(167,139,250,0.28)" stroke="rgba(253,230,138,0.45)" stroke-width="1" />
+            <!-- Left wing/arm resting -->
+            <ellipse cx="147" cy="100" rx="8" ry="15" transform="rotate(14 147 100)" fill="#5b21b6" stroke="#a78bfa" stroke-width="1.2" />
+            <!-- Head -->
+            <circle cx="176" cy="58" r="25" fill="#7c3aed" stroke="#c4b5fd" stroke-width="1.6" />
+            <!-- Cute owl ear tufts peeking out -->
+            <path d="M154,44 L149,33 L161,39 Z" fill="#6d28d9" stroke="#c4b5fd" stroke-width="1.1" />
+            <path d="M198,44 L203,33 L191,39 Z" fill="#6d28d9" stroke="#c4b5fd" stroke-width="1.1" />
+            <!-- Eyes & safety glasses -->
+            <g class="maint-blink">
+              <circle cx="166" cy="57" r="8.2" fill="#ffffff" />
+              <circle cx="186" cy="57" r="8.2" fill="#ffffff" />
+              <circle cx="167.5" cy="57.5" r="4.1" fill="#1e1b4b" />
+              <circle cx="187.5" cy="57.5" r="4.1" fill="#1e1b4b" />
+              <circle cx="169" cy="55.8" r="1.4" fill="#ffffff" />
+              <circle cx="189" cy="55.8" r="1.4" fill="#ffffff" />
+            </g>
+            <!-- Safety goggle rim -->
+            <circle cx="166" cy="57" r="9.3" fill="none" stroke="#fde68a" stroke-width="1.8" />
+            <circle cx="186" cy="57" r="9.3" fill="none" stroke="#fde68a" stroke-width="1.8" />
+            <line x1="175.3" y1="57" x2="176.7" y2="57" stroke="#fde68a" stroke-width="2" />
+            <!-- Owl beak -->
+            <polygon points="172,64 180,64 176,71" fill="#fbbf24" stroke="#d97706" stroke-width="0.9" stroke-linejoin="round" />
+            <!-- Yellow construction hard hat -->
+            <path d="M150,43 C150,25 162,18 176,18 C190,18 202,25 202,43 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.4" />
+            <rect x="172" y="18" width="8" height="23" rx="3" fill="#fde047" opacity="0.7" />
+            <rect x="145" y="40" width="62" height="6.5" rx="3.2" fill="#eab308" stroke="#a16207" stroke-width="1.2" />
+            <!-- Pulsing beacon light on hard hat -->
+            <rect x="172" y="12" width="8" height="7" rx="3" fill="#fbbf24" stroke="#d97706" stroke-width="1" class="maint-beacon" />
+            <circle cx="176" cy="14" r="2.2" fill="#fffbeb" class="maint-beacon" />
+          </g>
+
+          <!-- Swinging wrench tightening bolt -->
+          <g class="maint-wrench">
+            <line x1="201" y1="92" x2="229" y2="99" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
+            <line x1="201" y1="92" x2="229" y2="99" stroke="#94a3b8" stroke-width="1.6" stroke-linecap="round" />
+            <!-- Wrench open jaw -->
+            <path d="M226,93 A7.5,7.5 0 1,1 224,106 L228,101 L234,102.5 L235.5,98 L229.5,96.5 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.1" stroke-linejoin="round" />
+            <!-- Cute gloved hand holding wrench -->
+            <circle cx="203" cy="92.5" r="6" fill="#fde68a" stroke="#d97706" stroke-width="1.2" />
+          </g>
+
+          <!-- Miniature glowing study laptop being tuned -->
+          <g>
+            <!-- Laptop screen -->
+            <rect x="219" y="80" width="44" height="34" rx="5" fill="#2e1065" stroke="#a78bfa" stroke-width="1.8" />
+            <rect x="223" y="84" width="36" height="24" rx="2.5" fill="#1e1b4b" />
+            <!-- Screen lines -->
+            <rect x="227" y="89" width="18" height="3" rx="1.5" fill="#34d399" />
+            <rect x="227" y="95" width="26" height="2.8" rx="1.4" fill="#c4b5fd" opacity="0.8" />
+            <rect x="227" y="100.5" width="14" height="2.8" rx="1.4" fill="#fbbf24" opacity="0.85" />
+            <!-- Laptop base -->
+            <path d="M210,114 L270,114 L264,132 L216,132 Z" fill="#4c1d95" stroke="#a78bfa" stroke-width="1.4" stroke-linejoin="round" />
+            <rect x="222" y="118" width="36" height="4" rx="2" fill="#2e1065" />
+            <!-- Bolt being tightened -->
+            <polygon class="maint-bolt" points="234,93 239,96 239,102 234,105 229,102 229,96" fill="#fbbf24" stroke="#b45309" stroke-width="1.2" />
+            <circle cx="234" cy="99" r="2" fill="#78350f" />
+          </g>
+
+          <!-- Popping gold sparks -->
+          <g class="maint-spark" stroke="#fde047" stroke-width="2" stroke-linecap="round">
+            <line x1="234" y1="88" x2="234" y2="81" />
+            <line x1="242" y1="92" x2="248" y2="87" />
+            <line x1="226" y1="92" x2="220" y2="87" />
+            <line x1="244" y1="100" x2="250" y2="102" />
+          </g>
+
+          <!-- Mini traffic cone (right) -->
+          <g class="maint-cone">
+            <rect x="275" y="128" width="24" height="4.5" rx="2" fill="#ea580c" />
+            <polygon points="287,98 278,128 296,128" fill="#f97316" stroke="#c2410c" stroke-width="1" stroke-linejoin="round" />
+            <polygon points="284.5,107 289.5,107 291.3,113 282.7,113" fill="#fff7ed" />
+            <polygon points="281.4,118 292.6,118 294.2,123 279.8,123" fill="#fff7ed" />
+          </g>
+
+          <!-- Steaming cup of chai (far right) -->
+          <g>
+            <!-- Steam wisps -->
+            <path class="maint-steam" d="M312,108 C309,103 315,99 312,94" fill="none" stroke="rgba(253,230,138,0.8)" stroke-width="1.8" stroke-linecap="round" />
+            <path class="maint-steam maint-steam-2" d="M319,107 C316,102 322,97 319,92" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.8" stroke-linecap="round" />
+            <path class="maint-steam maint-steam-3" d="M326,109 C323,104 329,100 326,95" fill="none" stroke="rgba(253,230,138,0.7)" stroke-width="1.6" stroke-linecap="round" />
+            <!-- Cup handle -->
+            <path d="M329,115 C336,115 336,125 329,125" fill="none" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round" />
+            <!-- Cup body -->
+            <path d="M308,111 L330,111 L327,130 C326.5,131.5 325,132 323,132 L315,132 C313,132 311.5,131.5 311,130 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.3" stroke-linejoin="round" />
+            <ellipse cx="319" cy="111.5" rx="10.5" ry="2.2" fill="#92400e" />
+          </g>
+        </svg>
+        <div class="maint-caution-track"></div>
+      </div>
+      <div class="susp-pill" style="background:rgba(124,58,237,0.24); border-color:rgba(167,139,250,0.55); color:#ede9fe;">SCHEDULED UPGRADE • BACK SOON</div>
+      <h2 id="maintTitle" style="margin-top:8px;">We're Tuning Things Up!</h2>
+      <p id="maintMessage" class="susp-msg" style="color:#e9e3f5;">
+        We're tuning up Samutkarsh Digital to make your Class 10 SSC 2027 preparation even faster, smoother, and smarter! Take a quick stretch, drink some water, revise a few key formulas, and we'll be right back stronger than ever.
+      </p>
+      <div id="maintTimerBox" class="susp-timer-box" style="border-color:rgba(167,139,250,0.38); background:rgba(124,58,237,0.12);">
+        <div id="maintTimerLbl" class="susp-timer-lbl" style="color:#c4b5fd;">Expected Back Online In</div>
+        <div id="maintCountdown" class="susp-timer-val" style="color:#f5f3ff;">Soon</div>
+        <div id="maintUntilAt" class="susp-timer-sub" style="color:#c4b5fd;">We'll be right back shortly — thank you for your patience!</div>
+      </div>
+      <div id="maintTipBox" style="margin-top:12px; padding:10px 14px; border-radius:12px; background:rgba(16,185,129,0.1); border:1px solid rgba(52,211,153,0.3); font-size:0.79rem; color:#d1fae5; line-height:1.45;">
+        💡 Quick break idea: Drink a glass of water, rest your eyes for 2 minutes, and recall 3 key formulas mentally!
+      </div>
+      <div class="susp-footer-btns" style="margin-top:16px; justify-content:center;">
+        <button type="button" id="maintCheckBtn" class="btn btn-primary btn-sm" onclick="checkMaintenanceStatus(this)">↻ Check Again</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -2104,6 +2393,9 @@
 
     // E-Book Reader & Anti-Piracy State (deliberately no persistent global base64 string)
     const ADMIN_WHATSAPP = '8177802196';
+    // Paste your compiled GitHub Releases APK URL here after building:
+    // e.g. 'https://github.com/wordofnerd-maker/Samutkarsh-digital-android/releases/latest/download/SamutkarshDigital.apk'
+    const ANDROID_APK_URL = '';
     const STRIKE_LIMIT = 2;
     const SUSPENSION_HOURS = 5;
     let pdfDoc = null, pdfPageNum = 1, pdfZoom = 1.0, pdfRenderTask = null;
@@ -2112,6 +2404,96 @@
     let origGetDisplayMedia = null;
     let readerMode = localStorage.getItem('sd_reader_mode') || 'light';
     let lastStrikeTriggerMs = 0, pdfIgnoreBlurUntil = 0, suspTimerInterval = null, pdfFocusWatchTimer = null, strikeRetryTimer = null, lastSessionCheckMs = 0;
+    let pendingApkChapterArgs = null;
+
+    function isNativeAndroidApp_() {
+      return !!(window.SamutkarshNative && typeof window.SamutkarshNative.isNativeApp === 'function' && window.SamutkarshNative.isNativeApp());
+    }
+    function isAndroidBrowser_() {
+      return /android/i.test(navigator.userAgent || '') && !isNativeAndroidApp_();
+    }
+    function syncNativeToken_(tok) {
+      try {
+        if (isNativeAndroidApp_() && typeof window.SamutkarshNative.syncSessionToken === 'function') {
+          window.SamutkarshNative.syncSessionToken(tok || '');
+        }
+      } catch (e) {}
+    }
+
+    // Native Android APK callbacks
+    window.__sdOnNativePdfClosed = function (chapterKey, lastPage, numPages) {
+      if (chapterKey) {
+        lastPdfMeta = { chapterKey, fileName: currentPdfFileName || 'Master Notes', page: Number(lastPage || 1), numPages: Number(numPages || 1) };
+        scheduleProgressSave_(false, true);
+      }
+    };
+    window.__sdOnNativeStrikeUpdate = function (profileJsonStr, forceSuspend) {
+      try {
+        const p = typeof profileJsonStr === 'string' ? JSON.parse(profileJsonStr) : profileJsonStr;
+        if (!p) return;
+        profile = Object.assign({}, profile || {}, p);
+        if (typeof p.stateVersion === 'number') lastStateVersion = p.stateVersion;
+        if (p.suspended || forceSuspend) {
+          saveLocalStrike_({
+            strikeCount: Math.max(STRIKE_LIMIT, Number(p.strikeCount || STRIKE_LIMIT)),
+            suspendedUntil: p.suspendedUntil || new Date(Date.now() + SUSPENSION_HOURS * 3600000).toISOString(),
+            lastStrikeReason: p.lastStrikeReason || 'Screenshot attempt detected in Android App',
+            pendingSync: false
+          });
+          showSuspendedLock_(profile);
+        } else if (Number(p.strikeCount || 0) === 0 && Object.prototype.hasOwnProperty.call(p, 'suspended')) {
+          clearLocalStrike_();
+          hideSuspendedLock_();
+          updateHeaderAndUsage();
+          showView('homeView');
+        } else if (Number(p.strikeCount || 0) > 0) {
+          saveLocalStrike_({
+            strikeCount: Number(p.strikeCount || 1),
+            suspendedUntil: '',
+            lastStrikeReason: p.lastStrikeReason || 'Screenshot attempt detected',
+            pendingSync: false
+          });
+        }
+      } catch (e) {}
+    };
+    window.__sdOnNativeSessionReplaced = function (msg) {
+      handleSessionReplaced_(msg);
+    };
+    window.__sdOnNativeUpgradeRequired = function (plan, msg) {
+      if (isReaderOpen()) closePdfReader();
+      openPlansModal();
+      showToast(msg || `Upgrade to ${plan || 'PLUS'} to unlock this chapter.`);
+    };
+    window.__sdOpenDeepLink = async function (chapterKey, page) {
+      if (!token || !chapterKey) return;
+      await openMasterNotesAtPage_(chapterKey, Number(page || 1), null, true);
+    };
+
+    function confirmApkDownloadAndContinue() {
+      localStorage.setItem('sd_apk_prompt_seen', '1');
+      document.getElementById('apkPromptModal')?.classList.add('hidden');
+      if (ANDROID_APK_URL) {
+        const a = document.createElement('a');
+        a.href = ANDROID_APK_URL;
+        a.download = 'SamutkarshDigital.apk';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast('Downloading official Samutkarsh Digital APK...');
+      }
+      const args = pendingApkChapterArgs;
+      pendingApkChapterArgs = null;
+      if (args) openMasterNotesAtPage_(args.chapterKey, args.targetPage, args.btn, true);
+    }
+
+    function dismissApkPromptAndRead() {
+      localStorage.setItem('sd_apk_prompt_seen', '1');
+      document.getElementById('apkPromptModal')?.classList.add('hidden');
+      const args = pendingApkChapterArgs;
+      pendingApkChapterArgs = null;
+      if (args) openMasterNotesAtPage_(args.chapterKey, args.targetPage, args.btn, true);
+    }
 
     if ('serviceWorker' in navigator) {
       let sdSwReloaded = false;
@@ -2239,6 +2621,10 @@
         const res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, payload }) });
         const data = await res.json();
         if (!data.ok) {
+          if (data.maintenanceActive && data.maintenance) {
+            showMaintenanceOverlay_(data.maintenance);
+            throw new Error(data.error || 'Site is currently under maintenance.');
+          }
           if (data.sessionReplaced || /session expired/i.test(String(data.error || ''))) {
             handleSessionReplaced_(data.error || 'Your session expired. Please log in again.');
             throw new Error(data.error || 'Logged out: signed in on another device.');
@@ -2260,6 +2646,9 @@
             openPlansModal();
           }
           throw new Error(data.error || 'Request failed');
+        }
+        if (data.maintenance) {
+          syncMaintenanceState_(data.maintenance);
         }
         if (data.profile) {
           profile = data.profile;
@@ -2286,7 +2675,7 @@
           el.classList.add('view-enter');
         }
       });
-      const signedIn = id !== 'authView' && !!profile;
+      const signedIn = id !== 'authView' && !!profile && !maintenanceActive;
       document.getElementById('topQuotaStrip')?.classList.toggle('hidden', !signedIn);
       document.getElementById('desktopNav')?.classList.toggle('hidden', !signedIn);
       document.getElementById('mobileBottomNav')?.classList.toggle('hidden', !signedIn);
@@ -2294,6 +2683,7 @@
         el.classList.toggle('active', el.dataset.nav === id);
       });
       currentViewId = id;
+      if (maintenanceActive) setAppInert_(true);
       if (signedIn && !isRestoringProgress) {
         scheduleProgressSave_(false);
       }
@@ -2415,6 +2805,7 @@
             document.getElementById('sessionAlert')?.classList.add('hidden');
             sessionKickedOut = false;
             token = res.token; localStorage.setItem('sd_token', token); profile = res.profile;
+            syncNativeToken_(token);
             lastStateVersion = Number((profile && profile.stateVersion) || 0);
             lastSessionCheckMs = Date.now();
             savedProgressData = res.progress || null;
@@ -2759,8 +3150,13 @@
       const cwSc = document.getElementById('cwScore'); if (cwSc) cwSc.textContent = 'Score: 0 / 0';
       const authPw = document.getElementById('authPassword'); if (authPw) authPw.value = '';
 
-      // Clear ALL student localStorage/sessionStorage keys (keep UI theme prefs + anti-screenshot strike lock)
-      const keepKeys = new Set(['sd_palette', 'sd_theme', 'sd_reader_mode']);
+      // Clear ALL student localStorage/sessionStorage keys (keep UI theme prefs + one-time APK prompt flag + maintenance lock + anti-screenshot strike lock)
+      const keepKeys = new Set(['sd_palette', 'sd_theme', 'sd_reader_mode', 'sd_apk_prompt_seen', 'sd_maint_state']);
+      try {
+        if (isNativeAndroidApp_() && typeof window.SamutkarshNative.clearNativeCache === 'function') {
+          window.SamutkarshNative.clearNativeCache();
+        }
+      } catch (e) {}
       try {
         for (let i = localStorage.length - 1; i >= 0; i--) {
           const k = localStorage.key(i);
@@ -2861,6 +3257,10 @@
           body: JSON.stringify({ action: 'checkSession', token, payload: {} })
         });
         const data = await res.json();
+        if (data.maintenance) {
+          const isMaint = syncMaintenanceState_(data.maintenance);
+          if (isMaint) return;
+        }
         if (!data.ok && (data.sessionReplaced || data.accountDeleted || /session expired/i.test(String(data.error || '')))) {
           handleSessionReplaced_(data.error);
           return;
@@ -2978,8 +3378,32 @@
       }
     }
 
-    async function openMasterNotesAtPage_(chapterKey, targetPage, btn) {
+    async function openMasterNotesAtPage_(chapterKey, targetPage, btn, skipApkPrompt) {
       if (!chapterKey) return showToast('Select a chapter first.');
+
+      // 1. Inside the official Android APK -> open native animated book reader directly!
+      if (isNativeAndroidApp_() && typeof window.SamutkarshNative.openMasterNotes === 'function') {
+        const chObj = (chaptersData || []).find(c => c.chapterKey === chapterKey);
+        const chapterName = chObj ? (chObj.part ? `${chObj.part} — ${chObj.chapterName}` : chObj.chapterName) : 'Master Notes';
+        currentChapterKey = chapterKey;
+        currentPdfFileName = chapterName;
+        syncNativeToken_(token);
+        window.SamutkarshNative.openMasterNotes(JSON.stringify({
+          chapterKey,
+          targetPage: Math.max(1, Number(targetPage || 1)),
+          chapterName,
+          token,
+          profileJson: JSON.stringify(profile || {})
+        }));
+        return;
+      }
+
+      // 2. Android mobile browser -> one-time APK download popup (only when ANDROID_APK_URL is configured)
+      if (!skipApkPrompt && isAndroidBrowser_() && ANDROID_APK_URL && !localStorage.getItem('sd_apk_prompt_seen')) {
+        pendingApkChapterArgs = { chapterKey, targetPage, btn };
+        document.getElementById('apkPromptModal')?.classList.remove('hidden');
+        return;
+      }
 
       await runLockedAction_(
         'chapter_action',
@@ -3084,8 +3508,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v30`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v30`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v35`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v35`;
       }
     }
 
@@ -3192,8 +3616,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v30`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v30`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v35`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v35`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -3322,6 +3746,12 @@
           }
         }
 
+        const safeFileName = dlRes.fileName || currentPdfFileName || 'Master_Notes.pdf';
+        if (isNativeAndroidApp_() && typeof window.SamutkarshNative.saveBlobFile === 'function') {
+          window.SamutkarshNative.saveBlobFile(dlRes.base64, safeFileName, 'application/pdf');
+          showReaderToast('Saving Master Notes PDF to Downloads...');
+          return;
+        }
         const binary = atob(dlRes.base64);
         const bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
@@ -3329,7 +3759,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = dlRes.fileName || currentPdfFileName || 'Master_Notes.pdf';
+        a.download = safeFileName;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -3480,8 +3910,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v30`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v30`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v35`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v35`;
       }
     }
 
@@ -3494,7 +3924,7 @@
     }
 
     function setAppInert_(isInert) {
-      ['topQuotaStrip', 'mobileBottomNav'].forEach(id => {
+      ['topQuotaStrip', 'mobileBottomNav', 'desktopNav'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.inert = isInert;
       });
@@ -3502,6 +3932,10 @@
       if (hdr) hdr.inert = isInert;
       const ctr = document.querySelector('.container');
       if (ctr) ctr.inert = isInert;
+      ['plansModal', 'apkPromptModal', 'pdfReaderDialog', 'suspendedOverlay'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.inert = isInert && maintenanceActive;
+      });
     }
 
     function showSuspendedLock_(suspInfo) {
@@ -4808,15 +5242,217 @@
     window.addEventListener('pagehide', () => {
       if (token && profile && !sessionKickedOut) flushProgressNow_(false, true);
     });
-    setInterval(() => {
-      if (!document.hidden && token && !sessionKickedOut) verifySingleDeviceSession_(true);
-    }, 5000);
+    // ---------------- SITE MAINTENANCE MODE OVERLAY ----------------
+    let maintTimerInterval = null;
+    let maintTipInterval = null;
+    let maintenanceActive = false;
+    const MAINT_TIPS_ = [
+      '💡 Quick break idea: Drink a glass of water, rest your eyes for 2 minutes, and recall 3 key formulas mentally!',
+      '🌟 Every great topper takes short smart breaks. Stretch your shoulders and breathe deeply — you are doing great!',
+      '📘 Try a quick mental quiz while you wait: Ohm\'s Law, Pythagoras Theorem, and Newton\'s 3 Laws of Motion!',
+      '🎯 Consistency beats cramming every single time. SSC 2027 belongs to students who stay calm and keep going!'
+    ];
+
+    function readCachedMaintState_() {
+      try {
+        const raw = localStorage.getItem('sd_maint_state');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object') ? parsed : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function syncMaintenanceState_(maint) {
+      if (!maint) return false;
+      if (maint.enabled) {
+        try { localStorage.setItem('sd_maint_state', JSON.stringify(maint)); } catch (e) {}
+        showMaintenanceOverlay_(maint);
+        return true;
+      }
+      try { localStorage.removeItem('sd_maint_state'); } catch (e) {}
+      if (maintenanceActive) {
+        hideMaintenanceOverlay_();
+        showToast('We are back online! Welcome back.');
+      }
+      return false;
+    }
+
+    function showMaintenanceOverlay_(maint) {
+      const wasActive = maintenanceActive;
+      maintenanceActive = true;
+      try { localStorage.setItem('sd_maint_state', JSON.stringify(maint || { enabled: true })); } catch (e) {}
+      if (!wasActive && token && profile && !sessionKickedOut) {
+        flushProgressNow_(false, true);
+      }
+      if (isReaderOpen()) closePdfReader();
+      closePlansModal();
+      document.getElementById('apkPromptModal')?.classList.add('hidden');
+      document.getElementById('suspendedOverlay')?.classList.add('hidden');
+
+      const overlay = document.getElementById('maintenanceOverlay');
+      if (!overlay) return;
+      const msgEl = document.getElementById('maintMessage');
+      const countEl = document.getElementById('maintCountdown');
+      const lblEl = document.getElementById('maintTimerLbl');
+      const untilEl = document.getElementById('maintUntilAt');
+
+      if (msgEl) {
+        msgEl.textContent = (maint && maint.message) ||
+          "We're tuning up Samutkarsh Digital to make your Class 10 SSC 2027 preparation even faster, smoother, and smarter! Take a quick stretch, drink some water, revise a few key formulas, and we'll be right back stronger than ever.";
+      }
+
+      clearInterval(maintTimerInterval);
+      maintTimerInterval = null;
+      const untilIso = (maint && maint.untilIso) ? String(maint.untilIso).trim() : '';
+      const untilDate = untilIso ? new Date(untilIso) : null;
+      const hasValidUntil = !!(untilDate && !isNaN(untilDate.getTime()));
+
+      if (hasValidUntil) {
+        const untilMs = untilDate.getTime();
+        if (lblEl) lblEl.textContent = 'Expected Back Online In';
+        if (untilEl) {
+          untilEl.textContent = `Scheduled return: ${untilDate.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true })} IST`;
+        }
+        const tick = () => {
+          const left = untilMs - Date.now();
+          if (left <= 0) {
+            // Never auto-unlock when time expires — stay locked strictly under Owner's command
+            if (countEl) countEl.textContent = 'Any moment!';
+            if (lblEl) lblEl.textContent = 'Wrapping Up Updates';
+            return;
+          }
+          if (countEl) countEl.textContent = formatCountdown_(left);
+        };
+        tick();
+        maintTimerInterval = setInterval(tick, 1000);
+      } else {
+        if (lblEl) lblEl.textContent = 'Status';
+        if (countEl) countEl.textContent = 'Back Shortly';
+        if (untilEl) untilEl.textContent = 'Thank you for your patience — we are working to bring you the best experience!';
+      }
+
+      const tipEl = document.getElementById('maintTipBox');
+      if (tipEl && !maintTipInterval) {
+        let tipIdx = 0;
+        maintTipInterval = setInterval(() => {
+          tipIdx = (tipIdx + 1) % MAINT_TIPS_.length;
+          if (tipEl) tipEl.textContent = MAINT_TIPS_[tipIdx];
+        }, 7000);
+      }
+
+      overlay.classList.remove('hidden');
+      setAppInert_(true);
+      document.getElementById('desktopNav')?.classList.add('hidden');
+      document.getElementById('mobileBottomNav')?.classList.add('hidden');
+      document.getElementById('topQuotaStrip')?.classList.add('hidden');
+    }
+
+    function hideMaintenanceOverlay_() {
+      maintenanceActive = false;
+      clearInterval(maintTimerInterval); maintTimerInterval = null;
+      clearInterval(maintTipInterval); maintTipInterval = null;
+      document.getElementById('maintenanceOverlay')?.classList.add('hidden');
+      setAppInert_(false);
+      if (token && profile) {
+        const effSusp = getEffectiveSuspension_();
+        if (effSusp.suspended) {
+          showSuspendedLock_(effSusp);
+        } else {
+          updateHeaderAndUsage();
+          showView('homeView');
+        }
+      } else if (token && !profile) {
+        window.location.reload();
+      } else {
+        showView('authView');
+      }
+    }
+
+    async function checkMaintenanceStatus(btn) {
+      const restore = btn ? setBtnBusy_(btn, 'Checking...') : () => {};
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getMaintenanceStatus', token: '', payload: {} })
+        });
+        const data = await res.json();
+        if (data.ok && data.maintenance) {
+          const stillOn = syncMaintenanceState_(data.maintenance);
+          if (stillOn && btn) showToast('Still under maintenance — thank you for waiting!');
+        }
+      } catch (e) {
+        if (btn) showToast('Still under maintenance — please check again in a moment.');
+      } finally {
+        restore();
+      }
+    }
+
+    // Fast polling: check every 3s while locked so turning Maintenance OFF restores the site almost instantly
+    let maintPollTimer_ = null;
+    function startMaintWatch_() {
+      clearInterval(maintPollTimer_);
+      maintPollTimer_ = setInterval(() => {
+        if (document.hidden) return;
+        if (maintenanceActive || !token || sessionKickedOut) {
+          checkMaintenanceStatus(null);
+        } else {
+          verifySingleDeviceSession_(true);
+        }
+      }, 3000);
+    }
+    startMaintWatch_();
+    window.addEventListener('focus', () => { if (maintenanceActive) checkMaintenanceStatus(null); });
+    window.addEventListener('online', () => { if (maintenanceActive) checkMaintenanceStatus(null); });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && maintenanceActive) checkMaintenanceStatus(null);
+    });
 
     window.addEventListener('load', async () => {
       initPdfReaderEvents_();
+      // Fail-closed: if this device already saw Maintenance ON before refresh, lock immediately (zero button flash!)
+      const cachedMaint = readCachedMaintState_();
+      if (cachedMaint && cachedMaint.enabled) {
+        showMaintenanceOverlay_(cachedMaint);
+      }
       setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1200);
       const params = new URLSearchParams(window.location.search);
       const cfOrderId = params.get('cf_order_id');
+      // Always verify authoritative maintenance state with the server before showing any screen or button
+      try {
+        const mRes = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getMaintenanceStatus', token: '', payload: {} })
+        });
+        const mData = await mRes.json();
+        if (mData.ok && mData.maintenance) {
+          if (mData.maintenance.enabled) {
+            showMaintenanceOverlay_(mData.maintenance);
+            hideGlobalLoader_();
+            return;
+          } else {
+            try { localStorage.removeItem('sd_maint_state'); } catch (e) {}
+            if (maintenanceActive) {
+              maintenanceActive = false;
+              clearInterval(maintTimerInterval); maintTimerInterval = null;
+              clearInterval(maintTipInterval); maintTipInterval = null;
+              document.getElementById('maintenanceOverlay')?.classList.add('hidden');
+              setAppInert_(false);
+            }
+          }
+        }
+      } catch (e) {
+        // Stay locked if last known server state was Maintenance ON (never unlock on offline refresh)
+        if (cachedMaint && cachedMaint.enabled) {
+          showMaintenanceOverlay_(cachedMaint);
+          hideGlobalLoader_();
+          return;
+        }
+      }
+
       if (token) {
         showGlobalLoader_(
           cfOrderId ? 'Verifying Cashfree Payment...' : 'Loading your account...',
@@ -4825,6 +5461,7 @@
         try {
           const res = await apiCall('getProfile');
           profile = res.profile;
+          syncNativeToken_(token);
           lastStateVersion = Number((profile && profile.stateVersion) || 0);
           savedProgressData = res.progress || null;
           lastSessionCheckMs = Date.now();
@@ -4844,7 +5481,9 @@
               await applySavedProgress_(savedProgressData, { autoOpenQuiz: true });
             }
           }
-        } catch (e) { if (token) logout(true); }
+        } catch (e) {
+          if (!maintenanceActive && token) logout(true);
+        }
         finally { hideGlobalLoader_(); }
       } else { showView('authView'); }
     });

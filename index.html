@@ -4134,8 +4134,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v40`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v40`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v41`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v41`;
       }
     }
 
@@ -4242,8 +4242,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v40`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v40`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v41`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v41`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -4552,8 +4552,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v40`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v40`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v41`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v41`;
       }
     }
 
@@ -5102,7 +5102,6 @@
               </div>`).join('');
             renderMath(listEl);
             renderCwNavigator_();
-            if (getEffectiveLang_(subj) === 'mr') applyMarathiToCwCard_(0);
             scheduleProgressSave_(true, true);
             document.getElementById('cwMcqWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (e) { pacer.cancel(); showToast(e.message); }
@@ -6003,7 +6002,7 @@
         setTimeout(cleanup, 1400);
       }, 80);
     }
-    function openComprehensive() { showView('compView'); }
+    function openComprehensive() { showView('compView'); syncLangTogglesUI_(); }
 
     async function loadCompRound(roundNum, btn) {
       const subject = document.getElementById('compSubject').value;
@@ -6067,7 +6066,6 @@
               </div>`).join('');
             renderMath(listEl);
             renderCompNavigator_();
-            if (getEffectiveLang_(subject) === 'mr') applyMarathiToCompCard_(0);
             scheduleProgressSave_(true, true);
             document.getElementById('compQuestionsWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
           } catch (e) { pacer.cancel(); showToast(e.message); }
@@ -6902,6 +6900,37 @@
     let readerMrPageCache_ = {};
     let tesseractLoadPromise_ = null;
     let mrRenderSeq_ = 0;
+    let lastMrTranslateError_ = '';
+    let mrErrorAlertedAt_ = 0;
+
+    function hasDevanagari_(text) {
+      return /[\u0900-\u097F]/.test(String(text || ''));
+    }
+
+    function formatMrTranslateError_(rawMsg) {
+      const msg = String(rawMsg || '').trim();
+      if (/unknown action:\s*translateBatch/i.test(msg)) {
+        return 'Backend not updated yet: paste latest Code.gs in Google Apps Script and Deploy → Manage deployments → New version.';
+      }
+      if (/permission|authoriz|languageapp/i.test(msg)) {
+        return 'Apps Script permission needed: open Code.gs, run testMarathiTranslator() once, and approve Google Translate access.';
+      }
+      if (/too many times|quota|limit/i.test(msg)) {
+        return 'Free Google Translate daily limit reached temporarily. Please try again later.';
+      }
+      return msg ? `Marathi translation error: ${msg}` : 'Translation unavailable right now — showing English.';
+    }
+
+    function notifyMrError_(rawMsg, force) {
+      const friendly = formatMrTranslateError_(rawMsg);
+      lastMrTranslateError_ = friendly;
+      const now = Date.now();
+      if (force || now - mrErrorAlertedAt_ > 10000) {
+        mrErrorAlertedAt_ = now;
+        showToast(friendly);
+      }
+      return friendly;
+    }
 
     function isMarathiEligibleSubject_(subject) {
       const s = String(subject || '').toLowerCase().trim();
@@ -6958,6 +6987,8 @@
     async function setStudyLanguage_(lang) {
       socialLangPref = lang === 'mr' ? 'mr' : 'en';
       localStorage.setItem(MR_PREF_STORAGE_KEY_, socialLangPref);
+      lastMrTranslateError_ = '';
+      mrErrorAlertedAt_ = 0;
       syncLangTogglesUI_();
 
       if (currentViewId === 'chapterView') {
@@ -6970,9 +7001,12 @@
             restoreEnglishCwCard_(cwCurrentIdx);
           }
         }
-        showToast(socialLangPref === 'mr' && isMarathiEligibleSubject_(subj)
-          ? 'मराठी माध्यम सुरू (Zero AI Translator)'
-          : 'Switched to English.');
+        if (socialLangPref === 'mr' && isMarathiEligibleSubject_(subj)) {
+          if (lastMrTranslateError_) showToast(lastMrTranslateError_);
+          else showToast('मराठी माध्यम सुरू (Zero AI Translator)');
+        } else {
+          showToast('Switched to English.');
+        }
       } else if (currentViewId === 'compView') {
         const subj = document.getElementById('compSubject')?.value || '';
         if (currentCompQuestions.length > 0) {
@@ -6982,9 +7016,12 @@
             restoreEnglishCompCard_(compCurrentIdx);
           }
         }
-        showToast(socialLangPref === 'mr' && isMarathiEligibleSubject_(subj)
-          ? 'मराठी माध्यम सुरू (Zero AI Translator)'
-          : 'Switched to English.');
+        if (socialLangPref === 'mr' && isMarathiEligibleSubject_(subj)) {
+          if (lastMrTranslateError_) showToast(lastMrTranslateError_);
+          else showToast('मराठी माध्यम सुरू (Zero AI Translator)');
+        } else {
+          showToast('Switched to English.');
+        }
       }
     }
 
@@ -6998,9 +7035,10 @@
       for (let i = 0; i < cleaned.length; i++) {
         const txt = cleaned[i];
         if (!txt) { out[i] = ''; continue; }
-        if (mrLocalCache_[txt]) {
+        if (mrLocalCache_[txt] && hasDevanagari_(mrLocalCache_[txt])) {
           out[i] = mrLocalCache_[txt];
         } else {
+          if (mrLocalCache_[txt] && !hasDevanagari_(mrLocalCache_[txt])) delete mrLocalCache_[txt];
           if (!missingMap[txt]) {
             missingMap[txt] = [];
             missingUnique.push(txt);
@@ -7009,30 +7047,41 @@
         }
       }
 
-      if (missingUnique.length === 0) return out;
-      let hadPartial = false;
+      if (missingUnique.length === 0) {
+        lastMrTranslateError_ = '';
+        return out;
+      }
+      let partialErrMsg = '';
+      let hadFailure = false;
 
       try {
         for (let start = 0; start < missingUnique.length; start += 45) {
           const chunk = missingUnique.slice(start, start + 45);
           const res = await apiCall('translateBatch', { texts: chunk, sourceLang: 'en', targetLang: 'mr' });
-          if (res.partialError) hadPartial = true;
+          if (res.partialError) partialErrMsg = String(res.partialError);
           const trs = Array.isArray(res.translations) ? res.translations : chunk;
           for (let j = 0; j < chunk.length; j++) {
             const orig = chunk[j];
             const val = String(trs[j] || orig);
-            if (val && val !== orig) mrLocalCache_[orig] = val;
+            if (val && val !== orig && hasDevanagari_(val)) mrLocalCache_[orig] = val;
             (missingMap[orig] || []).forEach(idx => { out[idx] = val; });
           }
         }
         saveMrLocalCache_();
-        if (hadPartial && !silent) showToast('Some lines stayed in English — try again shortly.');
+        if (partialErrMsg) {
+          hadFailure = true;
+          notifyMrError_(partialErrMsg, !silent);
+        } else {
+          lastMrTranslateError_ = '';
+        }
       } catch (e) {
+        hadFailure = true;
         missingUnique.forEach(orig => {
           (missingMap[orig] || []).forEach(idx => { out[idx] = orig; });
         });
-        if (!silent) showToast('Translation unavailable right now — showing English.');
+        notifyMrError_(e && e.message ? e.message : String(e), !silent);
       }
+      if (!hadFailure) lastMrTranslateError_ = '';
       return out;
     }
 
@@ -7047,10 +7096,14 @@
         return;
       }
       const baseNames = opts.map(o => o.dataset.name || o.dataset.enlabel || o.textContent);
-      const mrNames = await translateTextsMr_(baseNames, true);
+      const mrNames = await translateTextsMr_(baseNames, false);
       opts.forEach((o, i) => {
         const tag = !profile?.isSubscribed && (o.dataset.enlabel || '').includes('[Free Preview]') ? ' [मोफत]' : ((o.dataset.enlabel || '').includes('🔒') ? ' 🔒' : '');
-        if (mrNames[i]) o.textContent = `${mrNames[i]}${tag}`;
+        if (mrNames[i] && hasDevanagari_(mrNames[i])) {
+          o.textContent = `${mrNames[i]}${tag}`;
+        } else if (o.dataset.enlabel) {
+          o.textContent = o.dataset.enlabel;
+        }
       });
     }
 
@@ -7081,21 +7134,27 @@
       const batch = [q.q || '', ...(q.options || []), q.aiGuruExplanation || '', q.examTip || ''];
       const qEl = card.querySelector('.q-text');
       if (qEl && !mrLocalCache_[String(q.q || '').trim()]) {
+        qEl.querySelector('.mr-trans-shimmer')?.remove();
         qEl.insertAdjacentHTML('beforeend', ' <span class="mr-trans-shimmer">मराठीत भाषांतर...</span>');
       }
-      const tr = await translateTextsMr_(batch, true);
-      if (getEffectiveLang_(subj) !== 'mr') return;
-      if (qEl) qEl.innerHTML = escapeHtmlSafe_(tr[0] || q.q);
+      const tr = await translateTextsMr_(batch, false);
+      qEl?.querySelector('.mr-trans-shimmer')?.remove();
+      if (getEffectiveLang_(subj) !== 'mr') return restoreEnglishCwCard_(idx);
+      if (qEl) qEl.innerHTML = hasDevanagari_(tr[0]) ? escapeHtmlSafe_(tr[0]) : q.q;
       const optBtns = card.querySelectorAll('.opt-btn');
       const optLen = (q.options || []).length;
       for (let oi = 0; oi < optLen; oi++) {
-        if (optBtns[oi]) optBtns[oi].innerHTML = `${String.fromCharCode(65 + oi)}. ${escapeHtmlSafe_(tr[1 + oi] || q.options[oi])}`;
+        if (optBtns[oi]) optBtns[oi].innerHTML = `${String.fromCharCode(65 + oi)}. ${hasDevanagari_(tr[1 + oi]) ? escapeHtmlSafe_(tr[1 + oi]) : q.options[oi]}`;
       }
       const expEl = document.getElementById('cwexp-' + idx);
       const expMr = tr[1 + optLen] || '';
       const tipMr = tr[2 + optLen] || '';
       if (expEl && (q.aiGuruExplanation || q.examTip)) {
-        expEl.innerHTML = `<strong>✨ मराठी स्पष्टीकरण (AI Guru):</strong> ${escapeHtmlSafe_(expMr || q.aiGuruExplanation || '')}${q.examTip ? `<div style="margin-top:6px;"><em>💡 परीक्षा टीप:</em> ${escapeHtmlSafe_(tipMr || q.examTip)}</div>` : ''}`;
+        const expOut = hasDevanagari_(expMr) ? escapeHtmlSafe_(expMr) : (q.aiGuruExplanation || '');
+        const tipOut = hasDevanagari_(tipMr) ? escapeHtmlSafe_(tipMr) : (q.examTip || '');
+        const label = hasDevanagari_(expMr) ? '✨ मराठी स्पष्टीकरण (AI Guru):' : 'AI Guru:';
+        const tipLabel = hasDevanagari_(tipMr) ? '💡 परीक्षा टीप:' : '💡 Exam Tip:';
+        expEl.innerHTML = `<strong>${label}</strong> ${expOut}${q.examTip ? `<div style="margin-top:6px;"><em>${tipLabel}</em> ${tipOut}</div>` : ''}`;
       }
       renderMath(card);
     }
@@ -7133,14 +7192,16 @@
       const batch = [q.q || '', ...(q.options || [])];
       const qEl = card.querySelector('.q-text');
       if (qEl && !mrLocalCache_[String(q.q || '').trim()]) {
+        qEl.querySelector('.mr-trans-shimmer')?.remove();
         qEl.insertAdjacentHTML('beforeend', ' <span class="mr-trans-shimmer">मराठीत भाषांतर...</span>');
       }
-      const tr = await translateTextsMr_(batch, true);
-      if (getEffectiveLang_(subj) !== 'mr') return;
-      if (qEl) qEl.innerHTML = escapeHtmlSafe_(tr[0] || q.q);
+      const tr = await translateTextsMr_(batch, false);
+      qEl?.querySelector('.mr-trans-shimmer')?.remove();
+      if (getEffectiveLang_(subj) !== 'mr') return restoreEnglishCompCard_(idx);
+      if (qEl) qEl.innerHTML = hasDevanagari_(tr[0]) ? escapeHtmlSafe_(tr[0]) : q.q;
       const optBtns = card.querySelectorAll('.opt-btn');
       (q.options || []).forEach((opt, oi) => {
-        if (optBtns[oi]) optBtns[oi].innerHTML = `${String.fromCharCode(65 + oi)}. ${escapeHtmlSafe_(tr[1 + oi] || opt)}`;
+        if (optBtns[oi]) optBtns[oi].innerHTML = `${String.fromCharCode(65 + oi)}. ${hasDevanagari_(tr[1 + oi]) ? escapeHtmlSafe_(tr[1 + oi]) : opt}`;
       });
       if (compAiMap[idx]) await applyMarathiToCompExp_(idx, compAiMap[idx]);
       renderMath(card);
@@ -7149,11 +7210,14 @@
     async function applyMarathiToCompExp_(idx, exp) {
       const box = document.getElementById('compexp-' + idx);
       if (!box || !exp) return;
-      const tr = await translateTextsMr_([exp.summary || '', exp.optionBreakdown || '', exp.examTip || ''], true);
+      const tr = await translateTextsMr_([exp.summary || '', exp.optionBreakdown || '', exp.examTip || ''], false);
+      const sumOk = hasDevanagari_(tr[0]);
+      const optOk = hasDevanagari_(tr[1]);
+      const tipOk = hasDevanagari_(tr[2]);
       box.innerHTML = `
-        <div class="ai-section-reveal" style="animation-delay:0ms;"><strong>✨ मराठी स्पष्टीकरण (AI Guru):</strong> ${escapeHtmlSafe_(tr[0] || exp.summary || '')}</div>
-        ${exp.optionBreakdown ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:160ms;">${escapeHtmlSafe_(tr[1] || exp.optionBreakdown)}</div>` : ''}
-        ${exp.examTip ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:320ms;"><em>💡 परीक्षा टीप:</em> ${escapeHtmlSafe_(tr[2] || exp.examTip)}</div>` : ''}`;
+        <div class="ai-section-reveal" style="animation-delay:0ms;"><strong>${sumOk ? '✨ मराठी स्पष्टीकरण (AI Guru):' : '✨ AI Guru:'}</strong> ${sumOk ? escapeHtmlSafe_(tr[0]) : (exp.summary || '')}</div>
+        ${exp.optionBreakdown ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:160ms;">${optOk ? escapeHtmlSafe_(tr[1]) : exp.optionBreakdown}</div>` : ''}
+        ${exp.examTip ? `<div class="ai-section-reveal" style="margin-top:7px; animation-delay:320ms;"><em>${tipOk ? '💡 परीक्षा टीप:' : 'Exam Tip:'}</em> ${tipOk ? escapeHtmlSafe_(tr[2]) : exp.examTip}</div>` : ''}`;
       renderMath(box);
     }
 
@@ -7190,15 +7254,16 @@
         metaList.push({ key, startIdx });
       });
 
-      const tr = await translateTextsMr_(texts, true);
+      const tr = await translateTextsMr_(texts, false);
+      if (!tr.some(hasDevanagari_)) return;
       const map = {};
       metaList.forEach(m => {
         map[m.key] = {
-          headingMr: tr[m.startIdx] || '',
-          rightMr: tr[m.startIdx + 1] || '',
-          pickedMr: tr[m.startIdx + 2] || '',
-          expMr: tr[m.startIdx + 3] || '',
-          tipMr: tr[m.startIdx + 4] || ''
+          headingMr: hasDevanagari_(tr[m.startIdx]) ? tr[m.startIdx] : '',
+          rightMr: hasDevanagari_(tr[m.startIdx + 1]) ? tr[m.startIdx + 1] : '',
+          pickedMr: hasDevanagari_(tr[m.startIdx + 2]) ? tr[m.startIdx + 2] : '',
+          expMr: hasDevanagari_(tr[m.startIdx + 3]) ? tr[m.startIdx + 3] : '',
+          tipMr: hasDevanagari_(tr[m.startIdx + 4]) ? tr[m.startIdx + 4] : ''
         };
       });
       activeMrReportMap_ = map;
@@ -7341,10 +7406,12 @@
           ${paras.map(p => `<p class="pdf-mr-para">${escapeHtmlSafe_(p)}</p>`).join('')}`;
       };
 
-      // 1. Instant client memory cache
-      if (readerMrPageCache_[cacheKey]) {
+      // 1. Instant client memory cache (only trust entries containing real Marathi text)
+      if (readerMrPageCache_[cacheKey] && hasDevanagari_((readerMrPageCache_[cacheKey].paragraphs || []).join(' '))) {
         renderParagraphs(readerMrPageCache_[cacheKey].paragraphs, readerMrPageCache_[cacheKey].source);
         return;
+      } else {
+        delete readerMrPageCache_[cacheKey];
       }
 
       // 2. Shared server Sheet cache (0 OCR wait if ANY student already translated this page!)
@@ -7352,13 +7419,27 @@
       try {
         const cached = await apiCall('getCachedPdfPageMr', { chapterKey: currentChapterKey, pageNum: num });
         if (mySeq !== mrRenderSeq_) return;
-        if (cached && cached.found && Array.isArray(cached.paragraphs) && cached.paragraphs.length) {
+        if (cached && cached.found && Array.isArray(cached.paragraphs) && cached.paragraphs.length && hasDevanagari_(cached.paragraphs.join(' '))) {
           readerMrPageCache_[cacheKey] = { paragraphs: cached.paragraphs, source: cached.source || 'CACHE' };
           setPdfMrProgress_(false);
           renderParagraphs(cached.paragraphs, cached.source || 'CACHE');
           return;
         }
-      } catch (e) {}
+      } catch (e) {
+        if (/unknown action/i.test(String(e && e.message || ''))) {
+          setPdfMrProgress_(false);
+          const friendly = notifyMrError_(e.message, true);
+          panel.innerHTML = `
+            <div class="pdf-mr-head"><span>📖 पान ${num} / ${pdfDoc.numPages}</span></div>
+            <div class="pdf-mr-notice">
+              <strong>मराठी भाषांतर सेवा सुरू झालेली नाही.</strong><br/>
+              ${escapeHtmlSafe_(friendly)}<br/><br/>
+              <button type="button" class="btn btn-primary btn-sm" onclick="renderPdfMarathiPage_(${num})">पुन्हा प्रयत्न करा</button>
+              <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="togglePdfMarathiMode()">मूळ PDF पहा</button>
+            </div>`;
+          return;
+        }
+      }
 
       // 3. Extract text (or run non-AI OCR on scanned pages) + translate via LanguageApp.translate()
       try {
@@ -7383,15 +7464,30 @@
         }
 
         setPdfMrProgress_(true, 'पायरी 2/3: मराठीत भाषांतर होत आहे...', `Translating ${paras.length} paragraphs (Zero AI tokens)...`, 76);
-        const mrParas = await translateTextsMr_(paras, true);
+        lastMrTranslateError_ = '';
+        const mrParas = await translateTextsMr_(paras, false);
         if (mySeq !== mrRenderSeq_) return;
+
+        if (lastMrTranslateError_ || !hasDevanagari_(mrParas.join(' '))) {
+          setPdfMrProgress_(false);
+          const friendly = lastMrTranslateError_ || 'No Marathi output returned — check Code.gs deployment and LanguageApp permission.';
+          panel.innerHTML = `
+            <div class="pdf-mr-head"><span>📖 पान ${num} / ${pdfDoc.numPages}</span></div>
+            <div class="pdf-mr-notice">
+              <strong>मराठी भाषांतर पूर्ण होऊ शकले नाही.</strong><br/>
+              ${escapeHtmlSafe_(friendly)}<br/><br/>
+              <button type="button" class="btn btn-primary btn-sm" onclick="renderPdfMarathiPage_(${num})">पुन्हा प्रयत्न करा</button>
+              <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="togglePdfMarathiMode()">मूळ PDF पहा</button>
+            </div>`;
+          return;
+        }
 
         setPdfMrProgress_(true, 'पायरी 3/3: मराठी पान तयार होत आहे...', 'Saving to shared cache for instant repeat loads...', 96);
         readerMrPageCache_[cacheKey] = { paragraphs: mrParas, source: extracted.source };
         renderParagraphs(mrParas, extracted.source);
         setPdfMrProgress_(false);
 
-        // Save in background so future students never wait for OCR
+        // Save in background so future students never wait for OCR (only real Marathi translations!)
         apiCall('saveCachedPdfPageMr', {
           chapterKey: currentChapterKey,
           pageNum: num,
@@ -7405,7 +7501,8 @@
           <div class="pdf-mr-notice">
             <strong>मराठी भाषांतर करताना अडचण आली.</strong><br/>
             ${escapeHtmlSafe_(e.message || 'कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.')}<br/><br/>
-            <button type="button" class="btn btn-outline btn-sm" onclick="togglePdfMarathiMode()">मूळ PDF पहा</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="renderPdfMarathiPage_(${num})">पुन्हा प्रयत्न करा</button>
+            <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="togglePdfMarathiMode()">मूळ PDF पहा</button>
           </div>`;
       }
     }

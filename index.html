@@ -2172,7 +2172,7 @@
             </div>
             <select id="cwSubject" onchange="populateChapters()"></select>
           </div>
-          <div><label for="cwChapter">Chapter</label><select id="cwChapter"></select></div>
+          <div><label for="cwChapter">Chapter</label><select id="cwChapter" onchange="syncCwTestVisibility_()"></select></div>
         </div>
         <div id="cwActionBar" style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
           <button id="btnMasterNotes" class="btn btn-outline" onclick="openMasterNotes(this)">Read Master Notes</button>
@@ -3591,6 +3591,13 @@
 
       document.getElementById('cwTestHeading').innerHTML = `${currentCwMeta.chapterName} (Set #${currentCwMeta.batchNumber}) <span class="ai-prepared-tag">✨ Resumed</span>`;
       document.getElementById('cwScore').textContent = `Score: ${cwScore} / ${currentCwQuestions.length}`;
+      const cwSubjEl = document.getElementById('cwSubject');
+      if (cwSubjEl && currentCwMeta.subject && Array.from(cwSubjEl.options).some(o => o.value === currentCwMeta.subject)) {
+        cwSubjEl.value = currentCwMeta.subject;
+        populateChapters();
+        const cwChEl = document.getElementById('cwChapter');
+        if (cwChEl && currentCwMeta.chapterKey) cwChEl.value = currentCwMeta.chapterKey;
+      }
       document.getElementById('cwMcqWrap').classList.remove('hidden');
 
       const listEl = document.getElementById('cwQuestionsList');
@@ -3695,6 +3702,7 @@
               populateChapters();
               const cwCh = document.getElementById('cwChapter');
               if (cwCh && prog.chapter.chapterKey) cwCh.value = prog.chapter.chapterKey;
+              syncCwTestVisibility_();
             }
           } catch (e) {}
         }
@@ -3965,7 +3973,18 @@
         return `<option value="${c.chapterKey}" data-name="${base}" data-enlabel="${escapeHtmlSafe_(base + tag)}">${base}${tag}</option>`;
       }).join('');
       syncLangTogglesUI_();
+      syncCwTestVisibility_();
       if (getEffectiveLang_(subj) === 'mr') applyMarathiToCwChapters_();
+    }
+
+    function syncCwTestVisibility_() {
+      const wrap = document.getElementById('cwMcqWrap');
+      if (!wrap) return;
+      const hasTest = currentCwQuestions.length > 0 && !!currentCwMeta.chapterKey;
+      const selSubj = document.getElementById('cwSubject')?.value || '';
+      const selCh = document.getElementById('cwChapter')?.value || '';
+      const isMatch = hasTest && selSubj === currentCwMeta.subject && selCh === currentCwMeta.chapterKey;
+      wrap.classList.toggle('hidden', !isMatch);
     }
 
     /* ---------------- FULL-SCREEN PROTECTED E-BOOK READER ---------------- */
@@ -4134,8 +4153,8 @@
       if (sub && pdfDoc) {
         const sc = getEffectiveSuspension_().strikeCount;
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v42`
-          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v42`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} • v43`
+          : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} • v43`;
       }
     }
 
@@ -4242,8 +4261,8 @@
         if (sub) {
           const sc = getEffectiveSuspension_().strikeCount;
           sub.textContent = sc > 0
-            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v42`
-            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v42`;
+            ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v43`
+            : `Protected E-Book • Page ${num} of ${pdfDoc.numPages} (${pct}%) • v43`;
         }
         if (currentChapterKey) {
           lastPdfMeta = { chapterKey: currentChapterKey, fileName: currentPdfFileName || 'Master Notes', page: num, numPages: pdfDoc.numPages };
@@ -4552,8 +4571,8 @@
         const sc = getEffectiveSuspension_().strikeCount;
         const pct = Math.round((pdfPageNum / Math.max(1, pdfDoc.numPages)) * 100);
         sub.textContent = sc > 0
-          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v42`
-          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v42`;
+          ? `⚠ Strike ${sc}/${STRIKE_LIMIT} • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v43`
+          : `Protected E-Book • Page ${pdfPageNum} of ${pdfDoc.numPages} (${pct}%) • v43`;
       }
     }
 
